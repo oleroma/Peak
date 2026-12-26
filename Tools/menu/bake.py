@@ -18,16 +18,29 @@ from pathlib import Path
 import numpy as np
 import trimesh
 from PIL import Image, ImageDraw, ImageFont
+from scipy.ndimage import gaussian_filter
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = "https://huggingface.co/datasets/allenai/objaverse/resolve/main/"
 POINTS, MANY, STRANDS, ROWS = 15000, 260000, 440, 190
 # name: address, then how it stands in front of the eye in degrees: turned round, tipped forwards, rolled
 MODELS = {
-    "hawk": ("glbs/000-011/9f25e7c83840435396225970ba47b75e.glb", 0, -62, 0), "wolf": ("glbs/000-128/4b4d870514cf4440a39d50533f656f8c.glb", 42, 4, 0), "stag": ("glbs/000-080/5d6c6d1918b64f75b76f321e8bc7a0ee.glb", 152, 4, 0), "raven": ("glbs/000-116/ec9c0ac738fd4495af334ea2092e8d89.glb", 12, 4, 0),
+    "hawk": ("glbs/000-011/9f25e7c83840435396225970ba47b75e.glb", 0, -62, 0), "stag": ("glbs/000-080/5d6c6d1918b64f75b76f321e8bc7a0ee.glb", 152, 4, 0), "raven": ("glbs/000-116/ec9c0ac738fd4495af334ea2092e8d89.glb", 12, 4, 0),
     "key": ("glbs/000-067/a4aca11a2259462f8735a60eead33962.glb", 18, 6, -14), "snake": ("glbs/000-036/2b0c944a3f154ba58cc124ddabd8c806.glb", 60, 8, 0), "owl": ("glbs/000-081/19c989a6681145bc999c332699eb852e.glb", 4, 4, 0),
-    "lion": ("glbs/000-059/c2491d01807640a48a893207528f65ee.glb", 44, 6, 0), "crown": ("glbs/000-027/5689a9525a2c425d93f7d483b93d8cfa.glb", 16, 16, 0), "butterfly": ("glbs/000-011/20a41658fa284141815977b277a08520.glb", 22, 8, -8), "hourglass": ("glbs/000-106/5e6cfe2d5543419dad355550c01f79d0.glb", 10, 10, 0)}
-ORDER = ["hawk", "hawk2", "wolf", "moon", "stag", "tree", "raven", "key", "snake", "eye", "owl", "labyrinth", "lion", "crown", "butterfly", "hourglass"]
+    "lion": ("glbs/000-059/c2491d01807640a48a893207528f65ee.glb", 44, 6, 0), "crown": ("glbs/000-027/5689a9525a2c425d93f7d483b93d8cfa.glb", 16, 16, 0), "butterfly": ("glbs/000-011/20a41658fa284141815977b277a08520.glb", 22, 8, -8), "hourglass": ("glbs/000-106/5e6cfe2d5543419dad355550c01f79d0.glb", 10, 10, 0),
+    "wolf": ("glbs/000-109/b195f0e1b7be4ec9b8d2f6d55006133a.glb", -18, 5, 0),
+    "sphinx": ("glbs/000-050/67b3007d2707483393ca4a3ee94ac759.glb", 200, 4, 0),
+    "nike": ("glbs/000-154/4edd6459f2834e7ab0b395e71cee2513.glb", -32, 2, 0),
+    "dragon": ("glbs/000-101/5f150cd861a245008045b89cdb6fbb7c.glb", 192, 6, 0),
+    "sunstone": ("glbs/000-008/4b49a7f89c894df9b9f02786e23a8fc0.glb", 0, 82, 0),
+    "cat": ("glbs/000-148/2c315a3fdd3140a8a4d1f53f3d7e3d12.glb", 78, 4, 0),
+    "udjat": ("glbs/000-046/7300d219ed944585ace4b2509bef4f6e.glb", 188, 2, 0),
+    "ship": ("glbs/000-146/d32f48fd2be64f948ee4d80a6da70ae8.glb", 74, 8, 0),
+    "moai": ("glbs/000-066/7099390468214c2dbcf283454e7b5c8a.glb", 48, 2, 0),
+    "griffin": ("glbs/000-146/70beb7bc734e4ab18b282873375f593b.glb", 66, 4, 0)}
+CARVED = {"sunstone": (0.9, 7.0), "udjat": (1.2, 12.0)}  # flat stones, and how fine and how wide their grooves are
+ORDER = ["hawk", "hawk2", "moon", "wolf", "sphinx", "nike", "stag", "tree", "dragon", "sunstone", "key", "raven", "cat", "udjat",
+         "ship", "moai", "snake", "eye", "owl", "labyrinth", "griffin", "ouroboros", "crown", "lion", "butterfly", "hourglass"]
 
 
 def turn(yaw, pitch, roll):
@@ -81,7 +94,25 @@ def model(name, folder):
     around = turn(yaw, pitch, roll)
     if name == "butterfly":  # wings are thin, both sides count
         n = np.where((n @ around.T)[:, 2:3] < 0, -n, n)
-    return fit(p @ around.T), n @ around.T, light
+    p, n = fit(p @ around.T), n @ around.T
+    if name in CARVED:
+        light = light ** 0.3 * carved(p, n, *CARVED[name])
+    return p, n, light
+
+
+def carved(p, n, fine, wide):
+    """1 on what stands out of a flat stone, near 0 in its grooves: a relief shows little by its shading alone."""
+    front = n[:, 2] > 0.1
+    cell = ((p[:, 1::-1] + 1.1) / 2.2 * 330).astype(int)
+    heights, there = np.zeros((330, 330)), np.zeros((330, 330))
+    np.add.at(heights, tuple(cell[front].T), p[front, 2])
+    np.add.at(there, tuple(cell[front].T), 1.0)
+
+    def mean(width):
+        return gaussian_filter(heights, width) / np.maximum(gaussian_filter(there, width), 1e-4)
+    out = (mean(fine) - mean(wide))[tuple(cell.T)]
+    spread = np.std(out[front])
+    return np.where(front, 0.04 + 1.0 / (1.0 + np.exp(-3.0 * out / spread)), 0.04)
 
 
 def choose(name, made, count, rng):
@@ -94,7 +125,7 @@ def choose(name, made, count, rng):
     seen = p[:, 2] > nearest[place] - (0.5 if name in ("tree", "labyrinth", "eye") else 0.07)
     shade = np.clip(n @ np.array([-0.5, 0.62, 0.6]), 0, 1) ** 1.6
     edge = np.clip(1 - np.abs(n[:, 2]), 0, 1) ** 4
-    weight = (0.03 + shade ** 1.25 + 0.5 * edge) * light ** (2.4 if name == "moon" else 1.5) * np.where(seen, 1.0, 0.05)
+    weight = (0.03 + shade ** 1.25 + 0.5 * edge) * light ** (2.4 if name in ("moon", "ouroboros", *CARVED) else 1.5) * np.where(seen, 1.0, 0.05)
     if name != "moon":
         weight *= np.where(n[:, 2] > -0.1, 1.0, 0.15)
     return rng.choice(len(p), count, replace=False, p=weight / weight.sum())
@@ -144,6 +175,49 @@ def eye(rng):
     p.append(np.concatenate([spot + [-0.09, 0.16], np.full((2500, 1), 0.3)], 1)); light.append(np.full(2500, 2.2))
     p, light = np.concatenate(p), np.concatenate(light)
     return p * 0.98, np.tile([0.0, 0.3, 0.95], (len(p), 1)), light
+
+
+def ouroboros(rng):
+    """The snake that bites its own tail, with scales."""
+    count = 230000
+    along, around = rng.random(count), rng.random(count) * 2 * math.pi  # along: from the neck round to the tip of the tail
+    ring = 0.78
+
+    def body(u):
+        return 0.018 + 0.125 * np.clip(1 - u, 0, 1) ** 0.62 * (0.72 + 0.28 * np.clip(u / 0.16, 0, 1))
+
+    def tube(angle, off, thick, flat, turn_):
+        """A place on a tube round the ring, and the way it faces. Angle 0 is at the top and runs clockwise."""
+        out = np.stack([np.sin(angle), np.cos(angle), np.zeros_like(angle)], 1)
+        side, front = np.cos(turn_), np.sin(turn_)
+        way = out * side[:, None] + np.array([0.0, 0.0, 1.0]) * front[:, None]
+        return out * (ring + off)[:, None] + out * (side * thick)[:, None] + np.array([0.0, 0.0, 1.0]) * (front * thick * flat)[:, None], way
+    whole = 2 * math.pi
+    start = 0.34  # where the neck begins, the head reaches back from it to the tail
+    keep = rng.random(count) < (body(along) + 0.02) / 0.165
+    u, a = along[keep], around[keep]
+    p, n = tube(start + u * (whole - start + 0.02), np.zeros(len(u)), body(u), 1.0, a)
+    # Scales lie in a lattice of diamonds that gets finer with the body, with plain plates along the belly, inside.
+    row, column = u * 40 * (1 + 0.5 * u), a / whole * 10
+    one, two = np.abs(((row + column) % 1) - 0.5) * 2, np.abs(((row - column) % 1) - 0.5) * 2
+    scale = np.clip(1.25 - np.maximum(one, two) ** 5 * 1.6, 0.02, 1.25)
+    belly = np.cos(a) < -0.72
+    light = np.where(belly, np.clip(1.2 - np.abs((u * 78 % 1) - 0.5) ** 4 * 22, 0.1, 1.1), scale)
+    # The head: broad behind the eyes, narrow at the snout, two jaws with the tail between them.
+    count = 52000
+    v, a = rng.random(count), rng.random(count) * whole  # v: from the neck to the snout
+    broad = np.interp(v, [0, 0.25, 0.45, 0.7, 0.9, 1.0], [0.105, 0.165, 0.170, 0.115, 0.080, 0.015])
+    angle = start + 0.02 - v * 0.52
+    upper = np.cos(a) > 0
+    gape = np.clip(v - 0.3, 0, 1) * 0.13
+    q, m = tube(angle, np.where(upper, gape, -gape) + 0.01, broad * np.where(upper, 0.85, 0.62), 1.0, a)
+    glow = 0.62 + 0.5 * np.exp(-((np.abs(np.cos(a)) / 0.16) ** 2)) * (v > 0.32)
+    # An eye on the side that is turned to us.
+    eyes = np.array([math.sin(start + 0.02 - 0.5 * 0.52), math.cos(start + 0.02 - 0.5 * 0.52)]) * (ring + 0.115)
+    off = np.linalg.norm(q[:, :2] - eyes, axis=1)
+    glow = np.where(q[:, 2] > 0, np.where(off < 0.016, 0.02, np.where(off < 0.036, 2.6, np.where(off < 0.048, 0.05, glow))), glow)
+    p, n, light = np.concatenate([p, q]), np.concatenate([n, m]), np.concatenate([light, glow])
+    return p, n, light
 
 
 def rods(lines, rng):
@@ -238,7 +312,7 @@ def main():
     folder.mkdir(parents=True, exist_ok=True)
     with concurrent.futures.ProcessPoolExecutor(4) as pool:
         made = dict(zip(MODELS, pool.map(model, MODELS, [folder] * len(MODELS))))
-    for k, (name, paint) in enumerate({"moon": moon, "tree": tree, "eye": eye, "labyrinth": labyrinth}.items()):
+    for k, (name, paint) in enumerate({"moon": moon, "tree": tree, "eye": eye, "ouroboros": ouroboros, "labyrinth": labyrinth}.items()):
         made[name] = paint(np.random.default_rng(11 + k))
     rng = np.random.default_rng(3)
     out = [b"LITE" + struct.pack("<4H", len(ORDER), POINTS, STRANDS, ROWS)]
@@ -263,7 +337,7 @@ def main():
     target.write_bytes(b"".join(out))
     print(target, target.stat().st_size)
     if len(sys.argv) > 3:
-        sheet = Image.new("L", (5 * 380, 3 * 380))
+        sheet = Image.new("L", (5 * 380, len(ORDER) // 5 * 380))
         for k, name in enumerate(n for n in ORDER if n != "hawk2"):
             order = np.concatenate([picked["hawk"], picked["hawk2"]]) if name == "hawk" else picked[name]
             p = made[name][0][order]

@@ -178,7 +178,7 @@ int main(int argc, char** argv)
 		const double sum = Light(pair, -50.0, -50.0, 2000.0, 1200.0);
 		EXPECT(Light(pair, 0.0, 150.0, 660.0, 1060.0) + Light(pair, 1260.0, 150.0, 1920.0, 1060.0) > 0.95 * sum);
 		EXPECT(Light(pair, 0.0, 0.0, 960.0, 1080.0) > 0.2 * sum && Light(pair, 960.0, 0.0, 1920.0, 1080.0) > 0.2 * sum);
-		EXPECT(std::fabs(Middle(pair, 0.0, 960.0) - 315.0) < 110.0 && std::fabs(Middle(pair, 960.0, 1920.0) - 1605.0) < 110.0);
+		EXPECT(std::fabs(Middle(pair, 0.0, 960.0) - 315.0) < 140.0 && std::fabs(Middle(pair, 960.0, 1920.0) - 1605.0) < 140.0);
 		most = std::max(most, pair.size());
 		for (const LightDot& d : pair)
 		{

@@ -12,10 +12,30 @@
   {
     "id": "Menu/Wolf",
     "kind": "motion",
-    "title": "Coy Wolf",
-    "author": "Proto",
+    "title": "The Capitoline wolf, Rome",
+    "author": "Geoffrey Marchal",
     "licence": "CC-BY-4.0",
-    "source": "https://sketchfab.com/3d-models/4b4d870514cf4440a39d50533f656f8c",
+    "source": "https://sketchfab.com/3d-models/b195f0e1b7be4ec9b8d2f6d55006133a",
+    "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
+    "files": []
+  },
+  {
+    "id": "Menu/Sphinx",
+    "kind": "motion",
+    "title": "Sphinx from Aigina, Royal Cast Collection",
+    "author": "Geoffrey Marchal",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/67b3007d2707483393ca4a3ee94ac759",
+    "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
+    "files": []
+  },
+  {
+    "id": "Menu/Nike",
+    "kind": "motion",
+    "title": "Winged Victory of Samothrace",
+    "author": "CosmoWenman",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/4edd6459f2834e7ab0b395e71cee2513",
     "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
     "files": []
   },
@@ -26,6 +46,26 @@
     "author": "Huargenn",
     "licence": "CC-BY-4.0",
     "source": "https://sketchfab.com/3d-models/5d6c6d1918b64f75b76f321e8bc7a0ee",
+    "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
+    "files": []
+  },
+  {
+    "id": "Menu/Dragon",
+    "kind": "motion",
+    "title": "Chinese Dragon",
+    "author": "icenvain",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/5f150cd861a245008045b89cdb6fbb7c",
+    "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
+    "files": []
+  },
+  {
+    "id": "Menu/SunStone",
+    "kind": "motion",
+    "title": "Aztec sun calendar (copy of Piedra del Sol)",
+    "author": "Aleksandr",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/4b49a7f89c894df9b9f02786e23a8fc0",
     "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
     "files": []
   },
@@ -50,6 +90,46 @@
     "files": []
   },
   {
+    "id": "Menu/Cat",
+    "kind": "motion",
+    "title": "The Gayer-Anderson Cat (Polycam)",
+    "author": "Thomas Flynn",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/2c315a3fdd3140a8a4d1f53f3d7e3d12",
+    "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
+    "files": []
+  },
+  {
+    "id": "Menu/Udjat",
+    "kind": "motion",
+    "title": "Udjat Eye of Ra, 1297-1185 BCE",
+    "author": "Minneapolis Institute of Art",
+    "licence": "CC0-1.0",
+    "source": "https://sketchfab.com/3d-models/7300d219ed944585ace4b2509bef4f6e",
+    "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
+    "files": []
+  },
+  {
+    "id": "Menu/Ship",
+    "kind": "motion",
+    "title": "Viking Ship",
+    "author": "Georg Klein",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/d32f48fd2be64f948ee4d80a6da70ae8",
+    "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
+    "files": []
+  },
+  {
+    "id": "Menu/Moai",
+    "kind": "motion",
+    "title": "Moai",
+    "author": "Museo Nacional de Historia Natural de Chile",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/7099390468214c2dbcf283454e7b5c8a",
+    "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
+    "files": []
+  },
+  {
     "id": "Menu/Snake",
     "kind": "motion",
     "title": "Snake sculpture",
@@ -66,6 +146,16 @@
     "author": "Innovation Studio",
     "licence": "CC-BY-4.0",
     "source": "https://sketchfab.com/3d-models/19c989a6681145bc999c332699eb852e",
+    "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
+    "files": []
+  },
+  {
+    "id": "Menu/Griffin",
+    "kind": "motion",
+    "title": "Griffin",
+    "author": "icenvain",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/70beb7bc734e4ab18b282873375f593b",
     "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
     "files": []
   },
