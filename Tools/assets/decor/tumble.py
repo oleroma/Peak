@@ -16,6 +16,7 @@ where y is up: (x, y, z) becomes (x, z, y).
 import argparse
 import json
 import math
+import multiprocessing
 import pathlib
 import pickle
 import subprocess
@@ -235,15 +236,25 @@ def table(results):
     OUT.write_text("\n".join(lines) + "\n")
 
 
+def work(name):
+    return run(name, SCENES[name])
+
+
 if __name__ == "__main__":
     ask = argparse.ArgumentParser()
     ask.add_argument("scenes", nargs="*")
+    ask.add_argument("--jobs", type=int, default=2)
     options = ask.parse_args()
     scenes = SCENES
     keep = HERE / "tumbled.json"
     results = json.loads(keep.read_text()) if keep.is_file() else {}
-    for name in options.scenes or scenes:
-        results[name] = run(name, scenes[name])
-        results = {n: results[n] for n in scenes if n in results}
-        keep.write_text(json.dumps({n: [[w, *[[round(c, 5) for c in v] for v in vs]] for w, *vs in r] for n, r in results.items()}, indent=0) + "\n")
-        table(results)
+    names = options.scenes or list(scenes)
+    table({n: results.get(n, []) for n in scenes})  # a new scene needs its empty list, or the storey does not compile for shell.cpp
+    for n in {scenes[name]["storey"] for name in names if "storey" in scenes[name]}:
+        shell(n)
+    with multiprocessing.get_context("fork").Pool(options.jobs) as pool:
+        for name, out in zip(names, pool.imap(work, names)):
+            results[name] = out
+            results = {n: results[n] for n in scenes if n in results}
+            keep.write_text(json.dumps({n: [[w, *[[round(c, 5) for c in v] for v in vs]] for w, *vs in r] for n, r in results.items()}, indent=0) + "\n")
+            table(results)
