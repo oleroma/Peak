@@ -348,7 +348,7 @@ inline void FurnishCedar19(RoomKit& r)
 	r.Put("Interior/RugModern", 940, 700, Way::East, 4);
 	LayToppled(r, {
 		{"Interior/WardrobeShut", Toppled::OnSide, -663, -186, 88, 120, 62, 210},
-		{"Interior/WardrobeOpen", Toppled::Standing, -815, 786, 35, 120, 62, 210},
+		{"Interior/WardrobeOpen", Toppled::Standing, -815, 786, 215, 120, 62, 210},
 		{"Interior/WardrobeShut", Toppled::OnSide, 292, 817, 12, 120, 62, 210}, {"Interior/BookcaseTall", Toppled::Propped, -30, 0, 0, 80, 30, 200},
 		{"Interior/WardrobeShut", Toppled::OnSide, -55, 84, 12, 120, 62, 210},
 		{"Interior/DresserTall", Toppled::Standing, 970, -679, 88, 76, 48, 124},
