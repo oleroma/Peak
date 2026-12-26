@@ -115,7 +115,11 @@ def stride(take, what):
     print("%-18s %d strides, %3.0f cm/s, %3.0f cm, %3.0f steps a minute, stands %.2f" % (what["take"], len(found), length / seconds, length, 120 / seconds, duty))
     duty = what.get("duty", duty)
     share = np.arange(fine) / fine
-    wave = bank.smooth(np.tile(trunk, (3, 1)), 0.012 * fine / FPS)[fine:2 * fine]
+    # The trunk is heavy too: it swings with every step and once more between, and nothing in it goes faster than that.
+    swings = np.fft.rfft(trunk, axis=0)
+    swings[4] *= 0.5
+    swings[5:] = 0
+    wave = np.fft.irfft(swings, fine, axis=0)
     wave -= wave.mean(0)
     wave *= what.get("much", 1.0)
     wave[:, 2] -= what["sinks"]

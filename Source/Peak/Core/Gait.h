@@ -1505,6 +1505,9 @@ private:
 			const double most = std::sqrt(std::max(full * full - gap.x * gap.x - gap.y * gap.y, 400.0));
 			drop = std::max(drop, (-gap.z - most) * weight);
 		}
+		// Whoever runs doesn't bob up between the steps to sink again for the next: the hips stay as low as the longest reach of a stride wants them.
+		Low = std::max(drop, Low * std::exp(-dt / 2.0));
+		drop = Lerp(drop, Low, rushes);
 		Drop.Step(std::min(drop, 12.0 + 7.0 * hold * std::max(Stopped.X, Ramp(Length(Push), 700, 1100))), 34.0, dt);
 		// The waist gives way before the head does: the hips sink between two steps and the eyes stay where they look from.
 		// Standing they are lower too: nobody waits for a fight on locked knees.
@@ -1807,6 +1810,7 @@ private:
 	MotionFrame Theirs;            // the recorded person, as last seen
 	GaitFollow Following, Steady;  // 1 while this body does as they do, and 1 while that is one stride like the other
 	Vec3 Seat{-8, 0, 0};           // where the hips are, in the body frame, without the sway of the steps
+	double Low = 0.0; // the most that the hips had to come down for a leg lately
 	GaitSpring ChestBow, ChestRoll, ChestYaw, HeadBow, HeadRoll, Dip, PushX, PushY, Buckle[2], ArmJerk[2];
 	struct
 	{
