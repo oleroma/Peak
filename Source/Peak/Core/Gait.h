@@ -247,7 +247,7 @@ public:
 		Wary = Started ? Wary : GaitFollow{in.Alert, 0.0};
 		Wary.Step(in.Alert, in.Alert > Wary.X ? 9.0 : 3.0, dt); // a start goes through the head at once, and the stance opens after it
 		const double ease = in.Carry * (1.0 - Wary.X), behind = in.Shouldered * (1.0 - ease);
-		Under = Vec3{-3, -1, 0} * (1.0 - behind) + Vec3{Lerp(-8, -12, in.Aim), -9, 0} * behind; // the stock is in the shoulder, so he stands to the left of it
+		Under = Vec3{-3, -1, 0} * (1.0 - behind) + Vec3{Lerp(-8, -20, in.Aim), -9, 0} * behind; // the stock is in the shoulder, so he stands to the left of it, and further back the more he leans into it
 		Fights = in.Hold * (1.0 - .8 * ease);
 		if (!Started || Length(in.Position - Last) > 250.0) // spawned, or put somewhere else
 		{
@@ -425,7 +425,7 @@ private:
 		const bool rear = s == Bound; // with a gun the firing side stands back and opens
 		yaw = Lerp((side == 0 ? -9 : 11) + 7.0 * s * Outside, (rear ? 42 : -6) * s, hold);
 		yaw = rear ? Lerp(yaw, 15.0 * s, crouch * Outside) : yaw;
-		const Vec3 easy{side == 0 ? 2.5 : -2.5, Lerp(10.0, 18.5, Outside) * s, 0}, ready{rear ? -16.0 : 15.0, 15.5 * s, 0};
+		const Vec3 easy{side == 0 ? 2.5 : -2.5, Lerp(10.0, 18.5, Outside) * s, 0}, ready{rear ? Lerp(-16.0, -22.0, Outside) : 15.0, 15.5 * s, 0};
 		const Vec3 kneeling{rear ? -63.0 : 25.0, 11.5 * s, 0};
 		return (easy * (1.0 - hold) + (ready + Vec3{Under.x, Under.y * Bound, 0}) * hold) * (1.0 - crouch) + kneeling * crouch;
 	}
@@ -1378,7 +1378,7 @@ private:
 		const double leansBack = relaxed * (1.0 - walks); // only while he stands
 		const double strolls = relaxed * walks; // goes his rounds: the ribs a little forward over the belt, the upper back round and the head ahead of it
 		head.Bow += 11.0 * rushes - 1.0 * relaxed + 6.0 * strolls;
-		chest.Bow += 1.5 * rushes - 2.0 * leansBack + 6.0 * strolls;
+		chest.Bow += 1.5 * rushes - 2.0 * leansBack + 6.0 * strolls + 5.0 * into * in.Aim * in.Shouldered * (1.0 - crouch) * (1.0 - Ramp(pose.AimPitchDeg, 5, 25)); // who looks up straightens for it
 		hips.Bow += 7.0 * leansBack; // after a photo of a soldier: the small of the back is hollow, the vest pulls the shoulders back behind the ears, and the head comes forward over it
 		sway.x += 1.5 * leansBack - 5.0 * strolls - 6.0 * rushes; // on the way the hips stay behind the ribs, so that a foot lands in front of them
 		centre += Vec3{5.0, 0, 5.5 * (1.0 - std::max(Sunk.X, Clamp(Stopped.X, 0.0, 1.0))) - 1.0} * rushes + Vec3{4.0, 0, -3.0} * strolls; // runs tall, on long legs, and walks with the whole sole on the floor
