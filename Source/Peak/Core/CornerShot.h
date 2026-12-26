@@ -23,8 +23,7 @@ namespace PeakCore
 {
 namespace CornerTuning
 {
-inline TunedChoice Start{"Corners", "Shoot round corners", 0, {"Hold the button", "By itself at a corner"}, "What starts it. Aiming always ends it."};
-inline Tuned HandSpeed{"Corners", "Hand turns", .6, .1, 2.0, .05, "x", "How fast the hand turns there, against the view."};
+inline Tuned HandSpeed{"Corners", "Hand turns", .4, .1, 2.0, .05, "x", "How fast the hand turns there, against the view."};
 inline TunedChoice WristRoll{"Corners", "Roll turns", 0, {"The wrist and the gun", "Nothing"}, "What rolling the controller does there. The body stays as it leaned."};
 inline Tuned MostRoll{"Corners", "Wrist rolls", 40.0, 0.0, 80.0, 5.0, "\xC2\xB0", "At most, to each side."};
 inline Tuned MostOut{"Corners", "Hand turns away", 35.0, 5.0, 80.0, 1.0, "\xC2\xB0", "At most, away from the wall."};
@@ -44,7 +43,6 @@ struct CornerShotInput
 	bool Aiming = false;
 	bool Able = true;         // PeekInput::CanRest
 	CornerEdge Edge;          // CornerPeek::Seen
-	double Blind = 0.0;       // CornerPeek::Blind
 	double SpeedCmS = 0.0;
 	double RollDeg = 0.0;     // the lean that the player's hands ask for
 	double LeanDeg = 0.0;     // and the one the body has
@@ -61,6 +59,7 @@ struct CornerShotInput
 	double GunForwardCm = 30.0;
 	double GunSideCm = 13.0;
 	double GunRoomCm = 0.0;
+	bool MuzzleDown = false;
 };
 
 class CornerShot
@@ -81,6 +80,7 @@ public:
 		low.GunForwardCm = in.GunForwardCm;
 		low.GunSideCm = in.GunSideCm;
 		low.GunRoomCm = in.GunRoomCm;
+		low.MuzzleDown = in.MuzzleDown;
 		CoverTop top;
 		if (CoverTuning::Over && in.Held && in.Able && !in.Aiming && (Over || !On) && in.SpeedCmS < 170.0)
 		{
@@ -89,20 +89,14 @@ public:
 		double crouch = 0.0;
 		const bool hides = top.Found && LowCover::Hides(top, low, crouch);
 		SinceTop = hides ? 0.0 : SinceTop + dt;
-		const bool byItself = Start == 1;
-		const double turning = dt > 0.0 ? std::fabs(in.LeanDeg - LastLean) / dt : 0.0;
-		LastLean = in.LeanDeg;
 		SinceSeen = in.Edge.Side != 0 && (!On || in.Edge.Side == Edge.Side) ? 0.0 : SinceSeen + dt;
 		const bool may = in.Able && !in.Aiming && in.SpeedCmS < (On ? 170.0 : 110.0);
 		if (On)
 		{
-			// By itself it ends as it came, by rolling. A little is allowed, because no hand turns without it.
-			On = Over ? may && in.Held && SinceTop < .25 && CoverTuning::Over : may && SinceSeen < .25 && (byItself ? std::fabs(in.RollDeg - RollAt) < 6.0 : in.Held);
-			Rested = 0.0;
+			On = may && in.Held && (Over ? SinceTop < .25 && CoverTuning::Over : SinceSeen < .25);
 		}
 		else
 		{
-			Rested = byItself && may && in.Blind > .5 && turning < 60.0 && std::fabs(Lag) < .5 ? Rested + dt : 0.0;
 			const bool aside = in.Edge.Side != 0 && in.LeanDeg * in.Edge.Side > 4.0; // leans to an edge and so means that one
 			if (may && hides && !aside)
 			{
@@ -110,7 +104,7 @@ public:
 				RollAt = in.RollDeg;
 				GivenDeg = GoalDeg = in.LeanDeg;
 			}
-			else if (may && in.Edge.Side != 0 && (byItself ? Rested >= .12 : in.Held) && Behind(in, in.LeanDeg, GoalDeg))
+			else if (may && in.Edge.Side != 0 && in.Held && Behind(in, in.LeanDeg, GoalDeg))
 			{
 				On = true;
 				Over = false;
@@ -283,8 +277,8 @@ private:
 	CoverTop KeptTop;
 	double SinceTop = 1.0;
 	CornerEdge Edge;
-	double SinceSeen = 1.0, Rested = 0.0;
-	double RollAt = 0.0, LastLean = 0.0;
+	double SinceSeen = 1.0;
+	double RollAt = 0.0;
 	double GoalDeg = 0.0, GivenDeg = 0.0, Lag = 0.0;
 	double Yaw = 0.0, Pitch = 0.0, Roll = 0.0, Past = 0.0;
 	double Hunch = 0.0, Tilt = 0.0; // cm down, and the gun's own roll in the hand
