@@ -838,7 +838,28 @@ inline ShapeFrame Mix(const ShapeFrame& a, const ShapeFrame& b, double t)
 }
 }
 
-/** Puts the hands on the gun, or lets the arms hang, and sets the joints that can be hit accordingly. Call it before BodyZones. */
+/**
+ * The new men, see GunHold::Man, whose gun StockSettled lowers into the shoulder: the head follows it until the cheek lies on the stock
+ * and the eye is behind the sights, and so does what a bullet meets in it. Counted from the gun, so it is the same standing, kneeling and leaning to either side.
+ */
+inline BoneFrame CheekOnTheStock(const BoneFrame& head, const GunHold& hold)
+{
+	const Vec3 eye{8, 0, 165}, comes{0, -5.9, 5.9}, rests{0, -6.6, .5}; // how Gait.h brings the eye to the sights, and where it goes from there
+	const ShapeFrame& gun = hold.Gun;
+	const Vec3 off = head.Point(eye) - gun.Origin;
+	const double beside = Dot(off, gun.Y), above = Dot(off, gun.Z) - GetWeapon(hold.Id).SightHeightCm;
+	const double t = Clamp((11.0 - std::hypot(beside - comes.y, above - comes.z)) / 8.0, 0.0, 1.0) * hold.Firm(true) * Clamp(hold.Shouldered - hold.Carried, 0.0, 1.0);
+	const double amount = t * t * (3.0 - 2.0 * t);
+	const double tilt = std::asin(Clamp(Dot(head.Y, gun.Z), -1.0, 1.0)) * RadToDeg; // the head hangs over when he leans, and lies on the stock
+	const double rolls = (-9.0 + .25 * (tilt + 5.0) - tilt) * DegToRad;
+	const Vec3 pivot = head.Point({0, 0, eye.z});
+	const auto turned = [&](const Vec3& v) { return RotateAround(RotateAround(v, head.X, rolls * amount), head.Y, 4.0 * DegToRad * amount); };
+	BoneFrame out{{}, turned(head.X), turned(head.Y), turned(head.Z)};
+	out.Origin = pivot - out.Z * eye.z + (gun.X * 2.5 + gun.Y * (rests.y - beside) + gun.Z * (rests.z - above)) * amount;
+	return out;
+}
+
+/** Puts the hands on the gun, or lets the arms hang, and sets the joints that can be hit accordingly. Call it once for a pose, before BodyZones. */
 inline void HoldGun(BodyPose& pose, const GunHold& hold)
 {
 	using namespace BodyShapes;
@@ -848,6 +869,10 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 	if (!bones.Swinging)
 	{
 		bones.Arms = false; // so that the joints below are the plain ones
+	}
+	if (hold.Man && hold.Id != WeaponId::Glock17 && bones.Body && bones.Limp <= 0.0)
+	{
+		bones.Head = CheekOnTheStock(bones.Head, hold);
 	}
 	for (int i = 0; i < 2; ++i)
 	{
@@ -891,7 +916,7 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 					grip.At.Origin.x += Lerp(middle * hold.Shouldered, hold.Id == WeaponId::M870 ? 1.0 : std::max(middle, hanging), rests) * idle;
 				}
 				else grip.At.Origin.x += hanging * free;
-				const double rolls = -45.0 * free * DegToRad;
+				const double rolls = (-45.0 * free - (hold.Man ? 35.0 * hold.Shouldered * (1.0 - rests) * idle : 0.0)) * DegToRad;
 				grip.At = {grip.At.Origin, grip.At.X, RotateAround(grip.At.Y, grip.At.X, rolls), RotateAround(grip.At.Z, grip.At.X, rolls)};
 			}
 			ShapeFrame holding = hold.Gun.Inside(grip.At);
@@ -939,7 +964,7 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 			// Elbows hang under the gun, the firing one a little further out. Those of a pistol spread, so that the shooter sees
 			// it between the forearms and not behind them.
 			const double tight = hold.Man && hold.Id == WeaponId::M870 ? 1.1 : .3; // round the neck of a straight stock the hand comes from the side
-			const double spread = pistol ? (i == 0 ? 1.0 : 1.5) : Lerp(i == 0 ? .28 : Lerp(.62, tight, tucked), i == 0 ? .6 : .95, rests);
+			const double spread = pistol ? (i == 0 ? 1.0 : 1.5) : Lerp(i == 0 ? (hold.Man ? .6 : .28) : Lerp(.62, tight, tucked), i == 0 ? .6 : .95, rests);
 			const Vec3 along = Normalized(held - slid), down = chest.Z * -1.0 + chest.Y * (side * Lerp(spread, 1.15, carried)) - chest.X * Lerp(.25, .55, carried);
 			const Vec3 bent = slid + along * x + RotateAround(Normalized(down - along * Dot(down, along)), along, swing) * std::sqrt(std::max(a * a - x * x, 0.0));
 			shoulder = shoulder * (1.0 - firm) + slid * firm;

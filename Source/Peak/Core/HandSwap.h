@@ -265,6 +265,12 @@ inline HeldBody HoldEitherWay(BodyPose& pose, const GunHold& hold, double change
 	const BodyBones other = Mirrored(mirror).Bones;
 	BodyBones& bones = pose.Bones;
 	bones.Arms = true;
+	if (hold.Man)
+	{
+		const auto framed = [](const BoneFrame& f) { return ShapeFrame{f.Origin, f.X, f.Y, f.Z}; };
+		const ShapeFrame head = BodyShapes::Mix(framed(bones.Head), framed(other.Head), HandSwap::Crossed(out.Change)); // the other cheek
+		bones.Head = {head.Origin, head.X, head.Y, head.Z};
+	}
 	for (int i = 0; i < 2; ++i)
 	{
 		const double t = out.Change >= 1.0 ? 1.0 : HandSwap::HandShare(i, out.Change);
