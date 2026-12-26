@@ -89,6 +89,28 @@ struct GuardLegs
 	static double Before(double distance, double after) { return std::sqrt(after * after + 2.0 * Slows * std::max(distance, 0.0)); }
 };
 
+/** How a guard leans out of cover and back: quickly, but his head and chest have weight, so he gets going and slows down again. 20 degrees take a fifth of a second. */
+struct GuardLean
+{
+	static constexpr double Push = 2200.0; // degrees/s2
+
+	double Deg = 0.0, Speed = 0.0;
+
+	double Step(double goal, double dt)
+	{
+		if (dt <= 0.0)
+		{
+			return Deg;
+		}
+		const double left = goal - Deg, each = Push * dt;
+		// The most speed that still comes to rest at the goal, in steps of this length.
+		const double most = each * 0.5 * (std::sqrt(1.0 + 8.0 * std::fabs(left) / (each * dt)) - 1.0);
+		Speed = MoveTowards(Speed, std::copysign(std::min(most, std::fabs(left) / dt), left), each * 1.001);
+		Deg += Speed * dt;
+		return Deg;
+	}
+};
+
 /**
  * Turns the speed somebody wants into the speed a heavy body gets. The push itself builds up within about 17 ms, so the
  * answer to the stick is immediate and only the speed is late.
@@ -191,6 +213,7 @@ struct MotionInput
 	double Strain = 0.0;        // 0 rested, 1 gasping
 	double GunKg = 3.5;
 	double CameraMotion = 1.0;  // 0 keeps the head still, for those it makes sick
+	bool Outside = false;       // seen by others, whose heads give way to a step, and not a camera that lets it be felt
 	bool GunTrails = true; // off for whoever has Core/WeaponMotion.h, which knows the weight of every gun
 };
 
@@ -368,7 +391,7 @@ private:
 			const double side = static_cast<int>(std::floor(after / Pi)) % 2 != 0 ? 1.0 : -1.0;
 			const double strength = Clamp(Speed / Pace::Sprint, 0.1, 1.0);
 			AddPlant(side, strength);
-			Jolt.V -= MassSpring::KickFor(Lerp(0.25, 0.9, strength), JoltOmega);
+			Thumps += MassSpring::KickFor(Lerp(0.25, 0.9, strength), JoltOmega);
 			Open = true;
 		}
 		// Whoever stops in the middle of a step brings the other foot down beside the first one.
@@ -397,6 +420,9 @@ private:
 		Roll.Update(0.0014 * push.y, 11.0, h);
 		TorsoX.Update(0.008 * push.x + 0.012 * Speed, 10.0, h);
 		TorsoY.Update(0.009 * push.y, 10.0, h);
+		const double thump = Thumps * (in.Outside ? 1.0 - std::exp(-h / 0.05) : 1.0);
+		Thumps -= thump;
+		Jolt.V -= thump;
 		Jolt.Update(0.0, JoltOmega, h);
 		Give.Update(0.0, LandingOmega, h);
 		for (DampedSpring* nudged : {&NudgeX, &NudgeY, &NudgeZ, &NudgeRoll})
@@ -493,6 +519,7 @@ private:
 	CarryInput Carried;
 	double LastKneel = 0.0;
 	double LastYaw = 0.0, LastPitch = 0.0, LastLean = 0.0, LastHeight = 0.0;
+	double Thumps = 0.0; // the push of a step that Jolt has still to get
 	double Breath = 0.0, Idle = 0.0, Shown = 0.0, Still = 0.0, LandedWith = 0.0;
 	bool Started = false;
 	bool Open = false; // a step has been taken that needs the other foot to follow

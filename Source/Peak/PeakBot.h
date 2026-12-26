@@ -6,6 +6,7 @@
 #include "Core/CrewSense.h"
 #include "Core/Encounters.h"
 #include "Core/HandSwap.h"
+#include "Core/Motion.h"
 #include "Core/Tactics.h"
 #include "Core/Teamwork.h"
 #include "Core/Weapons.h"
@@ -323,7 +324,7 @@ private:
 	int32 LooksLeft = 3; // from this corner, then another one
 	double NextCover = 0.0;
 	double NextHide = 0.0;
-	double LeanWish = 0.0;
+	PeakCore::GuardLean LeanWish;
 
 	double WoundUrgency = 0.0;
 	int32 WoundCount = 0;

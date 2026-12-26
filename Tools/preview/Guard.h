@@ -238,6 +238,7 @@ private:
 		in.Strain = Strain();
 		in.GunKg = GetWeapon(Id).LoadedMassKg;
 		in.CameraMotion = condition.Conscious ? 1.0 : 0.0;
+		in.Outside = true;
 		in.GunTrails = false;
 		Motion.Update(in);
 		Pose.AimPitchDeg = LookPitch;

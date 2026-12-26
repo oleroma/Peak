@@ -925,6 +925,7 @@ private:
 		if (in.Shouldered < .5 || !afoot)
 		{
 			ChestLag = HipsLag = {};
+			ChestTurns = 0.0;
 			Stance = Turns = 0.0;
 			return;
 		}
@@ -939,7 +940,8 @@ private:
 		const double neck = 38.0 * calm, chest = Clamp(Clamp(base, -neck, neck), std::min(ChestLag.X, 0.0), std::max(ChestLag.X, 0.0));
 		ChestLag.Step(chest, Lerp(7.0, Lerp(14.0, 20.0, in.Aim), Hurry), dt);
 		const double most = Lerp(75.0, Lerp(15.0, 9.0, in.Aim), Hurry); // an arm at the gun is only so long
-		ChestLag.X = Clamp(ChestLag.X, -most, most);
+		ChestLag.X = Clamp(ChestLag.X, -1.5 * most, 1.5 * most);
+		ChestTurns = ChestLag.X * std::pow(1.0 + std::pow(ChestLag.X / most, 4.0), -.25); // and it gives more and more slowly
 		const double hips = Lerp(.7 * base + .3 * chest, base, Ramp(std::fabs(Wrap(base - Stance)), 10, 25));
 		HipsLag.Step(Clamp(hips, std::min(HipsLag.X, ChestLag.X), std::max(HipsLag.X, ChestLag.X)), Lerp(5.0, 12.0, Hurry), dt);
 		HipsLag.X = Clamp(HipsLag.X, ChestLag.X - 42.0, ChestLag.X + 42.0);
@@ -1342,7 +1344,7 @@ private:
 		chest.Yaw += (hips.Yaw - 15.0 * (ready + poised) * Handed) * .22;
 		// See Twist().
 		const double stands = in.Shouldered * up;
-		chest.Yaw += ChestLag.X * stands;
+		chest.Yaw += ChestTurns * stands;
 		hips.Yaw += HipsLag.X * stands * (1.0 - walks);
 		const double square = 1.0 - (1.0 - in.Shouldered) * std::max({AtEdge.Step(corner < 0.0 ? 1.0 : .6 * corner, 14.0, dt), Ramp(-toGun, 0, 14), .6 * Ramp(toGun, 0, 14)}); // 1 with the gun in the shoulder as it should be
 		// Seen from outside, the chest squares up behind a stock and moves over to the left under the head, so that the butt
@@ -1547,7 +1549,7 @@ private:
 		}
 		// Whoever runs doesn't bob up between the steps to sink again for the next: the hips stay as low as the longest reach of a stride wants them.
 		Low = std::max(drop, Low * std::exp(-dt / 2.0));
-		drop = Lerp(drop, Low, rushes);
+		drop = Lerp(drop, Low, std::max(rushes, .7 * strolls));
 		Drop.Step(std::min(drop, 12.0 + 7.0 * hold * std::max(Stopped.X, Ramp(Length(Push), 700, 1100))), 34.0, dt);
 		// The waist gives way before the head does: the hips sink between two steps and the eyes stay where they look from.
 		// Standing they are lower too: nobody waits for a fight on locked knees.
@@ -1874,6 +1876,7 @@ private:
 	double Spin = 0.0, LastYaw = 0.0; // how fast the body turns, degrees a second
 	double Looked = 0.0, LookRate = 0.0; // where he looked last, in the world, and how fast that turns
 	GaitFollow ChestLag, HipsLag;  // where chest and hips face, see Twist()
+	double ChestTurns = 0.0;       // how far the chest gets of that
 	double Stance = 0.0;           // and where the feet belong to
 	double Turns = 0.0, SinceTurn = 1e9; // the side to which he is turning round, and the seconds since that began
 	double Hurry = 1.0;            // 0 for somebody who has nothing to fear
