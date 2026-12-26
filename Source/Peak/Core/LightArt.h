@@ -1,5 +1,5 @@
 // The start screen's picture: thirty thousand points of light that flow from one figure into the next. The hawk fills the
-// screen, the others come in pairs, an animal and a symbol, on both sides of the words. No engine here: Content/Menu/Lights.bin
+// screen, the others come in pairs on both sides of the words: animals, signs, and works from Egypt to Rapa Nui. No engine here: Content/Menu/Lights.bin
 // (made by Tools/menu/bake.py) goes in, dots and strips of light on a Sheet's 1080 come out. PeakHud and Tests/LightTests.cpp
 // paint them.
 #pragma once
@@ -46,7 +46,7 @@ public:
 		double HeadBottom = 0.0, HeadHalf = 0.0; // the title over them is wider
 	};
 
-	static constexpr int Scenes = 8;
+	static constexpr int Scenes = 13;
 
 	bool Read(const uint8_t* bytes, size_t size)
 	{
@@ -279,14 +279,19 @@ private:
 	static constexpr LightColour Spark{1.0f, 0.86f, 0.66f};
 
 	static inline const std::array<Look, Scenes> Looks = {{
-		{{{{1.0f, 0.80f, 0.52f}, {0.86f, 0.30f, 0.12f}}}, {{{1.0f, 0.80f, 0.52f}, {0.86f, 0.30f, 0.12f}}}, 760.0f, 760.0f, 1.25f, 1.25f}, // a hawk
-		{{{{0.66f, 0.80f, 1.0f}, {0.16f, 0.30f, 0.72f}}}, {{{1.0f, 0.95f, 0.84f}, {0.42f, 0.46f, 0.62f}}}, 292.0f, 235.0f, 0.95f, 0.8f}, // a wolf, the moon
-		{{{{1.0f, 0.78f, 0.42f}, {0.62f, 0.27f, 0.10f}}}, {{{0.66f, 0.95f, 0.50f}, {0.13f, 0.47f, 0.32f}}}, 330.0f, 320.0f, 0.95f, 0.85f}, // a stag, a tree
-		{{{{0.74f, 0.70f, 1.0f}, {0.30f, 0.17f, 0.62f}}}, {{{1.0f, 0.82f, 0.45f}, {0.67f, 0.35f, 0.10f}}}, 300.0f, 350.0f, 1.05f, 0.75f}, // a raven, a key
-		{{{{0.50f, 1.0f, 0.70f}, {0.05f, 0.42f, 0.36f}}}, {{{0.60f, 0.94f, 1.0f}, {0.10f, 0.36f, 0.75f}}}, 350.0f, 285.0f, 0.9f, 0.9f}, // a snake, an eye
-		{{{{1.0f, 0.93f, 0.80f}, {0.55f, 0.36f, 0.25f}}}, {{{1.0f, 0.52f, 0.40f}, {0.60f, 0.10f, 0.22f}}}, 350.0f, 285.0f, 0.9f, 0.9f}, // an owl, a labyrinth
-		{{{{1.0f, 0.70f, 0.34f}, {0.65f, 0.17f, 0.06f}}}, {{{1.0f, 0.90f, 0.56f}, {0.70f, 0.40f, 0.08f}}}, 315.0f, 270.0f, 0.95f, 0.85f}, // a lion, a crown
-		{{{{1.0f, 0.62f, 0.78f}, {0.52f, 0.14f, 0.52f}}}, {{{0.72f, 0.92f, 1.0f}, {0.22f, 0.36f, 0.62f}}}, 290.0f, 340.0f, 0.95f, 0.85f}, // a butterfly, an hourglass
+		{{{{1.00f, 0.80f, 0.52f}, {0.86f, 0.30f, 0.12f}}}, {{{1.00f, 0.80f, 0.52f}, {0.86f, 0.30f, 0.12f}}}, 760.0f, 760.0f, 1.25f, 1.25f}, // a hawk
+		{{{{1.00f, 0.95f, 0.84f}, {0.42f, 0.46f, 0.62f}}}, {{{0.66f, 0.80f, 1.00f}, {0.16f, 0.30f, 0.72f}}}, 235.0f, 310.0f, 0.80f, 1.10f}, // the moon, the Capitoline wolf
+		{{{{1.00f, 0.93f, 0.80f}, {0.55f, 0.36f, 0.25f}}}, {{{1.00f, 0.93f, 0.86f}, {0.42f, 0.36f, 0.50f}}}, 330.0f, 350.0f, 1.35f, 1.00f}, // a Greek sphinx, the Winged Victory of Samothrace
+		{{{{1.00f, 0.78f, 0.42f}, {0.62f, 0.27f, 0.10f}}}, {{{0.66f, 0.95f, 0.50f}, {0.13f, 0.47f, 0.32f}}}, 330.0f, 320.0f, 0.95f, 0.85f}, // a stag, a tree
+		{{{{0.50f, 1.00f, 0.70f}, {0.05f, 0.42f, 0.36f}}}, {{{1.00f, 0.72f, 0.52f}, {0.60f, 0.22f, 0.14f}}}, 300.0f, 275.0f, 1.00f, 1.00f}, // a Chinese dragon, the Aztec sun stone
+		{{{{1.00f, 0.82f, 0.45f}, {0.67f, 0.35f, 0.10f}}}, {{{0.74f, 0.70f, 1.00f}, {0.30f, 0.17f, 0.62f}}}, 350.0f, 300.0f, 0.75f, 1.05f}, // a key, a raven
+		{{{{1.00f, 0.90f, 0.56f}, {0.70f, 0.40f, 0.08f}}}, {{{0.55f, 0.78f, 1.00f}, {0.12f, 0.20f, 0.78f}}}, 295.0f, 290.0f, 0.95f, 1.10f}, // the Gayer-Anderson cat, the Udjat eye
+		{{{{0.66f, 0.80f, 1.00f}, {0.16f, 0.30f, 0.72f}}}, {{{0.86f, 0.90f, 0.82f}, {0.34f, 0.40f, 0.36f}}}, 310.0f, 340.0f, 1.00f, 0.95f}, // a Viking ship, a moai
+		{{{{0.50f, 1.00f, 0.70f}, {0.05f, 0.42f, 0.36f}}}, {{{0.60f, 0.94f, 1.00f}, {0.10f, 0.36f, 0.75f}}}, 350.0f, 285.0f, 0.90f, 0.90f}, // a snake, an eye
+		{{{{1.00f, 0.93f, 0.80f}, {0.55f, 0.36f, 0.25f}}}, {{{1.00f, 0.52f, 0.40f}, {0.60f, 0.10f, 0.22f}}}, 350.0f, 285.0f, 0.90f, 0.90f}, // an owl, a labyrinth
+		{{{{1.00f, 0.70f, 0.34f}, {0.65f, 0.17f, 0.06f}}}, {{{0.80f, 0.95f, 0.80f}, {0.16f, 0.42f, 0.42f}}}, 320.0f, 280.0f, 1.00f, 1.00f}, // a griffin, the ouroboros
+		{{{{1.00f, 0.90f, 0.56f}, {0.70f, 0.40f, 0.08f}}}, {{{1.00f, 0.70f, 0.34f}, {0.65f, 0.17f, 0.06f}}}, 270.0f, 315.0f, 0.85f, 0.95f}, // a crown, a lion
+		{{{{1.00f, 0.62f, 0.78f}, {0.52f, 0.14f, 0.52f}}}, {{{0.72f, 0.92f, 1.00f}, {0.22f, 0.36f, 0.62f}}}, 290.0f, 340.0f, 0.95f, 0.85f}, // a butterfly, an hourglass
 	}};
 
 	Stage StageOf(int scene, int side, double width, double clock) const

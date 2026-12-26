@@ -28,6 +28,9 @@ public:
 	/** The engine's own tick asks for this a second time every frame. It still chooses the level of detail, but the bones only change in Follow. */
 	virtual void RefreshBoneTransforms(FActorComponentTickFunction* TickFunction = nullptr) override;
 
+	/** Round the bones as they are drawn: whoever is shot while running slides metres away from where the actor stops. */
+	virtual FBoxSphereBounds CalcBounds(const FTransform& LocalToWorld) const override;
+
 private:
 	bool FindBones(const std::array<PeakCore::ShapeFrame, PeakCore::PersonBones::Count>& Bind); // where the bones of the mesh are at rest
 

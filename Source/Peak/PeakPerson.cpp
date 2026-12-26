@@ -69,7 +69,6 @@ UPeakPerson* UPeakPerson::Wear(AActor& Owner, Attire Outfit, int32& Look, const 
 		Person->DestroyComponent();
 		return nullptr;
 	}
-	Person->SetBoundsScale(2.0f); // the bounds are those of somebody standing, and people also lie down
 	Person->RegisterComponent();
 	for (int32 Index = 0; Index < Pieces.Num(); ++Index)
 	{
@@ -121,6 +120,21 @@ void UPeakPerson::RefreshBoneTransforms(FActorComponentTickFunction* TickFunctio
 	}
 }
 
+FBoxSphereBounds UPeakPerson::CalcBounds(const FTransform& LocalToWorld) const
+{
+	if (SentLevel == INDEX_NONE)
+	{
+		return Super::CalcBounds(LocalToWorld);
+	}
+	FBox Round(ForceInit);
+	for (const FTransform& Bone : Placed)
+	{
+		Round += Bone.GetLocation();
+	}
+	constexpr double Flesh = 40.0; // cm from a bone to the furthest cloth, bag or finger
+	return FBoxSphereBounds(Round.ExpandBy(Flesh)).TransformBy(LocalToWorld);
+}
+
 void UPeakPerson::Follow(const FTransform& Frame, const HeldBody& Body, LeftGrip Grip, double DeltaSeconds, bool bArms)
 {
 	LeftHand.Step(Grip, DeltaSeconds);
@@ -165,4 +179,6 @@ void UPeakPerson::Follow(const FTransform& Frame, const HeldBody& Body, LeftGrip
 	}
 	SentLevel = Level;
 	RefreshBoneTransforms();
+	UpdateBounds();
+	MarkRenderTransformDirty();
 }
