@@ -42,6 +42,7 @@ inline constexpr Strewn
 	OfChildren{{"Interior/ToyCars", "Interior/BlocksWooden", "Interior/ShoesChild", "Interior/DrawingsChild", "Interior/BookOpen", "Interior/CushionPattern"}},
 	OfStores{{"Interior/BricksLoose", "Interior/CableOrange", "Interior/PlasterPileSmall", "Interior/DustHeap", "Interior/BattensPile", "Interior/CeilingPanelsFallen"}},
 	OfSchool{{"Interior/BooksFallen", "Interior/NotebookPen", "Interior/BookOpen", "Interior/HoodieFloor", "Interior/MailPile", "Interior/Headphones"}},
+	OfStudio{{"Interior/PaperStrip", "Interior/Headphones", "Interior/CableSpill", "Interior/MagazinesPile", "Interior/BooksFallen", "Interior/ClipboardList"}},
 	OfGym{{"Interior/TowelDropped", "Interior/ShoesSport", "Interior/SportsBag", "Interior/Headphones", "Interior/Gloves", "Interior/HoodieFloor"}};
 
 /** One room of a tilted storey. */
@@ -292,6 +293,114 @@ inline void FurnishCedar2(RoomKit& r)
 		{"Interior/VendingMachine", Toppled::OnSide, -155, 996, 12, 92, 78, 183},
 		{"Interior/LockersShut", Toppled::OnSide, -674, 322, 52, 92, 51, 185},
 		{"Interior/CabinetOffice", Toppled::OnSide, -277, -719, 88, 120, 45, 200}});
+}
+
+/** A small radio station: it was on the air. The live room with its piano and drums, the desks, the control room. */
+inline void FurnishCedar20(RoomKit& r)
+{
+	const Vec3 rust{0.52, 0.30, 0.20};
+	LayTiltedRooms(r, OfStudio, LinesOnWires, {
+		{-1200, -1200, -390, 0, "PaintGreenDeep", "FloorPlanksDark", "CeilingConcrete", nullptr, Glow::Warm, {Papers, Books}, {-1150, -830}, {0, 0}, rust, -240, 420},
+		{-1200, 0, 400, 400, "PaintCharcoal", "CarpetOfficeTiles", "CeilingPanelsClean", nullptr, Glow::Cold, {Papers, Desk}, {0, 0}, {0, 0}, NoCurtains},
+		{-1200, 400, 0, 1200, "BrickRed", "FloorHerringbone", "CeilingConcrete", nullptr, Glow::Warm, {Books, Papers}, {0, 0}, {420, 700}, rust},
+		{-390, -1200, 1200, 0, "BrickWhite", "CarpetOfficeTiles", "CeilingConcrete", nullptr, Glow::Cold, {Desk, Papers}, {820, 1140}, {-1140, -440}, NoCurtains, -300, 200},
+		{0, 400, 400, 1200, "PaintCharcoal", "CarpetOfficeTiles", "CeilingPanelsClean", "PanelOak", Glow::Cold, {Desk, Papers}, {0, 0}, {0, 0}, NoCurtains},
+		{400, 0, 1200, 1200, "PaintClay", "FloorPlanksDark", "CeilingConcrete", nullptr, Glow::Warm, {Papers, Books}, {0, 0}, {40, 1140}, rust, 200, 200}});
+	LayTumbled(r, Cedar20());
+	HangOnNail(r, "Interior/PosterMira", -300, 394, 175, Way::East, 40);
+	HangOnNail(r, "Interior/PosterLandings", -900, 394, 175, Way::East, 40);
+	HangOnNail(r, "Interior/PosterPigeons", -600, 406, 175, Way::West, 40);
+	HangOnNail(r, "Interior/WallClockOffice", 100, 394, 225, Way::East, 12);
+	r.Put("Interior/CableSpill", -500, 800, Way::East, 40);
+	r.Put("Interior/RugPersianBlue", -640, 820, Way::East, 12);
+	LayToppled(r, {
+		{"Interior/CabinetOffice", Toppled::OnSide, -835, -10, 88, 120, 45, 200},
+		{"Interior/SpeakerStack", Toppled::Standing, -815, 776, 35, 67, 63, 168},
+		{"Interior/DresserTall", Toppled::Standing, -859, -411, 118, 76, 48, 124},
+		{"Interior/LockersShut", Toppled::OnSide, 844, -736, 150, 92, 51, 185},
+		{"Interior/CabinetOffice", Toppled::OnSide, -66, -306, 88, 120, 45, 200},
+		{"Interior/DresserTall", Toppled::Standing, 853, 853, 52, 76, 48, 124},
+		{"Interior/LockersShut", Toppled::OnSide, 740, 119, 35, 92, 51, 185}});
+}
+
+/** Two flats that shared a landing. */
+inline void FurnishCedar19(RoomKit& r)
+{
+	const Vec3 sea{0.36, 0.48, 0.50}, wheat{0.66, 0.56, 0.38};
+	LayTiltedRooms(r, OfHome, TubesAndBulbs, {
+		{-1200, -1200, -390, 1200, "PaintBlueGrey", "FloorOak", "CeilingWhite", nullptr, Glow::Warm, {Books, China}, {-1150, -830}, {440, 1140}, sea, 60, 500},
+		{-390, -1200, -6, -394, "WallpaperStripe", "CarpetBeige", "CeilingWhite", nullptr, Glow::Warm, {Books, Papers}, {-360, -30}, {0, 0}, wheat},
+		{-6, -1200, 1200, -394, "PaintWarm", "FloorTilesGrey", "CeilingWhite", "TilesHandmade", Glow::Dead, {Pans, China}, {820, 1140}, {-1140, -440}, wheat, 380, -230},
+		{-390, -394, 400, 420, "WallpaperLeaves", "FloorOak", "CeilingWhite", nullptr, Glow::Warm, {Books, Papers}, {0, 0}, {0, 0}, NoCurtains},
+		{-390, 420, 400, 1200, "WallpaperDiamond", "FloorOak", "CeilingWhite", nullptr, Glow::Dead, {Books, School}, {0, 0}, {0, 0}, wheat, 0, 0, &OfChildren},
+		{400, -394, 1200, 1200, "PaintClay", "FloorOak", "CeilingWhite", nullptr, Glow::Warm, {China, Books}, {0, 0}, {40, 1140}, sea, 170, -200}});
+	LayTumbled(r, Cedar19());
+	HangOnNail(r, "Interior/PosterLandings", 0, 414, 175, Way::East, 40);
+	HangOnNail(r, "Interior/MirrorHall", -396, 500, 165, Way::South, 40);
+	HangOnNail(r, "Interior/PosterPigeons", -200, 426, 175, Way::West, 40);
+	HangOnNail(r, "Interior/MirrorRound", -384, 60, 165, Way::North, 30);
+	r.Put("Interior/RugPersian", -650, 640, Way::East, 8);
+	r.Put("Interior/RugBerber", 60, -60, Way::East, 96);
+	r.Put("Interior/RugModern", 940, 700, Way::East, 4);
+	LayToppled(r, {
+		{"Interior/WardrobeShut", Toppled::OnSide, -663, -186, 88, 120, 62, 210},
+		{"Interior/DresserTall", Toppled::Standing, -815, 786, 35, 76, 48, 124},
+		{"Interior/CabinetOffice", Toppled::OnSide, 292, 817, 12, 120, 45, 200},
+		{"Interior/WardrobeShut", Toppled::OnSide, -55, 84, 12, 120, 62, 210},
+		{"Interior/DresserTall", Toppled::Standing, 970, -679, 88, 76, 48, 124},
+		{"Interior/DresserTall", Toppled::Standing, 280, -19, 88, 76, 48, 124},
+		{"Interior/CabinetOffice", Toppled::OnSide, -572, -990, 12, 120, 45, 200}});
+}
+
+/** Insurances. The fire began at the archive, and paper burns well. */
+inline void FurnishCedar18(RoomKit& r)
+{
+	const Vec3 dusk{0.42, 0.43, 0.46};
+	LayTiltedRooms(r, OfOffice, PanelsTornOut, {
+		{-1200, -1200, -390, 1200, "PaintOffice", "CarpetOfficeTiles", "CeilingPanelsClean", nullptr, Glow::Cold, {Desk, Papers}, {-1150, -830}, {30, 1140}, dusk, 0, 330},
+		{-390, -1200, 400, 400, "PaintGrey", "CarpetOfficeTiles", "CeilingPanelsStained", nullptr, Glow::Cold, {Papers, Desk}, {0, 0}, {0, 0}, NoCurtains, 150, 330},
+		{-390, 400, 400, 1200, "PaintOffice", "CarpetOfficeTiles", "CeilingPanelsStained", nullptr, Glow::Dead, {Papers, Desk}, {0, 0}, {0, 0}, dusk},
+		{400, -394, 1200, 1200, "PaintSage", "CarpetOfficeTiles", "CeilingPanelsStained", nullptr, Glow::Warm, {Desk, Papers}, {0, 0}, {30, 1140}, dusk, 170, 420},
+		{400, -1200, 1200, -394, "PaintGrey", "FloorVinyl", "CeilingPanelsStained", nullptr, Glow::Dead, {Papers, Desk}, {820, 1140}, {-1140, -440}, NoCurtains, 200, 0}});
+	LayTumbled(r, Cedar18());
+	HangOnNail(r, "Interior/WhiteboardWall", 0, 394, 150, Way::East, 40);
+	HangOnNail(r, "Interior/PinboardWall", -396, 560, 160, Way::South, 30);
+	HangOnNail(r, "Interior/WallClockOffice", 394, 200, 225, Way::South, 12);
+	r.OnWall("Marks/SootFan", 394, 560, 220, Way::South, 300, 240, 0.9);
+	r.OnCeiling("Marks/SootCeiling", 240, 720, 420, 380, 0, 0.9);
+	r.OnFloor("Marks/AshScatter", 80, 640, 300, 280, 0, 0.9);
+	LayToppled(r, {
+		{"Interior/CabinetFiles", Toppled::Standing, 662, -766, 35, 47, 63, 132},
+		{"Interior/CabinetOffice", Toppled::OnSide, -796, 831, 118, 120, 45, 200},
+		{"Interior/CabinetFiles", Toppled::Standing, -558, -983, 88, 47, 63, 132},
+		{"Interior/CabinetOffice", Toppled::OnSide, -94, 853, 68, 120, 45, 200},
+		{"Interior/VendingMachine", Toppled::OnSide, -279, -227, 68, 92, 78, 183},
+		{"Interior/CabinetFiles", Toppled::Standing, -753, 444, 52, 47, 63, 132},
+		{"Interior/CabinetOffice", Toppled::OnSide, -67, 160, 118, 120, 45, 200}});
+}
+
+/** It was being rebuilt: bare walls, plasterboard in stacks, and tools that rolled to the low side. */
+inline void FurnishCedar17(RoomKit& r)
+{
+	LayTiltedRooms(r, OfStores, TubesOnCeiling, {
+		{-1200, -1200, 400, 0, "BlockworkBare", "FloorScreed", "CeilingConcrete", nullptr, Glow::Cold, {Papers, Bottles}, {0, 0}, {0, 0}, NoCurtains, 300, 200},
+		{-1200, 0, 0, 1200, "BlockworkBare", "FloorScreed", "CeilingConcrete", nullptr, Glow::Dead, {Papers, Bottles}, {0, 0}, {0, 0}, NoCurtains, 300, -420},
+		{0, 400, 400, 1200, "BlockworkBare", "FloorScreed", "CeilingConcrete", nullptr, Glow::None, {Papers, Bottles}, {0, 0}, {0, 0}, NoCurtains},
+		{0, 0, 400, 400, "PaintWhite", "FloorScreed", "CeilingConcrete", nullptr, Glow::Dead, {Papers, Bottles}, {0, 0}, {0, 0}, NoCurtains},
+		{400, -1200, 1200, 0, "BlockworkBare", "FloorScreed", "CeilingConcrete", nullptr, Glow::Dead, {Papers, Bottles}, {0, 0}, {0, 0}, NoCurtains, -200, 430},
+		{400, 0, 1200, 1200, "PaintWhite", "FloorScreed", "CeilingConcrete", nullptr, Glow::Cold, {Papers, Bottles}, {0, 0}, {440, 1140}, NoCurtains, 200, 100}});
+	LayTumbled(r, Cedar17());
+	r.Put("Interior/DrillYellow", -300, -300, Way::East, 40);
+	r.Put("Interior/HelmetYellow", -500, -120, Way::East, 70);
+	r.Put("Interior/CableOrange", 960, 500, Way::East, 60);
+	LayToppled(r, {
+		{"Interior/ShelfSpares", Toppled::OnSide, -685, 828, 12, 131, 48, 203},
+		{"Interior/InsulationRolls", Toppled::Standing, -86, -794, 35, 0, 0, 99},
+		{"Interior/LockersShut", Toppled::OnSide, -423, -6, 68, 92, 51, 185},
+		{"Interior/ShelfSpares", Toppled::OnSide, -63, -348, 68, 131, 48, 203},
+		{"Interior/LockersShut", Toppled::OnSide, -800, 354, 52, 92, 51, 185},
+		{"Interior/ShelfSpares", Toppled::OnSide, -425, -965, 118, 131, 48, 203},
+		{"Interior/InsulationRolls", Toppled::Standing, -774, -254, 118, 0, 0, 99}});
 }
 
 /** The language school: three classrooms in the middle of a lesson, and the room where the teachers sat. */
