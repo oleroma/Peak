@@ -3395,70 +3395,6 @@ private:
 		EmitTornEdges();
 	}
 
-	/** One room of 8 by 8 m that came to rest on its own. Its frame lies on the floor. What was pushed out of the break is torn to pieces. */
-	void EmitLooseRoom(const Frame& f, bool floor, bool torn)
-	{
-		const double top = StoreyHeight - SlabThickness;
-		LooseRooms.push_back({f, floor, torn});
-		if (torn)
-		{
-			// The half towards the towers held together, the outer one hangs from it in strips.
-			for (const double level : {0.0, StoreyHeight})
-			{
-				double y = -397.0;
-				while (y < 380.0)
-				{
-					const double wide = std::min(Rng.Range(90, 210), 397.0 - y), kept = Rng.Range(-60, 190), hangs = Rng.Range(120, 330), angle = Rng.Range(0.7, 1.5);
-					Add(f, {-397, y, level - SlabThickness}, {kept, y + wide, level}, Surface::DarkConcrete);
-					if (Rng.Chance(0.7))
-					{
-						Frame strip;
-						strip.Origin = f.ToWorld({kept - 4, y + wide * 0.5, level});
-						strip.X = f.X * Exact::Cos(angle) - f.Z * Exact::Sin(angle);
-						strip.Y = f.Y;
-						strip.Z = Cross(strip.X, strip.Y);
-						Add(strip, {0, -wide * 0.46, -SlabThickness}, {hangs, wide * 0.46, 0}, Surface::DarkConcrete);
-					}
-					for (int n = 0; n < 2; ++n)
-					{
-						const Vec3 from{kept - 20, y + wide * (0.3 + 0.4 * n), level - 12};
-						AddLine(f, from, from + Vec3{Rng.Range(60, 160), Rng.Range(-30, 30), Rng.Range(-110, 10)}, 1.6, Surface::Steel);
-					}
-					y += wide;
-				}
-			}
-			for (const double y : {-372.0, 372.0})
-			{
-				Add(f, {-397, y - 25, 0}, {-347, y + 25, top}, Surface::Concrete);
-			}
-			return;
-		}
-		if (floor)
-		{
-			Add(f, {-397, -397, -SlabThickness}, {397, 397, 0}, Surface::DarkConcrete);
-		}
-		Add(f, {-397, -397, top}, {397, 397, StoreyHeight}, Surface::DarkConcrete);
-		for (int n = 0; n < 4; ++n)
-		{
-			const double x = n % 2 == 0 ? -372 : 372, y = n / 2 == 0 ? -372 : 372;
-			Add(f, {x - 25, y - 25, 0}, {x + 25, y + 25, top}, Surface::Concrete);
-		}
-		for (int side = 0; side < 4; ++side)
-		{
-			for (int n = 0; n < 2; ++n)
-			{
-				if (Rng.Chance(0.35))
-				{
-					continue;
-				}
-				const double a = n * 397.0 - 397.0, b = a + 397.0, high = Rng.Range(40, 90), in = 372;
-				const Vec3 lo = side == West ? Vec3{-397, a, 0} : side == East ? Vec3{in, a, 0} : side == North ? Vec3{a, -397, 0} : Vec3{a, in, 0};
-				const Vec3 hi = side == West ? Vec3{-in, b, high} : side == East ? Vec3{397, b, high} : side == North ? Vec3{b, -in, high} : Vec3{b, 397, high};
-				Add(f, lo, hi, Surface::Concrete);
-			}
-		}
-	}
-
 	/**
 	 * Two thirds up the tower folded: the far side of storeys 12 and 13 was crushed, and what stood above slid back upright. One gets
 	 * down from the upper part to the lower one over a slab that hangs from its lowest floor, under the open sky.
@@ -3521,19 +3457,7 @@ private:
 		AddNode(from - Normalized(to - from) * 60.0, Region::Wreck, WreckHead);
 		AddNode(to + Normalized(to - from) * 60.0, Region::Wreck, K);
 
-		// What the crushed storeys became.
-		Random crushed(4212);
-		for (int n = 0; n < 70; ++n)
-		{
-			const Vec3 at{crushed.Range(-1180, 380), crushed.Range(-380, 1180), z + crushed.Range(-5, 30)};
-			if (Stands(Region::Wreck, K, static_cast<int>((at.x + HalfWidth) / Tile), static_cast<int>((at.y + HalfWidth) / Tile)) || (at.x > -1020 && at.x < 120 && at.y < 1000))
-			{
-				continue; // the ways across stay free
-			}
-			const double size = crushed.Range(25, 110);
-			const double tilt = crushed.Range(-0.7, 0.7), yaw = crushed.Range(0, 2.0 * Pi);
-			Add(Sloped(Wreck, at, yaw, tilt), {-size, -size * 0.7, -size * 0.14}, {size, size * 0.7, size * 0.14}, n % 5 == 0 ? Surface::DarkConcrete : Surface::Rubble);
-		}
+		CrushStoreys();
 	}
 
 	/** A slab between two places, level across. The surface is where the feet are. */
@@ -5979,6 +5903,10 @@ private:
 	// Outdoors, in StreetLayout.h
 	void TearOpen(); // in TornLayout.h
 	void BuildLifts(); // in LiftLayout.h
+	// The fold of the fallen tower, in TornFold.h
+	void CrushStoreys();
+	void DressFold();
+	void EmitLooseRoom(const Frame& f, bool floor, bool torn);
 	void AddBurstColumn(const Frame& g, const Vec3& foot);
 	void BuildStreet();
 	void CoverTowers();
@@ -6126,3 +6054,4 @@ private:
 #include "StreetLayout.h"
 #include "TornLayout.h"
 #include "LiftLayout.h"
+#include "TornFold.h"
