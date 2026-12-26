@@ -32,6 +32,8 @@ public:
 	void SetHour(double Hour);
 
 	void SetQuality(const PeakCore::QualityProfile& Profile, const PeakCore::LensLook& Eye);
+	/** Under the open sky the eye adapts less far to the dark than in a room. */
+	void SetOutdoors(bool bOutdoors);
 	/** The gamma of the picture. It lifts the dark parts and leaves black and white alone. */
 	void SetBrightness(float Brightness);
 
@@ -50,4 +52,6 @@ private:
 	double ShownHour = 0.0;
 	float Ambient = 4.6f; // stands in for bounced light, so rooms stay readable under a dark sky
 	float MoonLux = 1.32f;
+	float DarkestInside = 0.0f, DarkestOutdoors = 0.0f; // EV
+	bool bOpenSky = false;
 };
