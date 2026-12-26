@@ -268,6 +268,48 @@ public:
 		return Scale(std::vector<double>(clip.begin(), clip.end()), level);
 	}
 
+	/** The loudest 60 ms of a clip as the ear weighs high and low (IEC 61672, curve A at 48 kHz). 1 would be a square wave at full height. */
+	static double Loudness(const Clip& clip)
+	{
+		static constexpr double Ear[3][5] = {{0.23430179, 0.46860358, 0.23430179, -0.22455846, 0.01260663}, {1.0, -2.0, 1.0, -1.89387049, 0.89515977}, {1.0, -2.0, 1.0, -1.99461446, 0.99462171}};
+		constexpr size_t hop = 480, hops = 6;
+		double held[3][2] = {}, sums[hops] = {}, loudest = 0.0;
+		for (size_t i = 0; i < clip.size() + hop; ++i)
+		{
+			double v = i < clip.size() ? clip[i] / 32768.0 : 0.0;
+			for (int n = 0; n < 3; ++n)
+			{
+				const double out = Ear[n][0] * v + held[n][0];
+				held[n][0] = Ear[n][1] * v - Ear[n][3] * out + held[n][1];
+				held[n][1] = Ear[n][2] * v - Ear[n][4] * out;
+				v = out;
+			}
+			double& now = sums[i / hop % hops];
+			now = (i % hop == 0 ? 0.0 : now) + v * v;
+			if (i % hop == hop - 1)
+			{
+				double sum = 0.0;
+				for (const double part : sums)
+				{
+					sum += part;
+				}
+				loudest = std::max(loudest, sum / (hop * hops));
+			}
+		}
+		return std::sqrt(loudest);
+	}
+
+	/** The same sound as loud as that for the ear, so that one take does not seem nearer than the next. */
+	static Clip Even(const Clip& clip, double loudness)
+	{
+		int peak = 1;
+		for (const int16_t v : clip)
+		{
+			peak = std::max(peak, std::abs(static_cast<int>(v)));
+		}
+		return Level(clip, std::min(peak / 32000.0 * loudness / std::max(Loudness(clip), 1e-6), 0.97));
+	}
+
 	/** A dry sound and its room in one clip, bent instead of cut off where both peak together. */
 	static void Blend(const Clip& dry, const Clip& tail, double gain, Clip& out)
 	{
@@ -422,12 +464,27 @@ public:
 		return Finish(wave, StepLevel(ground, gait), 38.0);
 	}
 
-	/** How loud a footfall is, whether recorded or computed: the invaders and the player go by it. */
+	/** How high a computed footfall peaks. */
 	static double StepLevel(StepGround ground, StepGait gait)
 	{
 		static constexpr double Gaits[] = {0.22, 0.50, 0.80, 0.95};
 		static constexpr double Loudness[] = {1.0, 0.62, 0.86, 0.92, 1.0, 0.95}; // a carpet swallows most of it
 		return Gaits[static_cast<int>(gait)] * Loudness[static_cast<int>(ground)];
+	}
+
+	/** The same for recordings, as the ear weighs them (see Loudness): glass and steel stand out, a carpet lies 5 dB below concrete. */
+	static double StepLoudness(StepGround ground, StepGait gait)
+	{
+		static constexpr double Gaits[] = {0.017, 0.038, 0.060, 0.072};
+		static constexpr double Floors[] = {1.0, 0.56, 1.15, 1.9, 1.65, 1.7};
+		return Gaits[static_cast<int>(gait)] * Floors[static_cast<int>(ground)];
+	}
+
+	/** And of a call. On the move and while loading it is only a radio and his kit. */
+	static double CallLoudness(Bark bark)
+	{
+		static constexpr double Calls[] = {0.38, 0.36, 0.15, 0.15, 0.11, 0.38, 0.29, 0.18};
+		return Calls[static_cast<int>(bark)];
 	}
 
 	/** A boot on concrete with the stairwell behind it. */
@@ -1500,10 +1557,9 @@ struct SoundBank
 			for (int man = 0; man < Men; ++man)
 			{
 				const Clips& real = RecordedVoices[man][n];
-				const double level = Synth::MannerOf(static_cast<Bark>(n)).Level;
-				fill(Voices[man][n], real.empty() ? 2 : static_cast<int>(real.size()), [&real, level, man, n](uint64_t seed)
+				fill(Voices[man][n], real.empty() ? 2 : static_cast<int>(real.size()), [&real, man, n](uint64_t seed)
 				{
-					return real.empty() ? Synth::Voice(static_cast<Bark>(n), seed + 2 * static_cast<uint64_t>(man)) : Synth::Level(real[static_cast<size_t>(seed - 1)], level);
+					return real.empty() ? Synth::Voice(static_cast<Bark>(n), seed + 2 * static_cast<uint64_t>(man)) : Synth::Even(real[static_cast<size_t>(seed - 1)], Synth::CallLoudness(static_cast<Bark>(n)));
 				});
 			}
 		}
@@ -1546,8 +1602,7 @@ struct SoundBank
 				{
 					const StepGround floor = static_cast<StepGround>(ground);
 					const StepGait way = static_cast<StepGait>(gait);
-					const double rings = floor == StepGround::Metal ? 0.62 : floor == StepGround::Wood && way == StepGait::Creep ? 0.6 : 1.0; // these sound on after their peak
-					return real.empty() ? Synth::Footstep(floor, way, seed) : Synth::Level(real[static_cast<size_t>(seed - 1)], Synth::StepLevel(floor, way) * rings);
+					return real.empty() ? Synth::Footstep(floor, way, seed) : Synth::Even(real[static_cast<size_t>(seed - 1)], Synth::StepLoudness(floor, way));
 				});
 			}
 		}

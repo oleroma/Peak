@@ -425,22 +425,33 @@ static void TestRecorded(const SoundBank& bank, int count)
 		return;
 	}
 	EXPECT(count == 217);
-	const auto top = [](const Synth::Clip& clip)
+	// The softest and the loudest take in dB: a man must not seem to jump nearer and further with every step or call.
+	const auto span = [](const std::vector<Synth::Clip>& takes)
 	{
-		int highest = 0;
-		for (const int16_t v : clip)
+		std::pair<double, double> out{1e9, -1e9};
+		for (const Synth::Clip& take : takes)
 		{
-			highest = std::max(highest, std::abs(static_cast<int>(v)));
+			const double loud = 20.0 * std::log10(Synth::Loudness(take));
+			out = {std::min(out.first, loud), std::max(out.second, loud)};
 		}
-		return highest / 32000.0;
+		return out;
 	};
+	for (int gait = 0; gait < SoundBank::Gaits; ++gait)
+	{
+		const double carpet = span(bank.Steps[static_cast<int>(StepGround::Carpet)][gait]).second, concrete = span(bank.Steps[static_cast<int>(StepGround::Concrete)][gait]).first;
+		EXPECT(concrete - carpet > 4.0 && concrete - carpet < 6.0);
+	}
 	for (int ground = 0; ground < SoundBank::Grounds; ++ground)
 	{
 		const auto& gaits = bank.Steps[ground];
-		EXPECT(top(gaits[0][0]) < top(gaits[1][0]) && top(gaits[1][0]) < top(gaits[2][0]) && top(gaits[2][0]) < top(gaits[3][0]));
+		for (int gait = 1; gait < SoundBank::Gaits; ++gait)
+		{
+			EXPECT(span(gaits[gait]).first > span(gaits[gait - 1]).second);
+		}
 		for (const SoundBank::Clips& gait : gaits)
 		{
 			EXPECT(gait.size() == 5);
+			EXPECT(span(gait).second - span(gait).first < 1.5);
 			for (const Synth::Clip& step : gait)
 			{
 				EXPECT(step.size() < Synth::Rate * 8 / 10); // the next foot is already on its way
@@ -452,6 +463,8 @@ static void TestRecorded(const SoundBank& bank, int count)
 		for (int bark = 0; bark < SoundBank::Barks; ++bark)
 		{
 			EXPECT(man[bark].size() == 2);
+			EXPECT(std::fabs(20.0 * std::log10(Synth::Loudness(man[bark][0]) / Synth::Loudness(bank.Voices[0][bark][1]))) < 1.5);
+			EXPECT(span(man[bark]).second - span(man[bark]).first < 1.5);
 			for (const Synth::Clip& call : man[bark])
 			{
 				EXPECT(call.size() < (static_cast<Bark>(bark) == Bark::Dying ? Synth::Rate * 14 / 10 : Synth::Rate * 8 / 10));
@@ -489,7 +502,7 @@ static void TestBank()
 			peak = std::max(peak, std::abs(static_cast<int>(v)));
 			sum += v;
 		}
-		EXPECT(clip.size() > 3000 && peak > 3500 && peak <= 32000);
+		EXPECT(clip.size() > 3000 && peak > 2000 && peak <= 32000); // creeping on a carpet is the softest
 		EXPECT(std::fabs(sum / static_cast<double>(clip.size())) < 40.0);
 	};
 	const auto single = [&check](const SoundBank::Clips& clips)
