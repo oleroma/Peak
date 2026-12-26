@@ -12,7 +12,7 @@ struct Stance
 	double Crouch = 0.0; // 0 standing, 1 crouched
 	double Down = 0.0;   // 1 sitting on the floor with a shot leg
 
-	double TorsoDrop() const { return Lerp(48.0 * Crouch, 82.0, Down); }
+	double TorsoDrop() const { return Lerp(48.0 * Crouch, 86.0, Down); }
 	double PivotHeight() const { return 100.0 - TorsoDrop(); }
 	double EyeHeight() const { return 165.0 - TorsoDrop(); }
 };
