@@ -32,6 +32,8 @@ public:
 		double TipDeg = 0.0;  // the heel is up by this
 		Vec3 From, Spot, Aim; // where it left, where it goes and what of that it has taken in so far
 		double Arc = 0.0;     // how far it swings up on its way
+		Vec3 Minds;           // how fast its aim changes, and its arc
+		double Arcs = 0.0;
 		bool Fixed = false;   // it knows its step
 	};
 
@@ -82,7 +84,9 @@ public:
 		const double rises = Level(he.Position + he.Way * 25.0, he.Way, high) - Level(he.Position - he.Way * 25.0, he.Way, high);
 		Climbs = Ramp(rises, -15.0, 15.0);
 		const double run = Ramp(he.Speed, 190.0, 330.0), up = Clamp(rises / 25.0, -1.0, 1.0);
-		const double length = Clamp(24.0 + .195 * he.Speed, 34.0, 110.0), stays = Lerp(.62, .5, run), lead = stays * length + (up > 0.0 ? 11.0 : 3.0) * std::fabs(up);
+		// Three steps at a time are the most that a leg gets up without folding under him.
+		Steep = was ? Steep + (std::fabs(rises) - Steep) * (1.0 - std::exp(-dt / .05)) : std::fabs(rises);
+		const double length = Clamp(24.0 + .195 * he.Speed, 34.0, Lerp(110.0, Strides, Ramp(Steep, 6.0, 26.0))), stays = Lerp(.62, .5, run), lead = stays * length + (up > 0.0 ? 11.0 : 3.0) * std::fabs(up);
 		if (!was)
 		{
 			Begin(he, length, stays, lead);
@@ -123,8 +127,11 @@ public:
 				foot.Spot = Tread(comes, he.Way, face, high);
 				foot.Fixed = t > .4;
 			}
-			const double follows = first ? 1.0 : 1.0 - std::exp(-dt / .035);
-			foot.Aim += (foot.Spot - foot.Aim) * follows;
+			// He may change his mind on the way, but a leg has weight and gets there without a jerk.
+			const double fade = std::exp(-Mind * dt);
+			const Vec3 off = first ? Vec3{} : foot.Aim - foot.Spot, push = (first ? Vec3{} : foot.Minds) + off * Mind;
+			foot.Aim = foot.Spot + (off + push * dt) * fade;
+			foot.Minds = ((first ? Vec3{} : foot.Minds) - push * (Mind * dt)) * fade;
 			// Over the edges between here and there.
 			const double most = std::max(foot.Aim.z - foot.From.z, 0.0);
 			double arc = Lerp(7.0, 11.0, run);
@@ -136,11 +143,13 @@ public:
 				arc = std::max(arc, (std::min(edge, std::max(foot.From.z, foot.Aim.z) - Sole + 2.0) + Sole + 3.0 - at.z) / std::sin(Pi * s));
 			}
 			arc = std::min(arc, 22.0 + .5 * most);
-			foot.Arc = first ? arc : foot.Arc + (arc - foot.Arc) * follows;
+			const double lower = first ? 0.0 : foot.Arc - arc, pushes = (first ? 0.0 : foot.Arcs) + lower * Mind;
+			foot.Arc = arc + (lower + pushes * dt) * fade;
+			foot.Arcs = ((first ? 0.0 : foot.Arcs) - pushes * Mind * dt) * fade;
 			foot.Ball = Swing(foot, t, foot.Arc);
 			foot.YawDeg += std::remainder(yaw - foot.YawDeg, 360.0) * (1.0 - std::exp(-dt / .06));
 			const double lands = up < 0.0 ? -14.0 * up : -5.0;
-			foot.TipDeg = Lerp(leaves + 14.0 * std::sin(Pi * std::min(t * 2.0, 1.0)), lands, Soft(Ramp(t, .15, .85)));
+			foot.TipDeg = Lerp(leaves + 7.0 * (1.0 - std::cos(2.0 * Pi * std::min(t * 2.0, 1.0))), lands, Soft(Ramp(t, .15, .85)));
 		}
 		// He comes up over the leg in front and is lowest just when the next one lands.
 		const double beat = Phase * 2.0 - std::floor(Phase * 2.0);
@@ -148,15 +157,16 @@ public:
 		const double seen = Level(he.Position, he.Way, high), climbs = rises / 50.0 * he.Speed;
 		Seen = was ? Seen + climbs * dt : seen;
 		Drifts = was ? Drifts : 0.0;
-		const double off = Seen - seen, push = Drifts + off * 16.0, fade = std::exp(-16.0 * dt);
-		Seen = seen + (off + push * dt) * fade;
-		Drifts = (Drifts - push * 16.0 * dt) * fade;
+		const double past = Seen - seen, drives = Drifts + past * 16.0, calms = std::exp(-16.0 * dt);
+		Seen = seen + (past + drives * dt) * calms;
+		Drifts = (Drifts - drives * 16.0 * dt) * calms;
 		Height = Seen - Lerp(2.0, 2.6, run) * std::cos(2.0 * Pi * (beat - .1));
 	}
 
 	static constexpr double Sole = 4.7; // the ball of the foot over the ground
 
 private:
+	static constexpr double Eager = .7, Mind = 34.0, Strides = 80.0;
 	static constexpr double Apart = 9.0, Cell = 3.0, Keeps = 1.5;
 	static constexpr int Here = 12, Along = 36, Cells = 1024;
 	/** What was found there, because every place is asked for again and again. */
@@ -195,6 +205,8 @@ private:
 	}
 	static Vec3 Swing(const Foot& foot, double t, double arc)
 	{
+		// A boot has weight: it gets going, and is still on its way when it lands.
+		t = t * Lerp(t * (2.0 - t), 1.0, Eager);
 		Vec3 out = foot.From + (foot.Aim - foot.From) * Lerp(t, Soft(t), .6);
 		// Up first and then ahead, and down only when it is there.
 		const double climbs = foot.Aim.z > foot.From.z ? t * (1.7 - .7 * t) : t * (.3 + .7 * t);
@@ -257,7 +269,7 @@ private:
 
 	bool Goes = false;
 	double Phase = 0.0; // of the left foot: 0 when it lands
-	double Height = 0.0, Climbs = 0.0, Seen = 0.0, Drifts = 0.0;
+	double Height = 0.0, Climbs = 0.0, Seen = 0.0, Drifts = 0.0, Steep = 0.0;
 	Foot Feet[2];
 	double Passes = 0.0;
 	std::array<double, Along> Line{};
