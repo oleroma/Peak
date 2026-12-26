@@ -1615,7 +1615,14 @@ FVector APeakCharacter::SideWithRoom(const FVector& From) const
 	constexpr double Room = 70.0;
 	const FTransform Frame = BodyFrame();
 	const FVector Trunk = Frame.TransformPosition(Peak::ToUnreal(Pose.TrunkPoint({0.0, 0.0, 145.0}))) - Frame.TransformPosition(Peak::ToUnreal(Pose.TrunkPoint({0.0, 0.0, 98.0})));
-	const FVector Aside = FVector(-Trunk.Y, Trunk.X, 0.0).GetSafeNormal(1.0e-4, FVector::RightVector) * (FMath::RandBool() ? 1.0 : -1.0);
+	FVector Aside = FVector(-Trunk.Y, Trunk.X, 0.0).GetSafeNormal(1.0e-4, FVector::RightVector);
+	// Towards whoever plays, if there is room: behind the body nobody would see it.
+	const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
+	const APawn* Watcher = Viewer ? Viewer->GetPawn() : nullptr;
+	if (Watcher && Watcher != this ? FVector::DotProduct(Watcher->GetActorLocation() - From, Aside) < 0.0 : FMath::RandBool())
+	{
+		Aside = -Aside;
+	}
 	FHitResult Hit;
 	return GetWorld()->LineTraceSingleByChannel(Hit, From, From + Aside * Room, ECC_Visibility) ? -Aside : Aside;
 }
@@ -1624,7 +1631,7 @@ bool APeakCharacter::FillPool(double DeltaSeconds, const FVector& From)
 {
 	constexpr double Every = 0.12, LeastMl = 3.0;
 	const double Before = Pool.Volume();
-	if (!Pool.Step(DeltaSeconds, Peak::ToCore(From), !Vitals.Conscious(), Vitals.Alive(), UnsteadyBlood))
+	if (!Pool.Step(DeltaSeconds, Peak::ToCore(From), !Vitals.Conscious() || Vitals.Dying(), Vitals.Alive() && !Vitals.Dying(), UnsteadyBlood))
 	{
 		return false;
 	}
@@ -1662,7 +1669,7 @@ void APeakCharacter::Bleed(double DeltaSeconds)
 			Worst = &W;
 		}
 	}
-	const bool bDown = !Vitals.Conscious();
+	const bool bDown = !Vitals.Conscious() || Vitals.Dying(); // a man shot through the chest bleeds like a dead one long before he is
 	if (!Worst || (!bDown && UnsteadyBlood < DropMl))
 	{
 		return;
