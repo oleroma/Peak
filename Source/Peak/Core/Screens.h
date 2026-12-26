@@ -408,7 +408,7 @@ inline int DrawCredits(Sheet& sheet, const std::vector<CreditLine>& credits, int
 		}
 		switch (row.What)
 		{
-		case Kind::Author: sheet.Write(row.Words, x, y, 30.0, Ember, 0.0, Face::Bold); break;
+		case Kind::Author: sheet.Write(row.Words, x, y, 30.0, Ink, 0.0, Face::Bold); break;
 		case Kind::Terms: sheet.Write(row.Words, x, y, 23.0, Quiet); break;
 		case Kind::Work: sheet.Write(row.Words, x, y, 26.0, Ink); break;
 		case Kind::Link: sheet.Write(row.Words, x, y, 21.0, Quiet.Faded(0.8)); break;
@@ -424,7 +424,7 @@ inline int DrawCredits(Sheet& sheet, const std::vector<CreditLine>& credits, int
 	{
 		const double track = bottom - 186.0, share = static_cast<double>(n - firstRow) / count;
 		sheet.Box(sheet.Width - Margin, 186.0, 3.0, track, Tint{1, 1, 1, 0.14});
-		sheet.Box(sheet.Width - Margin - 1.5, 186.0 + track * firstRow / count, 6.0, track * share, Ember);
+		sheet.Box(sheet.Width - Margin - 1.5, 186.0 + track * firstRow / count, 6.0, track * share, Quiet);
 	}
 	DrawBottomKeys(sheet, "{choose} Scroll   {change} Faster   {back} Back", x, hands);
 	return count;

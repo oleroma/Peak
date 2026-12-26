@@ -29,7 +29,7 @@ MODELS = {
     "key": ("glbs/000-067/a4aca11a2259462f8735a60eead33962.glb", 18, 6, -14), "snake": ("glbs/000-036/2b0c944a3f154ba58cc124ddabd8c806.glb", 60, 8, 0), "owl": ("glbs/000-081/19c989a6681145bc999c332699eb852e.glb", 4, 4, 0),
     "lion": ("glbs/000-059/c2491d01807640a48a893207528f65ee.glb", 44, 6, 0), "crown": ("glbs/000-027/5689a9525a2c425d93f7d483b93d8cfa.glb", 16, 16, 0), "butterfly": ("glbs/000-011/20a41658fa284141815977b277a08520.glb", 22, 8, -8), "hourglass": ("glbs/000-106/5e6cfe2d5543419dad355550c01f79d0.glb", 10, 10, 0),
     "wolf": ("glbs/000-109/b195f0e1b7be4ec9b8d2f6d55006133a.glb", -18, 5, 0),
-    "hawk": ("glbs/000-034/e440e7d726f3411aa81ae37b10357124.glb", 58, 14, 0), "nefertiti": ("glbs/000-015/ce5b14926e494558ab584375a8d63ca7.glb", 34, 2, 0),
+    "hawk": ("glbs/000-034/e440e7d726f3411aa81ae37b10357124.glb", 84, 50, 0), "nefertiti": ("glbs/000-015/ce5b14926e494558ab584375a8d63ca7.glb", 34, 2, 0),
     "sphinx": ("glbs/000-050/67b3007d2707483393ca4a3ee94ac759.glb", 200, 4, 0),
     "nike": ("glbs/000-154/4edd6459f2834e7ab0b395e71cee2513.glb", -32, 2, 0),
     "dragon": ("glbs/000-101/5f150cd861a245008045b89cdb6fbb7c.glb", 192, 6, 0),
