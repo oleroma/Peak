@@ -18,7 +18,9 @@ constexpr int LanesPerSide = 18;
 constexpr double BelowEye = 10.0;      // the lines run where the gun is
 constexpr double LaneLength = 140.0;
 constexpr double LeastStep = 25.0;     // an edge is where the wall falls back by this much
-constexpr double SteepRise = 4.8;      // from lane to lane: the wall runs away from the view there and is not one that is looked at
+constexpr double LeastRise = .4;       // from lane to lane: the wall runs away from the view there, as the side of a block does that is looked at half from the side
+constexpr double LeastBend = 5.0;      // and turns away by at least this much where it begins; a right angle always gives 8 or more
+constexpr double KeepsCm = 20.0;       // from one frame to the next an edge moves by less
 constexpr double ShortBy = 14.0;       // a gun at the eye is drawn back by this much before it is rather held farther out
 constexpr double GunHalfWidth = 4.0;   // with the hand on it
 constexpr double BarrelHalfWidth = 0.8;
@@ -88,14 +90,17 @@ inline double EyeSide(double leanDeg, const Stance& posture)
 /**
  * The edge of the closest wall, out of the free distances along the lanes. Unlike FindCorner it does not ask for an open view
  * behind the edge: for who looks at a block at an angle, that begins only at the far end of its side.
+ * Half from the side, either face of a block may be its front. The lean and the eye's distance to both tell which one it is.
+ * But whoever has come past an edge stays past it, however far they turn towards that side, until they are back behind it.
+ * Was is the edge of the last frame.
  */
 template <typename DepthFunction>
-FrontEdge FindFront(const PeekInput& in, int previousSide, const double* depth, int lanes, DepthFunction&& depthAt)
+FrontEdge FindFront(const PeekInput& in, const FrontEdge& was, const double* depth, int lanes, DepthFunction&& depthAt)
 {
 	using namespace PeekTuning;
 	const double reach = in.GunForwardCm + in.MuzzleForwardCm, eyeNow = EyeSide(in.LeanDeg, in.Posture);
 	FrontEdge best;
-	double bestScore = 1e9;
+	double bestScore = 1e9, bestFront = 0.0;
 	for (int side = -1; side <= 1; side += 2)
 	{
 		const auto inside = [&](int i) { return i >= 0 && i < lanes; };
@@ -106,34 +111,53 @@ FrontEdge FindFront(const PeekInput& in, int previousSide, const double* depth, 
 			{
 				continue;
 			}
-			const double rise = depth[next] - depth[i], earlier = inside(before) && depth[before] > 0.0 ? depth[i] - depth[before] : 0.0;
-			if (rise < SteepRise || earlier >= SteepRise || rise - earlier < 2.0)
+			const double rise = depth[next] - depth[i];
+			const double later = inside(next + side) ? depth[next + side] - depth[next] : rise; // the edge may be anywhere between this lane and the next
+			const double steeper = std::max(rise, later);
+			if (depth[next] <= 0.0 || steeper < LeastRise)
+			{
+				continue;
+			}
+			const bool goesOn = inside(before) && depth[before] > 0.0;
+			const double closer = goesOn ? 0.0 : depthAt((i - LanesPerSide) * LaneStep - side); // cut off there by a wall beside the body, or by the last lane
+			const double earlier = goesOn ? depth[i] - depth[before] : closer > 0.0 ? (depth[i] - closer) * LaneStep : steeper;
+			if (steeper - earlier < LeastBend)
 			{
 				continue;
 			}
 			int last = next;
-			while (inside(last + side) && depth[last + side] - depth[last] >= SteepRise)
+			while (inside(last + side) && depth[last + side] - depth[last] >= LeastRise)
 			{
 				last += side;
 			}
-			if (depth[last] - depth[i] < LeastStep)
+			if (depth[last] - std::min(depth[i], depth[next]) < LeastStep)
 			{
 				continue; // a ledge
 			}
 			// The front goes on in a straight line, and the edge is where the wall leaves it. That may be a little before this lane.
 			const double lane = (i - LanesPerSide) * LaneStep;
-			double blocked = inside(before) && depth[before] > 0.0 && std::fabs(earlier) < SteepRise ? lane - side * LaneStep : lane, open = lane + side * LaneStep;
+			double blocked = goesOn && std::fabs(earlier) < 16.0 ? lane - side * LaneStep : lane, open = lane + side * LaneStep;
 			const double from = blocked, base = depthAt(from);
-			const double slope = Clamp(base - depthAt(from - side), -3.0, SteepRise / LaneStep);
+			const double slope = Clamp(base - depthAt(from - side), -6.0, 4.0);
+			const auto left = [&](double y) { return depthAt(y) > base + slope * side * (y - from) + 0.3; };
+			open += left(open) ? 0.0 : side * LaneStep;
 			for (int step = 0; step < 10; ++step)
 			{
 				const double middle = (blocked + open) * 0.5;
-				(depthAt(middle) > base + slope * side * (middle - from) + 0.3 ? open : blocked) = middle;
+				(left(middle) ? open : blocked) = middle;
 			}
-			const double wall = depthAt(blocked), score = std::fabs(open - eyeNow) + wall - (side == previousSide ? 3.0 : 0.0);
-			if (wall > 0.0 && wall <= reach && score < bestScore)
+			const double wall = depthAt(blocked), out = side * (eyeNow - open);
+			const double kept = side == was.Side ? 1.0 - std::hypot(open - was.Y, wall - was.Depth) / KeepsCm : 0.0;
+			const bool stays = kept > 0.0 && out > 0.0;
+			const double score = std::fabs(open - eyeNow) + wall - (stays ? 40.0 * kept : side == was.Side ? 3.0 : 0.0);
+			const double falls = std::max((depthAt(open + side * 2.0) - depthAt(open)) / 2.0, 0.0);
+			const auto away = [&](double rises) { return std::fabs(wall + rises * out) / std::sqrt(1.0 + rises * rises); };
+			const double front = .5 * (away(slope) - away(falls)) + (stays ? 1000.0 : side == was.Side ? 8.0 : 0.0) + (in.LeanDeg * side > 4.0 ? 26.0 : 0.0);
+			const bool same = best.Side == -side && std::fabs(best.Y - open) < 3.0;
+			if (wall > 0.0 && wall <= reach + 8.0 && (same ? front > bestFront : score < bestScore))
 			{
 				bestScore = score;
+				bestFront = front;
 				best.Side = side;
 				best.Y = best.GunY = open;
 				best.Depth = wall;
@@ -185,7 +209,7 @@ CornerEdge FindCorner(const PeekInput& in, int previousSide, TraceFunction&& tra
 
 	if (front != nullptr)
 	{
-		*front = FindFront(in, front->Side, depth, Lanes, depthAt);
+		*front = FindFront(in, *front, depth, Lanes, depthAt);
 	}
 	const double reach = in.GunForwardCm + in.MuzzleForwardCm;
 	const double eyeNow = EyeSide(in.LeanDeg, in.Posture);
@@ -246,8 +270,7 @@ public:
 	{
 		using namespace PeekTuning;
 		CornerEdge found;
-		FrontEdge front;
-		front.Side = Front.Side;
+		FrontEdge front = Front;
 		bool looked = false;
 		if (in.CanRest && (in.Aiming || in.Round || std::fabs(in.LeanDeg) > 2.0 || LastFound || Edge.Side != 0 || WallAhead(in, trace)))
 		{
@@ -622,7 +645,9 @@ public:
 		Lead = std::max(lead, stays ? Lead : MoveTowards(Lead, 0.0, 60.0 * dt));
 		// By the place of the edge and not by the line alone, or a trembling hand would make the gun nod.
 		// What is seen past the edge, the side of the block or a wall farther off, does not count: there the gun is up all the same, held shorter and away from it.
-		Clear = side == 0 ? in.EyeFreeCm >= in.ReachCm : keep(Clear, past, 1.5 - Lead, .6 - Lead) && (in.EyeFreeCm >= in.ReachCm || (in.EyeFreeCm > in.Edge.Depth - 6.0 && past < (Clear ? 55.0 : 50.0)));
+		// Nor does an edge of something that the line of sight passes far ahead of the muzzle.
+		const bool open = in.EyeFreeCm >= in.ReachCm + (Clear ? 0.0 : 4.0);
+		Clear = side == 0 || (open && past < -3.0) ? open : keep(Clear, past, 1.5 - Lead, .6 - Lead) && (in.EyeFreeCm >= in.ReachCm || (in.EyeFreeCm > in.Edge.Depth - 6.0 && past < (Clear ? 55.0 : 50.0)));
 		Quick = wants && Clear && (side != 0 || Behind);
 		// Who whips back behind an edge gets the gun down as fast, or it would be swept through what is there.
 		const double flees = wants && !Clear && (side != 0 || Behind) ? Clamp(1.0 + (-Pace - 80.0) / 90.0, 1.0, 2.4) : 1.0;
