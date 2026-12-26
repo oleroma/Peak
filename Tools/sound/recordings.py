@@ -24,30 +24,25 @@ OGA = "https://opengameart.org/sites/default/files/"
 FSD = "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/"
 FSD_EVAL = FSD.replace("/dev/", "/eval/")
 
-# The invaders. Four men, each with his own recordings. A call is (file, from, to, speed): a lower speed is a bigger man.
-# Two in one tuple are said one after the other. None of them is a word one could make out.
+# The invaders. A call is (file, from, to), two in one tuple are said one after the other. None of them is a word one could make out.
+# The player must hear whether he has hit somebody: no recording is used by two men or for two kinds of call.
+# An order is two short shouts, everything else a man says is one.
 Y, S, G = "yelling sounds/", "slightscream-", "grunts:"
 VOICES = {
-    "Contact": [[(Y + "yell13", 0, .60, 1), (S + "04", 0, .60, .86)], [(Y + "1yell10", 0, .60, 1), (Y + "1yell5", 0, .55, 1)],
-                [(Y + "2yell9", 0, .60, 1), (S + "10", 0, .60, .90)], [(Y + "3yell4", 0, .60, 1), (S + "13", 0, .60, .95)]],
-    "Order": [[((S + "02", .03, .30, 0.84), (S + "10", .04, .40, 0.81)), ((S + "04", .03, .30, 0.84), (S + "02", .04, .40, 0.81))],
-              [((S + "05", .03, .30, 0.92), (S + "04", .04, .40, 0.89)), ((S + "02", .03, .30, 0.92), (S + "09", .04, .40, 0.89))],
-              [((S + "10", .03, .30, 0.88), (S + "02", .04, .40, 0.85)), ((S + "04", .03, .30, 0.88), (S + "05", .04, .40, 0.85))],
-              [((S + "02", .03, .30, 0.97), (S + "04", .04, .40, 0.94)), ((S + "05", .03, .30, 0.97), (S + "02", .04, .40, 0.94))]],
-    "Moving": [[(S + "09", 0, .50, .84), (S + "10", 0, .50, .84)], [(S + "02", 0, .40, .92), (S + "07", 0, .45, .92)],
-               [(S + "13", 0, .50, .88), (S + "02", 0, .40, .86)], [(S + "04", 0, .50, .97), (S + "02", 0, .40, .97)]],
-    "Reloading": [[((S + "02", .03, .24, 0.84), (S + "05", .04, .34, 0.81)), (S + "05", 0, .50, .84)],
-                  [((S + "10", .03, .24, 0.92), (S + "04", .04, .34, 0.89)), (S + "09", 0, .50, .93)],
-                  [((S + "02", .03, .24, 0.88), (S + "09", .04, .34, 0.85)), (S + "04", 0, .50, .89)],
-                  [((S + "10", .03, .24, 0.97), (S + "02", .04, .34, 0.94)), (S + "07", 0, .48, .97)]],
-    "Doubt": [[(Y + "yell3", 0, .50, 1), (S + "14", 0, .55, .80)], [(Y + "1yell9", 0, .50, 1), (Y + "1yell10", 0, .45, 1)],
-              [(G + "40.38", 0, .50, 1), (Y + "2yell10", 0, .45, 1)], [(Y + "3grunt3", 0, .50, 1), (Y + "3yell3", 0, .50, 1)]],
-    "ManDown": [[(Y + "yell4", 0, .68, 1), (Y + "yell12", 0, .60, 1)], [(Y + "1yell4", 0, .65, 1), (Y + "1yell12", 0, .65, 1)],
-                [(Y + "2yell11", 0, .68, 1), (Y + "2yell8", .25, .68, 1)], [(Y + "3yell5", 0, .68, 1), (Y + "3yell8", 0, .68, 1)]],
-    "Hurt": [[(Y + "yell3", 0, .62, 1), (Y + "yell7", 0, .62, 1)], [(Y + "1yell6", 0, .55, 1), (Y + "1yell8", 0, .62, 1)],
-             [(Y + "2yell7", 0, .66, 1), (Y + "2yell10", 0, .62, 1)], [(Y + "3grunt1", 0, .50, 1), (Y + "3grunt5", 0, .45, 1)]],
-    "Dying": [[(Y + "yell8", 0, 1.1, 1), (G + "31.50", 0, .95, 1)], [(Y + "1yell11", 0, .9, 1), (Y + "1yell12", 0, .9, 1)],
-              [(Y + "2yell5", 0, 1.3, 1), (G + "8.34", 0, .75, 1)], [(Y + "3grunt6", 0, 1.1, 1), (Y + "3grunt2", 0, .9, 1)]]}
+    "Contact": [[(Y + "yell12", 0, .60), (Y + "yell5", 0, .60)], [(Y + "1yell10", 0, .60), (Y + "1yell5", 0, .55)],
+                [(Y + "2yell9", 0, .60), (Y + "2yell2", 0, .60)], [(Y + "3yell14", 0, .60), (Y + "3yell8", 0, .60)]],
+    "Order": [[((Y + "yell6", 0, .28), (Y + "yell13", 0, .42)), ((Y + "yell9", 0, .28), (Y + "yell1", 0, .42))],
+              [((Y + "1yell1", 0, .26), (Y + "1yell3", 0, .42)), ((Y + "1yell3", 0, .26), (Y + "1yell1", 0, .40))],
+              [((Y + "2yell3", 0, .28), (Y + "2yell4", 0, .42)), ((Y + "2yell4", 0, .28), (Y + "2yell3", 0, .42))],
+              [((Y + "3yell4", 0, .28), (Y + "3yell12", 0, .42)), ((Y + "3yell5", 0, .28), (Y + "3yell7", 0, .42))]],
+    "Doubt": [[(S + "01", 0, .50), (S + "14", 0, .50)], [(Y + "1yell9", 0, .50), (Y + "1yell14", 0, .45)],
+              [(S + "03", 0, .50), (S + "06", 0, .50)], [(Y + "3yell3", 0, .50), (Y + "3grunt4", 0, .50)]],
+    "ManDown": [[(Y + "yell4", 0, .68), (Y + "yell10", 0, .68)], [(Y + "1yell4", 0, .65), (Y + "1yell13", 0, .65)],
+                [(Y + "2yell11", 0, .68), (Y + "2yell8", .25, .68)], [(Y + "3yell2", 0, .68), (Y + "3yell11", 0, .68)]],
+    "Hurt": [[(Y + "yell3", 0, .62), (Y + "yell7", 0, .62)], [(Y + "1yell6", 0, .55), (Y + "1yell8", 0, .62)],
+             [(Y + "2yell7", 0, .66), (Y + "2yell10", 0, .62)], [(Y + "3grunt1", 0, .50), (Y + "3grunt5", 0, .45)]],
+    "Dying": [[(Y + "yell8", 0, 1.1), (G + "31.50", 0, .95)], [(Y + "1yell11", 0, .9), (Y + "1yell12", 0, .9)],
+              [(Y + "2yell5", 0, 1.3), (S + "15", 0, .75)], [(Y + "3grunt6", 0, 1.1), (Y + "3grunt2", 0, .9)]]}
 
 
 def fetch(folder):
@@ -138,6 +133,26 @@ def level(x):
     return x / (np.sqrt((x ** 2).mean()) + 1e-9)
 
 
+# How the ear weighs high and low (IEC 61672, curve A). Synth::Loudness in the game does the same sum.
+EAR = [[0.23430179, 0.46860358, 0.23430179, 1, -0.22455846, 0.01260663], [1, -2, 1, 1, -1.89387049, 0.89515977], [1, -2, 1, 1, -1.99461446, 0.99462171]]
+
+
+def heard(x):
+    """The loudest 60 ms, in dB below a full file, with the sound's peak where save() puts it."""
+    y = sosfilt(EAR, np.pad(top(x) * 0.93, (0, 2880)))
+    return 10 * np.log10(max((y[i:i + 2880] ** 2).mean() for i in range(0, len(x), 480)))
+
+
+def dense(x, least):
+    """Presses the peaks down until the rest is that loud. Takes of one sound then differ in colour and not in distance."""
+    drive = 0.25
+    out = x = top(x)
+    while heard(out) < least and drive < 12:
+        out = np.tanh(drive * x)
+        drive *= 1.1
+    return out
+
+
 def save(name, x):
     x = fade(x - x.mean(), 0.004, 0.0008)  # no click at either end
     x = top(x) * 0.95
@@ -150,23 +165,43 @@ def save(name, x):
 
 def voices(read):
     def call(source):
-        name, start, end, by = source
+        name, start, end = source
         x = read(name)
         x = x[begins(x):]
-        return top(speed(x[int(start * RATE):int(end * RATE)], by))
+        return top(x[int(start * RATE):int(end * RATE)])
 
     for bark, men in VOICES.items():
         for man, takes in enumerate(men, 1):
             for take, source in enumerate(takes, 1):
                 if isinstance(source[0], tuple):
-                    first, second = (call(s) for s in source)
-                    x = mix((fade(first, 0.05), 0, 0.8), (fade(second, 0.10), len(first) / RATE + 0.015, 1.0))
+                    first, second = (level(fade(call(s), 0.08)) for s in source)
+                    x = mix((first, 0, 0.9), (second, len(first) / RATE + 0.02, 1.0))
                 else:
                     x = fade(call(source), 0.30 if bark == "Dying" else 0.14)
                 # He shouts over his kit in a dusty room, not into a studio's microphone.
                 x = band(x, 130, 7500)
-                rough = 1.4 if bark in ("Contact", "Order", "Moving", "Reloading", "ManDown") else 0.5
-                save(f"Voice_{bark}_{man}_{take}", np.tanh(rough * top(x)))
+                quiet = bark in ("Hurt", "Dying", "Doubt")
+                save(f"Voice_{bark}_{man}_{take}", dense(np.tanh((0.5 if quiet else 1.4) * top(x)), -12 if quiet else -7.8))
+
+    # On the move and while loading nobody shouts. He keys his radio, twice to say he moves, and his kit is heard.
+    kit = [read(f"footsteps/{n}.ogg") for n in ("step_cloth1", "step_cloth2", "step_cloth3", "step_cloth4", "step_lth1", "step_lth2", "step_lth33", "step_lth4")]
+    metal = [read(f"footsteps/step_metal{n}.ogg") for n in ("", " (2)", " (3)", " (4)")]
+    rng = np.random.default_rng(11)
+
+    def key(seconds):
+        """The switch, then the hiss of an open channel through a speaker as big as a coin."""
+        hiss = fade(band(rng.normal(0, 1, int(seconds * RATE)), 900, 3400), 0.012, 0.002)
+        switch = band(rng.normal(0, 1, RATE // 100) * np.exp(-np.linspace(0, 8, RATE // 100)), 1200, 6000)
+        return mix((top(hiss), 0.004, 0.5), (top(switch), 0, 1.0), (top(switch[::-1]), seconds, 0.7))
+
+    for man in range(4):
+        for take in range(2):
+            n = man * 2 + take
+            size = rng.uniform(0.85, 1.05)
+            save(f"Voice_Moving_{man + 1}_{take + 1}", mix((key(0.05), 0, 0.8), (key(0.09), 0.13, 0.8), (top(speed(kit[n], size)), 0.24, 0.7),
+                                                        (top(speed(metal[n % 4], size)), 0.30, 0.25)))
+            save(f"Voice_Reloading_{man + 1}_{take + 1}", mix((key(0.14), 0, 0.8), (top(speed(kit[(n + 3) % 8], size)), 0.20, 0.6),
+                                                           (top(speed(metal[(n + 1) % 4], size)), 0.27, 0.7), (top(speed(metal[(n + 2) % 4], size * 1.1)), 0.42, 0.4)))
 
 
 def steps(read):
@@ -220,7 +255,7 @@ def steps(read):
                 if ground == "Carpet":
                     pile = band(boots["Concrete"][(take * 3) % 20], 300, 1300)
                     x = mix((top(band(x, 70, 0)), 0, 0.6), (top(fade(pile, 0.2, 0.012)), 0.002, 0.5), (kit[take % 4] / 0.1, 0.02, 0.12))
-                save(f"Step_{ground}_{gait}_{take}", fade(band(x, 45, 0), 0.05, 0.001))
+                save(f"Step_{ground}_{gait}_{take}", dense(fade(band(x, 45, 0), 0.05, 0.001), -17.5 if ground in ("Glass", "Rubble") else -23.5))
     # A sole that slips a hand's breadth on a tilted slab, and the grit under it.
     scrape = band(read("340608"), 500, 6000)
     for take, (at, by) in enumerate(((0.35, .74), (0.9, .66), (1.5, .80), (2.1, .70)), 1):
