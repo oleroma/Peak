@@ -339,6 +339,40 @@ void PlaysOverLowCover()
 	CoverTuning::Over.Set(true);
 }
 
+/** Leaning from an open edge towards the wall beside it: the gun is raised and levelled as a carried weight, and never in the wall. */
+void LeansTowardsTheWall()
+{
+	for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::Glock17, WeaponId::M870})
+	{
+		double fastest = 0.0, deepest = 0.0, farthest = 0.0;
+		for (const double hz : {30.0, 120.0}) for (const double lean : {40.0, 90.0, 160.0, 320.0}) for (const double edge : {-3.0, 3.0, 6.0, 9.0, 12.0})
+		{
+			Carrier c;
+			c.Plays = true;
+			c.Id = id;
+			c.Around = Wall(edge, 1);
+			const double dt = 1.0 / hz;
+			for (double t = 0.0; t < 1.5; t += dt) { c.Step(dt); }
+			EXPECT(c.Inside() <= 0.0);
+			const auto up = [&] { return std::asin(Clamp(c.Gun.X.z, -1.0, 1.0)) * RadToDeg; };
+			for (double t = 0.0; t < 3.5; t += dt)
+			{
+				c.Roll = MoveTowards(c.Roll, t < 1.75 ? -30.0 : 0.0, lean * dt);
+				const double was = up();
+				c.Step(dt);
+				fastest = std::max(fastest, std::fabs(up() - was) / dt);
+				deepest = std::max(deepest, c.Inside());
+				farthest = std::max(farthest, std::fabs(c.Waits.AsideCm()));
+			}
+			EXPECT(std::fabs(up()) < 1.0 && c.Waits.AsideCm() == 0.0); // level again, and where it was
+		}
+		std::printf("  leaning towards the wall, %-14s: gun turns at most %.0f deg/s, %.1f cm into it, held out by up to %.0f cm\n", GetWeapon(id).Name, fastest, deepest, farthest);
+		EXPECT(fastest < 345.0);
+		EXPECT(deepest < 2.5);
+		EXPECT(farthest < 35.0);
+	}
+}
+
 /** Walking and running into walls, square and at a slant: the gun is up in time, and no faster than arms are. */
 void SeesTheWallComing()
 {
@@ -1042,6 +1076,7 @@ int main()
 	HandsChangeAtTheEdge();
 	PlaysRoundACorner();
 	PlaysOverLowCover();
+	LeansTowardsTheWall();
 	SeesTheWallComing();
 	TurningKeepsTheGunLevel();
 	GunGoesFirst();

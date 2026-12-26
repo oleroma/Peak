@@ -284,6 +284,7 @@ private:
 	uint32 Owned = ~0u;                            // one bit per weapon
 	double Ads = 0.0;
 	double GunSide = 13.0;                         // of the eye, without a corner, cm to the right, negative in the left hand
+	PeakCore::EdgeWait Waits;                      // holds it beside a wall that a lean carries it into, until it is up
 	PeakCore::CornerCarry CornerWay;               // keeps the gun out of the wall beside a corner
 	FVector GunAside = FVector::ZeroVector;        // the gun pushed out to a corner, cm in the world
 	FVector GunLine = FVector::ZeroVector;         // beside the eye, where the line of the barrel begins

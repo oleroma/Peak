@@ -452,6 +452,42 @@ private:
 };
 
 /**
+ * A lean carries a level gun sideways into the wall beside an edge. The hands keep it in the open, where it was free last,
+ * until it is up, and then let it follow the body. So nobody has to throw it up. Fed once a frame.
+ */
+class EdgeWait
+{
+public:
+	/** Where the gun would be without this, to the right, whether a level gun has room there, and whether the gun is held short enough for that place. */
+	void Update(double gunY, bool open, bool fits, double dt)
+	{
+		constexpr double Farthest = 34.0, BackPerSecond = 260.0;
+		// In the frame in which the wall comes the gun has not been told of it yet.
+		Holds = !open && (WasOpen || (Holds && !fits)) && std::fabs(Kept - gunY) < Farthest + 20.0;
+		Plumb += ((Holds ? 1.0 : 0.0) - Plumb) * (1.0 - std::exp(-14.0 * dt));
+		const double most = BackPerSecond * dt;
+		const double clear = Kept < gunY ? -4.0 * Plumb : 4.0 * Plumb; // a raised gun swings in a little by itself
+		Off = Holds ? Clamp(Kept - gunY + clear, -Farthest, Farthest) : Off - Clamp(Off * (1.0 - std::exp(-18.0 * dt)), -most, most);
+		Off = !Holds && std::fabs(Off) < .02 ? 0.0 : Off;
+		if (open)
+		{
+			Kept = gunY + Off;
+		}
+		WasOpen = open;
+	}
+
+	/** Added to the gun's place, cm to the right. */
+	double AsideCm() const { return Off; }
+	/** The gun's roll against the leaned body: while it waits it goes straight up beside the wall, not along the body into it. */
+	double RollDeg(double leanDeg) const { return -leanDeg * Plumb; }
+	bool Waiting() const { return Holds; }
+
+private:
+	double Off = 0.0, Kept = 0.0, Plumb = 0.0;
+	bool Holds = false, WasOpen = false;
+};
+
+/**
  * Behind cover lower than a standing man: how much of the crouch is left when somebody who aims comes up just far
  * enough to shoot over it, also while leaning, which lowers the head. 1 stays down.
  */
