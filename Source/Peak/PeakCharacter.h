@@ -8,6 +8,7 @@
 #include "Core/HandLine.h"
 #include "Core/HandSwap.h"
 #include "Core/WeaponMotion.h"
+#include "Core/HitMarks.h"
 #include "Core/HitReaction.h"
 #include "Core/Motion.h"
 #include "Core/Peek.h"
