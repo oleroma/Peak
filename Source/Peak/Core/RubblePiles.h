@@ -964,8 +964,7 @@ inline void Strewn(const DeckTile& bay, double share, PlacedList& out, RubbleBox
 		}
 		return at;
 	};
-	const double scale = luck.Range(0.6, 0.9), yaw = luck.Range(0.0, 2.0 * Pi), y = luck.Range(-120.0, 120.0), x = luck.Range(-120.0, 120.0);
-	bed.Lay(Blankets[Field], x, y, yaw, scale, 3.0);
+	bed.Crumbs(6, 1.2, place); // no scanned field: its rim dips deeper than a slab is thick and would hang out of the ceiling below
 	bed.Strew(Plates, ground * 0.36, 440.0, 0.8, place);
 	bed.Strew(Frames, ground * 0.12, 400.0, 0.8, place);
 	bed.Strew(Metal, ground * 0.10, 300.0, 0.8, place);

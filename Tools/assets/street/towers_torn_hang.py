@@ -14,6 +14,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_towers_torn as t
 import street_lib as s
 import numpy as np
+from scipy.spatial import ConvexHull
 
 import rubble_concrete as rc
 
@@ -645,6 +646,86 @@ def TornColumn():
     q = q[(np.abs(q) > 27).any(1)]
     t.crumbs(k, np.column_stack([q, np.zeros(len(q))]), np.clip(r.lognormal(1.5, .6, len(q)), 2, 16), 37, .15)
     return k
+
+@model
+def TornColumnBurst():
+    """A column of 50 x 50 from floor to ceiling, 335 cm, that was crushed in one zone at chest height: its cover burst off, the core
+    crumbled, and the bars bulge but still run through. Above and below it stands in line. The origin is the middle of its foot."""
+    k, r = t.concrete(s.Kit("TornColumnBurst", 38)), np.random.default_rng(38)
+    k.credit = {"title": "TornColumnBurst", "author": "Peak", "licence": "none granted", "source": "Tools/assets/street/towers_torn_hang.py",
+                "changes": "Own work, with the CC0 texture concrete_wall_007 from polyhaven.com."}
+    high, middle = 335.0, 152.0
+
+    def broken(x, y, z):
+        d = z - middle - .55 * x + .25 * y  # it sheared a little on the slant
+        side = 9 * np.sin(np.arctan2(y, x) * 2 + 1)  # the cover is gone further on two sides
+        return np.sqrt(x * x + y * y) - (14 + 34 * np.clip((np.abs(d) - 15 - side) / 34, 0, 1.6) ** 1.25)
+
+    def slot(x, y, z):
+        w = 3.5 * np.sin(z * .11) + 2.0 * np.sin(z * .31 + 1)
+        out = np.full(np.broadcast_shapes(x.shape, y.shape, z.shape), -9.0)
+        deep = np.maximum(np.abs(x), np.abs(y)) - 21.5
+        for at, lo, hi in ((x - 7 - w, 205, 292), (y + 6 - w, 28, 105), (x + 9 + w * .7, 48, 105)):
+            out = np.maximum(out, np.minimum(np.minimum(.8 - np.abs(at), deep), np.minimum(z - lo, hi - z) * .05))
+        return out
+
+    p = rc.Piece((-25, -25, 0), (25, 25, high), step=.9, seed=38)
+    p.solve(broken, lambda x, y, z: np.maximum(np.maximum(np.abs(x) - 25, np.abs(y) - 25), np.maximum(-z, z - high)), rough=1.7, spall=4.5, stone=1, facet=11, skin=slot)
+    p.put(k, 20000)
+    runs, rad, cage = [], [], [(x, y) for x in (-20, 0, 20) for y in (-20, 0, 20) if x or y]
+    for x, y in cage:
+        z, out = np.linspace(66, 238, 15), r.uniform(7, 13)
+        push, d = np.array([x, y]) / math.hypot(x, y), (z - middle - r.uniform(-7, 7)) / 25
+        runs.append(np.column_stack([np.array([x, y]) + push * (out * np.exp(-d * d))[:, None] + r.normal(0, .35, (15, 2)), z]))
+        rad.append(1.35)
+    for z in (92, 116, 141, 163, 187, 211):  # ties: tight at the ends, sprung open in the middle
+        at = [np.array([np.interp(z, runs[i][:, 2], runs[i][:, a]) for a in (0, 1)]) for i in (0, 2, 7, 5)]
+        loop = [np.append(c * 1.05, z + r.normal(0, 3.0)) for c in at]
+        loop = loop + [loop[0] + [0, 0, 1.6]] if not 120 < z < 180 else loop + [loop[3] + [-9, -17, -6]]
+        fine = [loop[0]]
+        for a, b in zip(loop, loop[1:]):
+            fine += [a + (b - a) * q for q in (.08, .5, .92)]
+        runs.append(fine), rad.append(.6)
+    rc.bars(k, runs, rad, sides=8, every=4, seed=38)
+    q = r.normal(0, 34, (90, 2))
+    q = q[(np.abs(q) > 27).any(1)]
+    t.crumbs(k, np.column_stack([q, np.zeros(len(q))]), np.clip(r.lognormal(1.7, .6, len(q)), 2, 17), 38, .15)
+    return k
+
+
+@model
+def TornEmbers():
+    """What a fire on the floor feeds on: charred boards over a flat bed of ash with coals in it, about 90 cm across."""
+    k, r = s.Kit("TornEmbers", 39), np.random.default_rng(39)
+    k.credit = {"title": "TornEmbers", "author": "Peak", "licence": "none granted", "source": "Tools/assets/street/towers_torn_hang.py", "changes": "Own work."}
+    k.plain("Char", "#15110e", .93)
+    k.plain("Ash", "#3b3733", 1.0)
+    k.plain("Coal", "#2a0d05", .9, glow=(1.5, .22, .02))
+    a, b = np.meshgrid(np.linspace(0, 2 * np.pi, 61), np.linspace(0, 1, 13))
+    far = 46 * (1 + .30 * rc.noise(np.stack([np.cos(a) * 40, np.sin(a) * 40, a * 0], -1), 26, 5, 3))
+    x, y = np.cos(a) * far * b, np.sin(a) * far * b
+    z = 5.5 * (1 - b ** 1.7) + 1.6 * rc.noise(np.stack([x, y, x * 0], -1), 7, 6, 3) * (1 - b ** 6)
+    t.sheet(k, np.stack([x, y, np.maximum(z, .1)], -1), .2, "Ash")
+    for slot, count, big in (("Coal", 26, 3.2), ("Char", 60, 4.2)):
+        for _ in range(count):
+            c, e = np.clip(r.normal(0, 14 if slot == "Coal" else 19, 2), -36, 36), r.uniform(.3, 1, 3) * big
+            v = r.normal(size=(16, 3))  # a lump with corners
+            v = v / np.linalg.norm(v, axis=1, keepdims=True) * e + [*c, 4.5 * max(0, 1 - np.hypot(*c) / 46) + e[2] * .4]
+            f = ConvexHull(v).simplices
+            out = np.einsum("ij,ij->i", rc.normals(v, f), v[f[:, 0]] - v.mean(0)) < 0
+            f[out] = f[out][:, ::-1]
+            rc.solid(k, v, f, np.zeros(len(f), int), [slot], v[f][:, :, :2] / 40)
+    for i in range(9):  # boards, burnt thin towards the middle
+        long, wide = r.uniform(26, 62), r.uniform(3, 6.5)
+        u, v = np.meshgrid(np.linspace(0, 1, 12), np.linspace(-1, 1, 5))
+        q = np.stack([u * long, u * 0, v * 9 + i * 7], -1)
+        thin = wide * (1 - .55 * (1 - u) ** 2) * (1 + .25 * rc.noise(q, 6, 50 + i, 2))
+        up = .7 * rc.noise(q, 5, 70 + i, 3)
+        m = lay([("y", r.uniform(2, 15)), ("z", r.uniform(0, 360))], (*r.normal(0, 13, 2), 6 + r.uniform(0, 5)))
+        g = np.stack([(u - .5) * long, v * thin, up], -1)
+        t.sheet(k, np.maximum(moved(m, g.reshape(-1, 3)).reshape(g.shape), [-99, -99, 1.0]), r.uniform(1.6, 3), "Char")
+    return k
+
 
 @model
 def TornMonitor():

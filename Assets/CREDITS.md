@@ -1023,6 +1023,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Street/TornCables | [TornCables](Tools/assets/street/build_towers_torn.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Street/TornCeiling | [TornCeiling](Tools/assets/street/build_towers_torn.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Street/TornColumn | [TornColumn](Tools/assets/street/build_towers_torn.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures concrete_wall_007 from polyhaven.com. |
+| Street/TornColumnBurst | [TornColumnBurst](Tools/assets/street/towers_torn_hang.py) | Peak | none granted | Own work, with the CC0 texture concrete_wall_007 from polyhaven.com. |
 | Street/TornCurtain | [TornCurtain](Tools/assets/street/build_towers_torn.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures rough_linen from polyhaven.com. |
 | Street/TornDuct | [TornDuct](Tools/assets/street/build_towers_torn.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Street/TornEdge100A | [TornEdge100A](Tools/assets/street/build_towers_torn.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures concrete_wall_007 from polyhaven.com. |
@@ -1032,6 +1033,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Street/TornEdge400A | [TornEdge400A](Tools/assets/street/build_towers_torn.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures concrete_wall_007 from polyhaven.com. |
 | Street/TornEdge400B | [TornEdge400B](Tools/assets/street/build_towers_torn.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures concrete_wall_007 from polyhaven.com. |
 | Street/TornEdge400C | [TornEdge400C](Tools/assets/street/build_towers_torn.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures concrete_wall_007, dirty_carpet from polyhaven.com. |
+| Street/TornEmbers | [TornEmbers](Tools/assets/street/towers_torn_hang.py) | Peak | none granted | Own work. |
 | Street/TornFrame | [TornFrame](Tools/assets/street/build_towers_torn.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures concrete_wall_007 from polyhaven.com. |
 | Street/TornInsulation | [TornInsulation](Tools/assets/street/towers_torn_hang.py) | Peak | none granted | Own work. |
 | Street/TornMonitor | [TornMonitor](Tools/assets/street/build_towers_torn.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
