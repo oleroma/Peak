@@ -233,15 +233,16 @@ def books_stack(tex):
 
 
 def books_fallen(tex):
-    """Books that a shelf threw off: they really fell."""
+    """Books that a shelf threw off, as they lie afterwards: most of them flat, some across others, one on its edge."""
     s = Kit(43)
-    b, r, heap = Books(s, 43), random.Random(19), []
-    for i in range(11):
-        w, h, d = r.uniform(1.6, 4.0), r.choice((19, 21, 24, 27)) + r.random(), r.uniform(13, 19)
-        with s.loose(heap), s.at(r.uniform(-9, 9), r.uniform(-7, 7), 20 + i * 27, yaw=r.uniform(0, 360), pitch=r.uniform(-50, 50), roll=r.uniform(-90, 90)):
-            b.book(w, h, d, art=i > 3)
-    k.tumble(heap, 170, friction=0.8, walls=[((-42, -34, 0), (-38, 34, 300)), ((38, -34, 0), (42, 34, 300)), ((-42, -34, 0), (42, -30, 300)), ((-42, 30, 0), (42, 34, 300))])
-    s.parts[""] += heap
+    b = Books(s, 43)
+    # x, y, height of its lower side, turn, tip about its long and its short side, then thickness, height and depth
+    lie = [(-22, 10, 0, 24, 0, 0, 3.4, 25, 18), (4, 15, 0, -37, 0, 0, 2.6, 21, 14), (24, 2, 0, 71, 0, 0, 3.8, 27, 19), (-4, -12, 0, 12, 0, 0, 2.2, 20, 13.5), (-30, -16, 0, -64, 0, 0, 1.8, 19, 12.5), (30, 25, 0, 8, 0, 0, 2.0, 19.5, 13),
+           (-15, 7, 3.5, -18, 0, 0, 2.4, 21, 14), (21, 6, 3.9, 28, 0, 0, 2.9, 23, 16), (-2, -6, 0.3, 58, 0, 11, 3.0, 24, 17), (10, -20, 0.3, -20, 0, -13, 2.0, 20, 14)]
+    for n, (x, y, z, yaw, pitch, roll, w, h, d) in enumerate(lie):
+        up = (abs(math.sin(math.radians(roll))) * h + abs(math.sin(math.radians(pitch))) * d) / 2
+        with s.at(x, y, z + up, yaw=yaw, pitch=pitch, roll=roll):
+            _lying(b, 0, 0, 0, 180 if n % 3 == 1 else 0, w, h, d, art=n % 2 == 0)
     return b.done(1024)
 
 
@@ -734,7 +735,7 @@ def cut_coat(tex, colour="#3a3f49", fabric="herringbone", dots=9):
     return t
 
 
-def _let_go(o, stuff, hold, reach=3.5, above=2.0, hang=20, frames=50, before=(), at=(0, 0), top=0.0, apart=0.45):
+def _let_go(o, stuff, hold, reach=3.5, above=2.0, hang=20, frames=200, before=(), at=(0, 0), top=0.0, apart=0.45, air=0.6):
     """Holds a garment at a point for a moment, so that gravity makes its folds, and lets it go: it lies as things lie."""
     zs = [v.co.z for v in o.data.vertices]
     k.shift(o, z=top + above - min(zs) * 100)
@@ -742,7 +743,7 @@ def _let_go(o, stuff, hold, reach=3.5, above=2.0, hang=20, frames=50, before=(),
     k.fall([o], hang, stuff, floor=False, pins=[lambda x, y, z: math.hypot(x - hx, z - hz) < reach], apart=apart, keep=True)
     zs = [v.co.z for v in o.data.vertices]
     k.shift(o, x=at[0] - hx, y=at[1], z=top + above - min(zs) * 100)
-    k.fall([o], frames, stuff, solids=before, apart=apart, keep=True)
+    k.fall([o], frames, stuff, solids=before, apart=apart, keep=True, limp=0.12, air=air)
     return o
 
 
@@ -771,7 +772,7 @@ def shirt_dropped(tex):
 def jeans_dropped(tex):
     """Stepped out of: the waist lies on the legs."""
     s = Kit(62)
-    _drop(s, "jeans", JEANS, cut_jeans(tex).look(0.88), 1300, "denim", roll=-14, yaw=-30, step=2.6, reach=7)
+    _drop(s, "jeans", JEANS, cut_jeans(tex).look(0.88), 1300, "denim", roll=-14, yaw=-30, step=2.6, reach=7, frames=110, air=1.5)
     return s.done(1024)
 
 
@@ -796,9 +797,9 @@ def towel_dropped(tex):
     s = Kit(64)
     o = k.garment([(-25, 0), (25, 0), (25, 95), (-25, 95)], 2.6, single=True)
     k.shift(o, roll=17, crumple=1.5, seed=3, scale=18)
-    _let_go(o, "terry", _highest, reach=5, apart=0.6)
+    _let_go(o, "terry", _highest, reach=5, apart=1.0, frames=120)
     s.looks["towel"] = _towel(tex, 50, 95, "#cfd6d4", (120, 150, 156, 150))
-    s.take(k.lighten(o, 1000, thick=0.7), "towel")
+    s.take(k.lighten(o, 3000, thick=0.5), "towel")
     return s.done(512)
 
 
@@ -934,7 +935,7 @@ def clothes_hangers(tex):
 # ---------------------------------------------------------------- shoes, hats, bags: scans that keep their own pictures
 
 
-def _skin(s, path, heal=(), grey=False, side=512, tint=None, rough=0.6, node="Skin"):
+def _skin(s, path, heal=(), cover=(), grey=False, side=512, tint=None, rough=0.6, node="Skin"):
     """The colour picture of a scan as the only one of a slot, without its marks."""
     folder = path.parent
     import decor
@@ -943,6 +944,12 @@ def _skin(s, path, heal=(), grey=False, side=512, tint=None, rough=0.6, node="Sk
     picture = decor.opened(look["color"]).convert("RGB")
     if heal:
         picture = k.healed(picture, heal)
+    for outline, (dx, dy) in cover:  # a mark that is too near a seam to heal: cloth from beside it is laid over it
+        w, h = picture.size
+        mask = Image.new("L", picture.size)
+        ImageDraw.Draw(mask).polygon([(x * w, y * h) for x, y in outline], fill=255)
+        from PIL import ImageChops, ImageFilter
+        picture = Image.composite(ImageChops.offset(picture, round(-dx * w), round(-dy * h)), picture, mask.filter(ImageFilter.GaussianBlur(w / 340)))
     if grey:
         picture = Image.merge("RGB", (picture.convert("L"),) * 3)
     if tint:
@@ -999,7 +1006,7 @@ def boots_women(tex):
 
 
 def backpack(tex):
-    return _copies(tex, (dict(yaw=0),), 1500, heal=((0.538, 0.318, 0.602, 0.378), (0.335, 0.735, 0.405, 0.785)), side=1024, rough=0.85)
+    return _copies(tex, (dict(yaw=0),), 1500, heal=((0.335, 0.735, 0.405, 0.785),), cover=(([(0.525, 0.325), (0.575, 0.296), (0.622, 0.318), (0.618, 0.345), (0.572, 0.402), (0.530, 0.385)], (0.075, 0.085)),), side=1024, rough=0.85)
 
 
 def backpack_child(tex):
@@ -1093,7 +1100,7 @@ def shopping_bag(tex):
     for side in (-1, 1):
         s.tube([(-6, side * 6.9, 30), (-6, side * 7.2, 35), (-3.4, side * (7.4 + 1.6 * (side > 0)), 40), (3.4, side * (7.4 + 1.6 * (side > 0)), 40), (6, side * 7.2, 35), (6, side * 6.9, 30)], 0.26, "string", 6, steps=3)
     s.tube([(5, -1, 18), (7, 0, 30), (9.6, 1, 42)], [2.6] * 2 + [2.8] * 3 + [2.9] * 2 + [2.7] * 2 + [2.2, 0.8], "crust", 10, steps=5)
-    s.tube([(-6, 1, 20), (-7, 1.4, 34), (-7.6, 1.8, 40)], 1.5, "leekw", 8, steps=3)
+    s.tube([(-6, 1, 20), (-7, 1.4, 34), (-7.6, 1.8, 44.4)], 1.5, "leekw", 8, steps=3)
     for i, a in enumerate((0.3, 1.6, 2.9, 4.2, 5.4)):
         b = V2(a, 1)
         s.leaf([[(-7.6 + b[0] * t + b[1] * q, 1.8 + b[1] * t - b[0] * q, 39 + 9 * t ** 0.6 * (1 - 0.16 * t)) for q in (-0.9, 0, 0.9)] for t in (0.4, 2.0, 4.0, 6.0)], "leek", thick=0.12)

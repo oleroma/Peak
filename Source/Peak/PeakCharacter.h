@@ -37,6 +37,7 @@ struct FPeakIntent
 	bool bAim = false;
 	bool bTrigger = false;
 	bool bRound = false;                    // shoot round the corner with the head hidden
+	bool bPull = false;                     // hold on to what is in front, of the player: the doors of the lift
 	bool bGunUp = false;                    // has the gun at the shoulder because somebody may come, of the bots
 	int32 HandSide = 0;                     // the hand that a bot wants on the trigger: 1 the right one, -1 the left one
 	bool bAlert = true;                     // a bot without it expects nobody: he stands at ease and looks round with his head

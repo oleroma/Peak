@@ -81,6 +81,7 @@ struct FPeakFrameInput
 	bool bCrouchToggle = false;
 	bool bJump = false;
 	bool bReload = false;
+	bool bPull = false; // the same button, held
 	bool bSwapHands = false;
 	bool bRound = false;
 	bool bTreat = false;

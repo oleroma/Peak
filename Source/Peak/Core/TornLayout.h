@@ -2,6 +2,7 @@
 // on. A part of CityLayout: it only adds to Outdoor and takes away from Props.
 #pragma once
 
+#include "TornBend.h"
 #include "TowerTorn.h"
 
 namespace PeakCore
@@ -71,6 +72,19 @@ inline void CityLayout::TearOpen()
 			}
 		}
 	}
+
+	DressFold();
+	DressBends(Joints, Rims, Outdoor);
+	DressPlates(Plates, Outdoor);
+	std::vector<const Block*> pieces;
+	for (const Block& b : Blocks)
+	{
+		if (b.Material == Surface::Drywall && b.Box.Z.z < 0.9999 && std::fabs(b.Half.y - TornBend::Wall * 0.5) < 0.1 && b.Half.x < 100.0)
+		{
+			pieces.push_back(&b);
+		}
+	}
+	DressSeams(pieces, Outdoor);
 
 	// Where a floor stops, it is broken off. The outsides of the towers may have dressed some of these ends already.
 	std::vector<Vec3> dressed;
@@ -163,5 +177,34 @@ inline void CityLayout::TearOpen()
 		return fits < 0.66;
 	};
 	Outdoor.erase(std::remove_if(Outdoor.begin(), Outdoor.end(), tooLow), Outdoor.end());
+
+	// Carpet tiles lie on the broken edges of Cedar only where an office has them. The other rooms have boards, tiles or bare floors.
+	struct Carpet { int Storey; double X0, Y0, X1, Y1; };
+	static constexpr Carpet Offices[] = {{TiltedStorey, -1200, -1200, 1200, -400}, {4, -400, 420, 820, 1200}, {16, 820, 0, 1200, 700}};
+	for (Placed& p : Outdoor)
+	{
+		const bool wide = std::strcmp(p.Model, "Street/TornEdge400C") == 0;
+		if ((!wide && std::strcmp(p.Model, "Street/TornEdge200C") != 0) || !InsideWreck(p.At.Origin, 120.0))
+		{
+			continue;
+		}
+		const bool office = std::any_of(std::begin(Offices), std::end(Offices), [&](const Carpet& c)
+		{
+			const Vec3 at = FloorOf(Region::Wreck, c.Storey).ToLocal(p.At.Origin);
+			return std::fabs(at.z) < 60.0 && at.x > c.X0 && at.x < c.X1 && at.y > c.Y0 && at.y < c.Y1;
+		});
+		if (!office)
+		{
+			p.Model = wide ? "Street/TornEdge400A" : "Street/TornEdge200A";
+		}
+	}
+
+	// Papers and folders lie on a floor, not in the air behind a break at the corner of a hole.
+	Outdoor.erase(std::remove_if(Outdoor.begin(), Outdoor.end(), [&](const Placed& p)
+	{
+		double ground = 0.0;
+		return (std::strcmp(p.Model, "Street/TornPapers") == 0 || std::strcmp(p.Model, "Street/TornBinders") == 0)
+			&& !index.FindGround(p.At.Origin.x, p.At.Origin.y, p.At.Origin.z - 12.0, p.At.Origin.z + 12.0, ground);
+	}), Outdoor.end());
 }
 }

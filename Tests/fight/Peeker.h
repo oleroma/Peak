@@ -57,7 +57,9 @@ public:
 			if (node.Where != where) { continue; }
 			const FVector at = Peak::ToUnreal(node.Position);
 			const double gap = FVector::Dist(at, Nearest(at)->Head);
-			if (gap < 500.0 || gap > 2200.0 || std::fabs(at.Z - Nearest(at)->Head.Z + 166.0) > 120.0) { continue; }
+			if (gap < 500.0 || gap > 2200.0) { continue; }
+			// On a leaning floor one stands far above the other end of it, so there the storey counts.
+			if (where == PeakCore::Region::Wreck ? node.Storey != StoreyOf(*Nearest(at)) : std::fabs(at.Z - Nearest(at)->Head.Z + 166.0) > 120.0) { continue; }
 			Me.Place(at);
 			const Spot spot = Find(false);
 			if (spot.Found) { found.push_back(spot); }
@@ -102,6 +104,11 @@ private:
 	FVector Mark, Error;
 	bool bHasMark = false;
 
+	int StoreyOf(const Known& k) const
+	{
+		const std::vector<PeakCore::NavNode>& nodes = City.Layout().Nodes;
+		return nodes[static_cast<size_t>(City.Layout().NearestNode(Peak::ToCore(k.Head) - PeakCore::Vec3{0, 0, 166}))].Storey;
+	}
 	double Roll(double a, double b) { return std::uniform_real_distribution<double>(a, b)(Dice); }
 	static bool Clear(const FVector& a, const FVector& b) { return APeakBot::ClearLine(GWorld, a, b, nullptr, nullptr); }
 

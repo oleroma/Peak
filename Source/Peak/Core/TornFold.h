@@ -1,12 +1,5 @@
-// UNFINISHED, paused on 2026-12-25: nothing includes this file. More detail for the fold of the fallen tower: the crushed storeys 12 and
-// 13, the rooms that came to rest on their own, ribs and pipes under floors whose storey below is gone, and small debris along broken
-// floors. On commit 148a35d of the map 38 of the 39 rule programs passed with it; the last one only knows the old places of the boxes, see 3.
-// Seen in previews, not in Unreal. To switch it on:
-//   1. CityLayout.h: include this file after TornLayout.h. Declare CrushStoreys(), DressFold() and EmitLooseRoom(const Frame& f, bool floor,
-//      bool torn) beside TearOpen(), take out the EmitLooseRoom() that stands there, and let CrushStoreys() replace the loop "What the
-//      crushed storeys became" in BuildBreak().
-//   2. TornLayout.h: call DressFold() in TearOpen(), before "Where a floor stops, it is broken off".
-//   3. PropTests.cpp: a new fingerprint for the boxes, which the test prints, because the debris at the fold lies elsewhere.
+// The fold of the fallen tower: the crushed storeys 12 and 13, the rooms that came to rest on their own, ribs and pipes under floors whose
+// storey below is gone, and small debris along broken floors. CityLayout calls CrushStoreys() and EmitLooseRoom(), TearOpen() DressFold().
 #pragma once
 
 #include "RubblePiles.h"
@@ -26,8 +19,8 @@ inline void Littered(const Frame& middle, double halfX, double halfY, double muc
 	{
 		for (double left = metres * each; left > luck.Unit(); left -= 1.0)
 		{
-			const double size = luck.Range(least, most);
-			TornParts::Put(out, model, TornParts::On(middle, {luck.Range(-halfX, halfX), luck.Range(-halfY, halfY), 0.0}, luck.Range(0.0, 2.0 * Pi)), seed, static_cast<unsigned>(out.size() % 1000), {size, size, size});
+			const double size = luck.Range(least, most), x = luck.Range(-halfX, halfX), y = luck.Range(-halfY, halfY), yaw = luck.Range(0.0, 2.0 * Pi);
+			TornParts::Put(out, model, TornParts::On(middle, {x, y, 0.0}, yaw), seed, static_cast<unsigned>(out.size() % 1000), {size, size, size});
 		}
 	};
 	put("Street/RubbleCrumbsA", 0.40, 0.8, 1.3);
@@ -71,7 +64,8 @@ inline void Crushed(const Frame& rim, double length, const Gap& gap, unsigned se
 				continue;
 			}
 			last = kind;
-			laid = bed.Drop(Plates[kind], x, y, luck.Range(-0.35, 0.35) + (luck.Chance(0.4) ? 0.5 * Pi : 0.0), luck.Range(0.86, 1.1), 0.4) || laid;
+			const double across = luck.Chance(0.4) ? 0.5 * Pi : 0.0, yaw = across + luck.Range(-0.35, 0.35), size = luck.Range(0.86, 1.1);
+			laid = bed.Drop(Plates[kind], x, y, yaw, size, 0.4) || laid;
 		}
 		if (!laid && layer > 3)
 		{
@@ -94,7 +88,7 @@ inline void CityLayout::CrushStoreys()
 	const double z = K * StoreyHeight;
 	const auto gap = [&](const Vec3& p) // in the lower part's own directions, how much is free up to the upper part
 	{
-		if (p.x > -1035.0 && p.x < 135.0 && p.y < 1015.0)
+		if (p.x > -1080.0 && p.x < 135.0 && p.y < 1080.0)
 		{
 			return 0.0; // the ways across
 		}
@@ -225,6 +219,9 @@ inline void CityLayout::DressFold()
 {
 	using namespace TornParts;
 	const auto seedOf = [](const Vec3& at, int salt) { return SeedOf(Luck(at, salt), 5u); };
+	BlockIndex index;
+	index.Build(Blocks);
+	const size_t strewn = Outdoor.size();
 	for (const PropPlace& p : Props)
 	{
 		if (p.Kind == PropKind::BrokenEdge) // what broke off and didn't fall
@@ -232,10 +229,14 @@ inline void CityLayout::DressFold()
 			Littered(On(p.At, {0, -95.0, 0}), 190.0, 90.0, p.At.Z.z < 0.999 ? 0.5 : 0.3, seedOf(p.At.Origin, 37) + 11u, Outdoor);
 		}
 	}
+	// Nothing lies in the air where a floor was torn away.
+	Outdoor.erase(std::remove_if(Outdoor.begin() + static_cast<std::ptrdiff_t>(strewn), Outdoor.end(), [&](const Placed& p)
+	{
+		double ground = 0.0;
+		return !index.FindGround(p.At.Origin.x, p.At.Origin.y, p.At.Origin.z - 12.0, p.At.Origin.z + 12.0, ground);
+	}), Outdoor.end());
 
 	// The lowest floors of both parts of the fallen tower have no storey below them any more.
-	BlockIndex index;
-	index.Build(Blocks);
 	const auto below = [&](const Vec3& at, double far) // how much is free under a spot, cm
 	{
 		double ground = 0.0;
@@ -257,7 +258,34 @@ inline void CityLayout::DressFold()
 			{
 				least = std::min(least, below(bay.At.ToWorld({(m / 3 - 1) * 330.0, (m % 3 - 1) * 330.0, 0}), 700.0));
 			}
-			TornBelow(bay, Outdoor, least < (k == WreckHead ? 262.0 : 110.0)); // people pass close below the upper part only
+			const bool low = least < (k == WreckHead ? 262.0 : 110.0); // people pass close below the upper part only
+			// Where the way goes through the floor, only the quarters that are left get ribs.
+			const auto floored = [&](int quarter)
+			{
+				for (int m = 0; m < 9; ++m)
+				{
+					double top = 0.0;
+					const Vec3 at = bay.At.ToWorld({(quarter / 2 ? 1.0 : -1.0) * 200.0 + (m / 3 - 1) * 150.0, (quarter % 2 ? 1.0 : -1.0) * 200.0 + (m % 3 - 1) * 150.0, 0});
+					if (!index.FindGround(at.x, at.y, at.z - 12.0, at.z + 12.0, top))
+					{
+						return false;
+					}
+				}
+				return true;
+			};
+			const std::array<bool, 4> left{floored(0), floored(1), floored(2), floored(3)};
+			if (left[0] && left[1] && left[2] && left[3])
+			{
+				TornBelow(bay, Outdoor, low);
+				continue;
+			}
+			for (int quarter = 0; quarter < 4; ++quarter)
+			{
+				if (left[static_cast<size_t>(quarter)])
+				{
+					Put(Outdoor, "Street/CedarFloorBelow", On(bay.At, {(quarter / 2 ? 1.0 : -1.0) * 200.0, (quarter % 2 ? 1.0 : -1.0) * 200.0, low ? -19.6 : 0.0}), SeedOf(bay.Seed, 2u) + static_cast<unsigned>(quarter), 3u, {0.5, 0.5, low ? 0.2 : 1.0});
+				}
+			}
 		}
 	}
 

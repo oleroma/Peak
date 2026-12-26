@@ -134,6 +134,7 @@ public:
 	/** A model with the boxes that stop people and bullets. */
 	Frame Stand(const char* model, const Frame& at, const Vec3& tint = {1, 1, 1}, const Vec3& scale = {1, 1, 1})
 	{
+#ifndef PEAK_BARE_ROOMS // Tools/assets/decor/shell.cpp asks for a storey without its furniture
 		if (const DecorModel* known = FindDecor(model); known && !known->Solid.empty())
 		{
 			std::vector<ModelBox> boxes = known->Solid;
@@ -144,6 +145,7 @@ public:
 			}
 			Solid(at, boxes);
 		}
+#endif
 		return Put(model, at, tint, scale);
 	}
 	/** A model from outside this kit, whose boxes are not in DecorModels.h. */
@@ -358,6 +360,38 @@ public:
 	bool IsSolid(double x, double y, double z) const
 	{
 		return std::any_of(Shell.begin(), Shell.end(), [x, y, z](const Piece& p) { return x > p.Low.x && x < p.High.x && y > p.Low.y && y < p.High.y && z > p.Low.z && z < p.High.z; });
+	}
+
+	/** Where a partition just stops, at a doorway without a frame or at a hole, it was torn off: board, wool and studs stick out of it. */
+	void TearWallEnds(double fromX = -1e6, double fromY = -1e6, double toX = 1e6, double toY = 1e6)
+	{
+		const std::vector<Piece> walls = Shell;
+		for (const Piece& p : walls)
+		{
+			const double wide = p.High.x - p.Low.x, deep = p.High.y - p.Low.y;
+			if (p.Low.z > 5 || p.High.z < StoreyTop - 5 || std::fabs(std::min(wide, deep) - 12) > 0.6 || std::max(wide, deep) < 40)
+			{
+				continue;
+			}
+			const bool alongX = wide > deep;
+			for (const double out : {-1.0, 1.0})
+			{
+				const double end = out < 0 ? (alongX ? p.Low.x : p.Low.y) : (alongX ? p.High.x : p.High.y), middle = alongX ? (p.Low.y + p.High.y) * 0.5 : (p.Low.x + p.High.x) * 0.5;
+				const double x = alongX ? end : middle, y = alongX ? middle : end, far = 24 * out;
+				if (x < fromX || x > toX || y < fromY || y > toY || IsSolid(x + (alongX ? 3 * out : 0), y + (alongX ? 0 : 3 * out), 160) || IsSolid(x + (alongX ? far : 0), y + (alongX ? 0 : far), 160))
+				{
+					continue;
+				}
+				Frame f;
+				f.Origin = Floor.ToWorld({x, y, 0});
+				f.X = (alongX ? Floor.X : Floor.Y) * out;
+				f.Z = Floor.Z;
+				f.Y = Cross(f.Z, f.X);
+				const double length = Some(0.45, 0.85);
+				const bool first = Some(0.0, 1.0) < 0.5;
+				Put(first ? "Interior/WallTornEnd" : "Interior/WallTornEndB", f, {1, 1, 1}, {length, 1, 1});
+			}
+		}
 	}
 
 	static bool IsLintel(const Piece& p)

@@ -306,6 +306,7 @@ void APeakPlayerController::ReadMouseAndKeyboard(FPeakFrameInput& Input) const
 	Input.bCrouch |= IsInputKeyDown(EKeys::C) || IsInputKeyDown(EKeys::LeftControl);
 	Input.bJump |= WasInputKeyJustPressed(EKeys::SpaceBar);
 	Input.bReload |= WasInputKeyJustPressed(EKeys::R);
+	Input.bPull |= IsInputKeyDown(EKeys::R);
 	Input.bSwapHands |= WasInputKeyJustPressed(EKeys::F);
 	Input.bRound |= IsInputKeyDown(EKeys::ThumbMouseButton) || IsInputKeyDown(EKeys::V);
 	Input.bTreat |= WasInputKeyJustPressed(EKeys::H);
@@ -400,6 +401,7 @@ void APeakPlayerController::ReadSonyPad(FPeakFrameInput& Input, double DeltaSeco
 	Input.bCrouchToggle |= (Pressed & PadCircle) != 0;
 	Input.bJump |= (Pressed & PadCross) != 0;
 	Input.bReload |= (Pressed & PadSquare) != 0;
+	Input.bPull |= (Pad.Buttons & PadSquare) != 0;
 	Input.bSwapHands |= (Pressed & PadR3) != 0;
 	Input.bRound |= (Pad.Buttons & PadR1) != 0;
 	Input.bTreat |= (Pressed & PadUp) != 0;
@@ -431,6 +433,7 @@ void APeakPlayerController::ReadOtherPad(FPeakFrameInput& Input, double DeltaSec
 	Input.bCrouchToggle |= WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right);
 	Input.bJump |= WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom);
 	Input.bReload |= WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left);
+	Input.bPull |= IsInputKeyDown(EKeys::Gamepad_FaceButton_Left);
 	Input.bTreat |= WasInputKeyJustPressed(EKeys::Gamepad_DPad_Up);
 }
 
@@ -1392,6 +1395,7 @@ void APeakPlayerController::Act(APeakCharacter& Body, const FPeakFrameInput& Inp
 	Body.Intent.bCrouch = Input.bCrouch || bCrouchToggled;
 	Body.Intent.bAim = Input.bAim;
 	Body.Intent.bRound = Input.bRound;
+	Body.Intent.bPull = Input.bPull;
 	Body.Intent.bTrigger = UpdateTrigger(Input);
 
 	int32 WeaponStep = Input.WeaponStep;

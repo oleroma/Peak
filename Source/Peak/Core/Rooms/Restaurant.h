@@ -426,7 +426,7 @@ inline void RestaurantKitchen(RoomKit& r)
 	r.Stand("Interior/SteelShelfPots", 843.4, -428, Way::South);
 	r.Hang("Interior/WallClockOffice", 843.4, -140, 236, Way::South);
 
-	r.CeilingLamp("Interior/LightPanel60", 640, -170, false, 0, 56, 56);
+	r.Below("Interior/LightPanel60Off", 640, -170);
 	r.CeilingLamp("Interior/LightPanel60", 700, -400, false, 0, 56, 56);
 	r.Below("Interior/VentCeiling", 470, -170);
 	r.Below("Interior/SprinklerHead", 560, -330);
@@ -523,7 +523,7 @@ inline void RestaurantFoyer(RoomKit& r)
 		DressWindow(r, {1175, y, Way::South}, {"Interior/CurtainOpen", nullptr, Linen, true, "PanelWalnut"});
 	}
 	r.Put("Interior/RugRunner", 600, 560, Way::East, 2);
-	const Frame bench = r.Stand("Interior/BenchHall", 860, 793.4, Way::West);
+	const Frame bench = r.Stand("Interior/BenchHall", 860, 406.6, Way::East);
 	r.On(bench, "Interior/HatA", -34, 18, 45, 20);
 	const Frame rack = r.At(690, 793.4, 172, Way::West);
 	for (const double x : {-34.0, 34.0})
@@ -538,9 +538,8 @@ inline void RestaurantFoyer(RoomKit& r)
 	r.Put("Interior/CoatRack", RoomKit::Tipped(r.At(930, 640, 24, Way::South, 26), 90)); // knocked over on the way out
 	r.Put("Interior/HatA", 1010, 520, Way::East, 70);
 	r.Put("Interior/ClothesHeap", 1050, 590, Way::East, 40, {0.35, 0.3, 0.28});
-	r.Hang("Interior/MirrorHall", 1010, 793.4, 152, Way::West);
 	r.Hang("Interior/LampWallOff", 800, 793.4, 188, Way::West);
-	r.Hang("Interior/LampWall", 940, 793.4, 188, Way::West);
+	r.Hang("Interior/LampWall", 1153, 793.4, 188, Way::West);
 	r.Hang("Interior/LampWallOff", 740, 406.6, 188, Way::East); // the bar behind the door shall be the brighter one
 	r.Hang("Interior/LampWallOff", 470, 406.6, 188, Way::East);
 	r.Hang("Props/PictureHarvesters", 830, 406.6, 172, Way::East);

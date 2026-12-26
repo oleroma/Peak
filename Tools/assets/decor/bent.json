@@ -1,0 +1,88 @@
+{
+ "sources": {
+  "polyhaven/laminate_floor_03": {
+   "title": "Laminate Floor 03",
+   "author": "Dario Barresi, Charlotte Baglioni (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/laminate_floor_03",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/laminate_floor_03/laminate_floor_03_diff_2k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_03/laminate_floor_03_diff_2k.jpg",
+     "sha256": "20d64107c22a29a1c2739619235d8c575c0865ef541ea1c70781567142a5d846",
+     "bytes": 2986237
+    },
+    {
+     "path": "DecorSources/polyhaven/laminate_floor_03/laminate_floor_03_nor_gl_2k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_03/laminate_floor_03_nor_gl_2k.jpg",
+     "sha256": "77cd6840c2f11a2a5931dcc1a38460095bcfaf909df6e724ec8a1a9e58c7ad7e",
+     "bytes": 2092418
+    },
+    {
+     "path": "DecorSources/polyhaven/laminate_floor_03/laminate_floor_03_arm_2k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_03/laminate_floor_03_arm_2k.jpg",
+     "sha256": "e7c4842a92f2c4e3189575e93847fc5b1002ce4754723564908f9f18a9bd1718",
+     "bytes": 2099361
+    },
+    {
+     "path": "DecorSources/polyhaven/laminate_floor_03/laminate_floor_03_disp_2k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_03/laminate_floor_03_disp_2k.jpg",
+     "sha256": "af7c5982c794446769dcbeb18383c04f9320ae22c32fef718a4ff53b1f53d502",
+     "bytes": 1084280
+    }
+   ],
+   "main": "laminate_floor_03_diff_2k.jpg"
+  }
+ },
+ "models": {
+  "CarpetTilesLoose": {
+   "from": "own",
+   "shape": "carpet_tiles_loose",
+   "title": "Carpet tiles that came loose",
+   "anchor": "keep",
+   "texture": 1024,
+   "note": "About 230 x 110."
+  },
+  "FloorBuckled": {
+   "from": "own",
+   "shape": "floor_buckled",
+   "title": "Floor boards that sprang up",
+   "anchor": "keep",
+   "texture": 2048,
+   "pictures": {
+    "floor": "polyhaven/laminate_floor_03"
+   },
+   "note": "240 along x, ridge at y = 0."
+  },
+  "FloorSplintered": {
+   "from": "own",
+   "shape": "floor_splintered",
+   "title": "Floor boards broken off over a gap",
+   "anchor": "keep",
+   "texture": 2048,
+   "pictures": {
+    "floor": "polyhaven/laminate_floor_03"
+   },
+   "note": "240 along x, the gap at y > 0."
+  },
+  "FloorSplinteredB": {
+   "from": "own",
+   "shape": "floor_splintered_b",
+   "title": "Floor boards broken off over a gap, hanging lower",
+   "anchor": "keep",
+   "texture": 2048,
+   "pictures": {
+    "floor": "polyhaven/laminate_floor_03"
+   },
+   "note": "240 along x, the gap at y > 0."
+  },
+  "WallpaperTongues": {
+   "from": "own",
+   "shape": "wallpaper_tongues",
+   "title": "Wallpaper that hangs off the wall",
+   "anchor": "keep",
+   "texture": 1024,
+   "note": "The wall at y = 0, the origin in the middle."
+  }
+ }
+}

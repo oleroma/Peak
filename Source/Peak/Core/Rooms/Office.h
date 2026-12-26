@@ -361,7 +361,7 @@ inline void OfficeLanding(RoomKit& r)
 	look.Floor = "FloorTerrazzo";
 	look.Ceiling = "CeilingWhite";
 	r.Room(400, 430, 1200, 800, look);
-	look.Walls = "PanelOak";
+	look.Walls = "PanelWalnut";
 	r.Room(400, 400, 1200, 430, look);
 	LineWindows(r, Way::South, 400, 800, "PaintOffice");
 	OfficeWindow(r, 1175, 510, Way::South, 0.7);
@@ -382,23 +382,8 @@ inline void OfficeLanding(RoomKit& r)
 	r.Below("Interior/LightLinearOff", 940, 600);
 	r.Below("Interior/SmokeDetector", 820, 660);
 
-	// The coats of a whole department.
-	for (int n = 0; n < 4; ++n)
-	{
-		const Frame hooks = r.At(926 + n * 66.0, 793.4, 172, Way::West);
-		r.Put("Interior/WallHooks", RoomKit::Turned(hooks, {0, 0.4, 0}, 0));
-		static constexpr const char* Coats[] = {"Interior/CoatHook", "Interior/CoatHookB", "Interior/ScarfHook", "Interior/CoatHook"};
-		static constexpr double Tones[][3] = {{1, 1, 1}, {0.5, 0.52, 0.6}, {1, 1, 1}, {0.62, 0.45, 0.34}};
-		r.On(hooks, Coats[n], n * 5.0 - 14, 5, 0, 0, {Tones[n][0], Tones[n][1], Tones[n][2]});
-		if (n % 2 == 1)
-		{
-			r.On(hooks, "Interior/CoatHook", 20, 5, 0, 0, {0.34, 0.36, 0.38});
-		}
-	}
-	r.Stand("Interior/BenchHall", 1040, 792, Way::West);
-	r.Put("Interior/BootsWinter", 1130, 770, Way::West, 20);
 	r.Put("Interior/CoatStand", 1140, 640, Way::South);
-	r.Hang("Interior/DirectoryBoard", 660, 793.4, 156, Way::West);
+	r.Hang("Interior/DirectoryBoard", 785, 793.4, 156, Way::West);
 	r.Hang("Interior/SignExitWall", 520, 793.4, 236, Way::West);
 	r.Hang("Interior/CallPoint", 450, 793.4, 142, Way::West);
 	r.Hang("Interior/Extinguisher", 480, 793.4, 92, Way::West);
@@ -446,34 +431,31 @@ inline void OfficeMeeting(RoomKit& r)
 	look.Ceiling = "CeilingPanelsClean";
 	r.Room(-350, 800, 250, 1200, look);
 	look.Walls = "PaintBlueGrey";
-	r.Room(250, 800, 1200, 1200, look);
+	r.Room(250, 800, 800, 1200, look); // beyond it is the shaft of the lifts
 	RoomLook read = look;
 	read.Walls = "PaintSage";
 	r.Room(-1200, 800, -350, 1200, read);
 	LineWindows(r, Way::West, -1200, -350, read.Walls);
 	LineWindows(r, Way::West, -350, 250, "PaintOffice");
-	LineWindows(r, Way::West, 250, 1200, look.Walls);
+	LineWindows(r, Way::West, 250, 800, look.Walls);
 	LineWindows(r, Way::North, 800, 1200, read.Walls);
-	LineWindows(r, Way::South, 800, 1200, look.Walls);
 	GlassFrame(r, 250, 806, 1175, 895, 110);
 	GlassFrame(r, -350, 806, 1175, 1070, 110);
-	for (const double x : {-1090.0, -910.0, -690.0, -510.0, -290.0, -110.0, 110.0, 290.0, 510.0, 690.0, 910.0, 1090.0})
+	for (const double x : {-1090.0, -910.0, -690.0, -510.0, -290.0, -110.0, 110.0, 290.0, 510.0, 690.0})
 	{
 		OfficeWindow(r, x, 1175, Way::West, x > 250 ? 1.0 : x > -350 ? 0.55 : x < -800 ? 0.8 : 0.0, x == -110.0 ? -6 : 0);
 	}
 	OfficeWindow(r, -1175, 910, Way::North, 0.8);
 	OfficeWindow(r, -1175, 1090, Way::North, 1.0);
-	OfficeWindow(r, 1175, 910, Way::South, 1.0, 0, false);
-	OfficeWindow(r, 1175, 1090, Way::South, 1.0, 0, false);
 
 	// The talk.
-	const Frame screen = r.Put("Interior/ScreenProjection", r.At(1150, 1000, 176, Way::South));
+	const Frame screen = r.Put("Interior/ScreenProjection", r.At(775, 1000, 176, Way::South));
 	for (const double x : {-110.0, 110.0})
 	{
 		r.Board("BlackPlastic", screen, {x - 0.4, 5, 88}, {x + 0.4, 5.8, RoomKit::StoreyTop - 176 - RoomKit::Sheet});
 	}
-	r.Put("Interior/ProjectorCeiling", r.At(790, 1000, RoomKit::StoreyTop - RoomKit::Sheet, Way::North));
-	for (const double x : {540.0, 821.0})
+	r.Put("Interior/ProjectorCeiling", r.At(420, 1000, RoomKit::StoreyTop - RoomKit::Sheet, Way::North));
+	for (const double x : {540.0})
 	{
 		const Frame table = r.Stand("Interior/TableMeeting", x, 1050, Way::East);
 		const double turn = r.Some(0, 180), papersY = r.Some(-10, 10), papersX = r.Some(-30, 30);
@@ -495,9 +477,9 @@ inline void OfficeMeeting(RoomKit& r)
 		}
 		r.Below("Interior/LightLinearOff", x, 1050);
 	}
-	r.On(r.At(821, 1050, RoomKit::Ground, Way::East), "Interior/LaptopOpen", 116, 6, 75, -80);
+	r.On(r.At(540, 1050, RoomKit::Ground, Way::East), "Interior/LaptopOpen", -112, 6, 75, 80);
 	// They looked at the screen, then at the windows, and ran.
-	static constexpr double Chairs[][3] = {{440, 992, 8}, {548, 986, -14}, {640, 990, 12}, {896, 950, -28}, {464, 1120, 176}, {540, 1121, 188}, {640, 1122, 166}, {742, 1119, 184}, {836, 1121, 174}, {930, 1118, 196}};
+	static constexpr double Chairs[][3] = {{440, 992, 8}, {548, 986, -14}, {640, 990, 12}, {372, 940, -28}, {464, 1120, 176}, {540, 1121, 188}, {640, 1122, 166}};
 	for (size_t n = 0; n < std::size(Chairs); ++n)
 	{
 		const Frame at = r.At(Chairs[n][0], Chairs[n][1], RoomKit::Ground, Way::East, Chairs[n][2]);
@@ -507,21 +489,16 @@ inline void OfficeMeeting(RoomKit& r)
 			continue;
 		}
 		const Frame chair = r.Stand("Interior/ChairConference", at);
-		if (n == 1 || n == 8)
+		if (n == 1)
 		{
 			r.On(chair, "Interior/JacketChair", 0, -30, 88);
 		}
 	}
-	const Frame side = r.Stand("Interior/SideboardWood", 1090, 807.6, Way::East);
-	r.On(side, "Interior/KettleElectric", -50, 26, 94, 30);
-	r.On(side, "Interior/JarsRow", -10, 24, 94);
-	r.On(side, "Interior/PlateStack", 40, 24, 94);
-	r.Hang("Props/PictureMatterhorn", 960, 806.4, 170, Way::East);
-	r.Hang("Interior/WhiteboardWall", 500, 806.4, 152, Way::East);
-	r.Hang("Interior/SwitchDouble", 720, 806.4, 112, Way::East);
-	r.Put("Interior/PapersLoose", 760, 890, Way::East, 60);
+	r.Hang("Interior/WhiteboardWall", 430, 806.4, 152, Way::East);
+	r.Hang("Interior/SwitchDouble", 578, 806.4, 112, Way::East);
+	r.Put("Interior/PapersLoose", 740, 920, Way::East, 60);
 	r.Put("Interior/PapersLoose", 380, 930, Way::East, 200);
-	r.DoorLeaf("Interior/DoorOffice", 800, 800, Way::East, true, 172, 130);
+	r.DoorLeaf("Interior/DoorOffice", 660, 800, Way::East, true, 172, 130);
 
 	// The small one: they were still drawing.
 	const Frame round = r.Stand("Interior/DiningTableRound", 104, 1082, Way::East, 10);

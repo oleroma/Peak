@@ -545,8 +545,7 @@ inline void SecondGuestRoom(RoomKit& r)
 	look.SkirtingHigh = 9;
 	look.Cornice = "PaintWhite";
 	r.Room(-480, 400, 0, 1200, look);
-	r.Room(0, 800, 1200, 1200, look);
-	LineWindows(r, Way::South, 800, 1200, look.Walls);
+	r.Room(0, 800, 800, 1200, look); // beyond it is the shaft of the lifts
 	r.Put("Interior/RugPersian", -240, 566, Way::East, -2);
 	const Frame sofa = r.Stand("Interior/SofaTwo", -236, 406.5, Way::East);
 	r.On(sofa, "Interior/CushionA", -50, 28, 44, 12, {0.50, 0.60, 0.56});
@@ -578,6 +577,16 @@ inline void SecondGuestRoom(RoomKit& r)
 	r.Put("Interior/PlasterChunks", 60, 900, Way::West, 40);
 	ShakenWall(r, 300, 1174, Way::West, 300);
 	ShakenWall(r, 200, 806, Way::East, 300, false);
+	// Somebody was packing for the morning.
+	r.Put("Interior/SuitcaseOpen", -118, 806, Way::South, 14);
+	r.Put("Interior/ClothesHeap", -196, 842, Way::East, 40);
+	r.Put("Interior/JeansDropped", -160, 730, Way::East, 200);
+	r.Put("Interior/ShirtDropped", -300, 790, Way::East, 70);
+	r.Put("Interior/Slippers", -330, 520, Way::East, 20);
+	r.Put("Interior/BootsWomen", -440, 560, Way::North, -8);
+	r.Put("Interior/ShoesWomen", -442, 610, Way::North, 12);
+	r.On(desk, "Interior/Handbag", 0, 22, 74, 30);
+	r.Put("Interior/ShoppingBag", -34, 740, Way::South, 20);
 	r.OnFloor("Marks/DustSpread", 60, 990, 250, 250);
 	r.OnFloor("Marks/DustFootprints", -260, 900, 100, 250, 60);
 	r.OnCeiling("Marks/CrackB", 20, 960, 250, 110, 80);
@@ -600,10 +609,11 @@ inline void FlatsLandings(RoomKit& r)
 	LineWindows(r, Way::East, -1200, 0, look.Walls);
 	LineWindows(r, Way::South, 400, 800, look.Walls);
 	r.Hang("Interior/SignExitWall", 480, 794, 236, Way::West);
-	r.Hang("Interior/Extinguisher", 870, 700, 92, Way::South);
-	r.Hang("Interior/CallPoint", 870, 640, 140, Way::South);
+	r.Hang("Interior/Extinguisher", 870, 735, 92, Way::South);
+	r.Hang("Interior/CallPoint", 870, 700, 140, Way::South);
 	r.Below("Interior/SmokeDetector", 700, 600);
 	r.CeilingLamp("Interior/LightPanel60", 640, 600, false, 0, 56, 56);
+	r.CeilingLamp("Interior/LightPanel60", 1030, 600, false, 0, 56, 56); // before the lifts
 	r.CeilingLamp("Interior/LightPanel60", -780, -700, false, 0, 56, 56);
 	r.Hang("Interior/FireHoseCabinet", -406, -600, 110, Way::South);
 	r.Put("Interior/PapersLoose", 700, 720, Way::South, 40);

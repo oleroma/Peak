@@ -1,0 +1,364 @@
+[
+ {
+  "id": "Interior/BooksDrift",
+  "kind": "static_mesh",
+  "title": "Books that slid to a wall",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/slid_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BooksDrift/BooksDrift.glb",
+    "sha256": "41a149b0d2dcf3d1960e94ca57e70cbd1e0896974822bd86fa26a60869d4ba5e",
+    "bytes": 32104
+   },
+   {
+    "path": "Interior/BooksDrift/BooksDrift_color.jpg",
+    "sha256": "20249d2f338159a088c76b9a95449688163da7846eb86eec3e390c11cd77e466",
+    "bytes": 171225
+   },
+   {
+    "path": "Interior/BooksDrift/BooksDrift_orm.jpg",
+    "sha256": "3f73872fd9cbbfc9cf7e881fe9435db9f881b8df8d8cb1c42b421b3a083ac85b",
+    "bytes": 61927
+   },
+   {
+    "path": "Interior/BooksDrift/BooksDrift_normal.jpg",
+    "sha256": "0fc8d0b43399a217b8a7be08051c1da9d2a0c6f44ef17cb0b92b83dd864899ed",
+    "bytes": 109347
+   }
+  ],
+  "main": "Interior/BooksDrift/BooksDrift.glb",
+  "materials": {
+   "BooksDrift": {
+    "color": "Interior/BooksDrift/BooksDrift_color.jpg",
+    "orm": "Interior/BooksDrift/BooksDrift_orm.jpg",
+    "normal": "Interior/BooksDrift/BooksDrift_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 536,
+  "box_cm": [
+   [
+    -72.6,
+    -0.3,
+    -0.0
+   ],
+   [
+    67.0,
+    68.7,
+    8.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CrockeryDrift",
+  "kind": "static_mesh",
+  "title": "Crockery that slid to a wall",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/slid_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CrockeryDrift/CrockeryDrift.glb",
+    "sha256": "11f0cf53fa12a7c46d94a9e9436d7095ce8893ad0a56b27075fd41592c75fe16",
+    "bytes": 359156
+   },
+   {
+    "path": "Interior/CrockeryDrift/CrockeryDrift_color.jpg",
+    "sha256": "650e4284fbf72e94886c4ce788333093279a32a18f568e09ef80c9ed99ad148e",
+    "bytes": 117299
+   },
+   {
+    "path": "Interior/CrockeryDrift/CrockeryDrift_orm.jpg",
+    "sha256": "261742b681b9189ace8b772230ea5c9b766dc6976b945eddd36b48b8bf454a92",
+    "bytes": 47059
+   },
+   {
+    "path": "Interior/CrockeryDrift/CrockeryDrift_normal.jpg",
+    "sha256": "43de0c7316e042433b7068db60e285364e59aaa6110465dd6fa825dc7eca10c9",
+    "bytes": 299
+   }
+  ],
+  "main": "Interior/CrockeryDrift/CrockeryDrift.glb",
+  "materials": {
+   "CrockeryDrift": {
+    "color": "Interior/CrockeryDrift/CrockeryDrift_color.jpg",
+    "orm": "Interior/CrockeryDrift/CrockeryDrift_orm.jpg",
+    "normal": "Interior/CrockeryDrift/CrockeryDrift_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 1024,
+  "triangles": 9628,
+  "box_cm": [
+   [
+    -78.8,
+    -1.5,
+    0.1
+   ],
+   [
+    79.8,
+    61.1,
+    8.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 5500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/OfficeDrift",
+  "kind": "static_mesh",
+  "title": "Folders, paper and desk things that slid to a wall",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/slid_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/OfficeDrift/OfficeDrift.glb",
+    "sha256": "df878eda5fc9e2c6643da4630bc6ba0020ca1a3861f1f88b19ae5344ded733fe",
+    "bytes": 356136
+   },
+   {
+    "path": "Interior/OfficeDrift/OfficeDrift_color.jpg",
+    "sha256": "c41122fc83525fc60e641e5d1f8afe1fda41438800417512a2c83a110a9be305",
+    "bytes": 175099
+   },
+   {
+    "path": "Interior/OfficeDrift/OfficeDrift_orm.jpg",
+    "sha256": "2ce5f0e8c857968155a76ece41b6d8e25865082511919cee239b7210f158f552",
+    "bytes": 76899
+   },
+   {
+    "path": "Interior/OfficeDrift/OfficeDrift_normal.jpg",
+    "sha256": "c25f9568645d086d94d708604b642d1c7bac3c1652807410e59dbaa7fa0ec0a6",
+    "bytes": 93408
+   }
+  ],
+  "main": "Interior/OfficeDrift/OfficeDrift.glb",
+  "materials": {
+   "OfficeDrift": {
+    "color": "Interior/OfficeDrift/OfficeDrift_color.jpg",
+    "orm": "Interior/OfficeDrift/OfficeDrift_orm.jpg",
+    "normal": "Interior/OfficeDrift/OfficeDrift_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 1024,
+  "triangles": 8244,
+  "box_cm": [
+   [
+    -80.8,
+    -0.5,
+    0.0
+   ],
+   [
+    76.0,
+    74.7,
+    15.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 5400,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PansDrift",
+  "kind": "static_mesh",
+  "title": "Pots, pans and tins that slid to a wall",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/slid_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PansDrift/PansDrift.glb",
+    "sha256": "6567760b85dd9f1e58cae992548f0dc4b29335eb0472827f82ac699a67240c3e",
+    "bytes": 288880
+   },
+   {
+    "path": "Interior/PansDrift/PansDrift_color.jpg",
+    "sha256": "9488ad26160374572f05dc597b1ade7a27cd3c5232a2f57db22f73c55ce0dc1a",
+    "bytes": 93830
+   },
+   {
+    "path": "Interior/PansDrift/PansDrift_orm.jpg",
+    "sha256": "91f9405be55af038c3e1f2be3a61fd97efffdd92d01128ae4282fac904343a0a",
+    "bytes": 43140
+   },
+   {
+    "path": "Interior/PansDrift/PansDrift_normal.jpg",
+    "sha256": "a358701f28c865007b7ef4e9a5ad0006cb9cc2b135132a6e216ac1c65c288799",
+    "bytes": 33374
+   }
+  ],
+  "main": "Interior/PansDrift/PansDrift.glb",
+  "materials": {
+   "PansDrift": {
+    "color": "Interior/PansDrift/PansDrift_color.jpg",
+    "orm": "Interior/PansDrift/PansDrift_orm.jpg",
+    "normal": "Interior/PansDrift/PansDrift_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 7550,
+  "box_cm": [
+   [
+    -74.2,
+    -1.5,
+    -0.1
+   ],
+   [
+    79.5,
+    59.0,
+    24.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 5300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PapersDrift",
+  "kind": "static_mesh",
+  "title": "Paper that slid to a wall",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/slid_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PapersDrift/PapersDrift.glb",
+    "sha256": "68e8c10ea48bc3776cec3bb21bfe90c8b109228914c62ad0b72a6f8ebe2ffef1",
+    "bytes": 74080
+   },
+   {
+    "path": "Interior/PapersDrift/PapersDrift_color.jpg",
+    "sha256": "f88095dd11521a1d45bb10ea2adab6def590adf719677f878025534fa746267a",
+    "bytes": 165341
+   },
+   {
+    "path": "Interior/PapersDrift/PapersDrift_orm.jpg",
+    "sha256": "f298f0a05384b097b6ed0830f9cc53df2ef002814f43796c6e34167818cae0fc",
+    "bytes": 34437
+   },
+   {
+    "path": "Interior/PapersDrift/PapersDrift_normal.jpg",
+    "sha256": "43de0c7316e042433b7068db60e285364e59aaa6110465dd6fa825dc7eca10c9",
+    "bytes": 299
+   }
+  ],
+  "main": "Interior/PapersDrift/PapersDrift.glb",
+  "materials": {
+   "PapersDrift": {
+    "color": "Interior/PapersDrift/PapersDrift_color.jpg",
+    "orm": "Interior/PapersDrift/PapersDrift_orm.jpg",
+    "normal": "Interior/PapersDrift/PapersDrift_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2464,
+  "box_cm": [
+   [
+    -87.1,
+    -0.6,
+    -0.2
+   ],
+   [
+    89.7,
+    84.0,
+    16.9
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ }
+]

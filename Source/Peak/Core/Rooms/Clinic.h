@@ -51,7 +51,7 @@ inline void ClinicLanding(RoomKit& r)
 	r.OnFloor("Marks/WearPath", 600, 560, 110, 300, 0, 0.6);
 	r.OnFloor("Marks/DirtFloor", 860, 620, 260, 220, 20, 0.7);
 	r.OnWall("Marks/ScuffsA", 1010, 406, 50, Way::East, 180, 60, 0.6);
-	ShakenWall(r, 900, 794, Way::West, 260);
+	ShakenWall(r, 640, 794, Way::West, 260);
 }
 
 inline void WaitingRoom(RoomKit& r)

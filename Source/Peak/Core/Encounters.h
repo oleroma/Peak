@@ -50,6 +50,7 @@ struct WayStop
 	std::vector<CrewPost> Crew;
 	std::vector<Supply> Supplies;
 	Vec3 Up;     // out of the floor, which is steep in the fallen tower
+	bool bFromBelow = false; // one climbs up to it, so the storeys below do not count as having got there
 };
 
 /** The place the way has got to, from the storey the player is on. It never goes back. Before the first place it is -1. */
@@ -58,7 +59,7 @@ inline int ReachedStop(const std::vector<WayStop>& way, int current, Region wher
 	for (int i = static_cast<int>(way.size()) - 1; i > current; --i)
 	{
 		const WayStop& stop = way[static_cast<size_t>(i)];
-		if (stop.Where == where && storey <= stop.Storey) // below it counts too, for whoever fell past it
+		if (stop.Where == where && (stop.bFromBelow ? storey == stop.Storey : storey <= stop.Storey)) // below it counts too, for whoever fell past it
 		{
 			return i;
 		}
