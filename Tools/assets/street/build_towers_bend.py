@@ -176,14 +176,16 @@ def BendTieB():
     return tie("BendTieB", 562)
 
 
-def wall_crack(name, seed, count):
-    """Two pieces of a wall shifted against each other: the plaster fell off along the crack and the wall shows, broken from end to end."""
+def wall_crack(name, seed, count, fade=False):
+    """Two pieces of a wall shifted against each other: the plaster fell off along the crack and the wall shows, broken from end to end.
+    `fade`: wide at one end and gone at the other, for cracks that run out in a plate of a floor as well."""
     long, half, over = 100, 28.0, 3.0
     k, r = t.concrete(s.Kit(name, seed)), np.random.default_rng(seed)
     bent = crooked(long, seed, 9.5, 1.3)
-    middle = lambda x: np.clip(bent(x) + 1.6 * t.wander(x, seed + 40, 9, 3), -12, 12) * np.clip((long / 2 + 2 - np.abs(x)) / 9, 0, 1)
-    opening = lambda x: np.interp(t.wander(x, seed + 5, 30), [-.6, .7], (.12, 1.9))
-    rim = [lambda x, q=q: np.maximum(4.0, 10 + 9.0 * t.wander(x, seed + 20 + q, 30, 4)) + 1.6 * t.wander(x, seed + 30 + q, 5, 2) for q in (0, 1)]
+    middle = lambda x: np.clip(bent(x) + 1.6 * t.wander(x, seed + 40, 9, 3), -12, 12) * np.clip((long / 2 + 2 - np.abs(x)) / 9, 0, 1) if not fade else 1.5 * crooked(long, seed, 7, .8)(x)
+    less = lambda x: np.clip((long / 2 - 2 - np.asarray(x, float)) / (long * .9), 0, 1) ** .8 if fade else 1.0
+    opening = lambda x: np.interp(t.wander(x, seed + 5, 30), [-.6, .7], (.12, 1.9)) * less(x) * (1.5 if fade else 1)
+    rim = [lambda x, q=q: (np.maximum(4.0, 10 + 9.0 * t.wander(x, seed + 20 + q, 30, 4)) * less(x) - (0.0 if not fade else 1.5 * (1 - less(x)))) + (1.6 if not fade else 1.0) * t.wander(x, seed + 30 + q, 5, 2) for q in (0, 1)]
     for side in (-1, 1):
         p = rc.Piece((-long / 2 - over, -half - 9, -WALL - 2.4), (long / 2 + over, half + 9, 2.4), step=.62, seed=seed + side)
         xs = p.axes[0]
@@ -198,7 +200,7 @@ def wall_crack(name, seed, count):
     deep(k, long, seed, middle, opening, .12, .5)
     deep(k, long, seed, middle, opening, -WALL - .12, .5, True)
     runs = []
-    for at in np.arange(-long / 2 + 9, long / 2, 21) + r.uniform(-5, 5, 5):
+    for at in np.arange(-long / 2 + 9, long / 2 if not fade else -8, 21) + r.uniform(-5, 5):
         here, kink = float(middle(np.array([at]))[0]), r.normal(0, 1.5)
         runs.append([[at, here - 9, -1.4], [at + kink, here - 3, -.4 + r.uniform(0, 1.2)], [at - kink, here + 3, -.2 + r.uniform(0, 1.0)], [at + kink * .5, here + 9, -1.4]])
     rc.bars(k, runs, .42, sides=6, every=2.2, seed=seed)
@@ -213,6 +215,16 @@ def WallCrackA():
 @model
 def WallCrackB():
     return wall_crack("WallCrackB", 622, 8000)
+
+
+@model
+def CrackFadeA():
+    return wall_crack("CrackFadeA", 633, 6000, True)
+
+
+@model
+def CrackFadeB():
+    return wall_crack("CrackFadeB", 644, 6000, True)
 
 
 def wall(name, long, seed, count, hi):
