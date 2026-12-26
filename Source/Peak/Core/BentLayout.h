@@ -30,8 +30,10 @@ struct BentRoom
 	double X0, Y0, X1, Y1;    // whole tiles of the storey that bend with it
 	bool Torn[4];             // the sides where the slab did not bend but tore, in the order of the doors
 	const char* Around;       // the floor outside the room
+	const char* West = nullptr; // the same beyond x = -400, where that is another room
 	double Bend = 170.0;      // over what length the slab comes back to the storey's own floor
-	bool There[6][6] = {};    // where there was a floor, see TakeBent
+	bool There[6][6] = {};    // its tiles, see TakeBent: those of its field where there was a floor and no other room took it
+	bool Next[6][6] = {};     // tiles of the storey that belong to others
 	static constexpr double NoDoor = 1e6, Thick = 11.0;
 };
 
@@ -56,9 +58,24 @@ inline void CityLayout::TakeBent(int k, BentRoom& room)
 	for (const Block& b : Blocks)
 	{
 		const Vec3 p = g.ToLocal(b.Box.Origin);
-		if (b.When != Moment::Before && std::fabs(b.Half.x - Tile * 0.5) < 1 && std::fabs(b.Half.y - Tile * 0.5) < 1 && std::fabs(p.z + SlabThickness * 0.5) < 1 && p.x > room.X0 && p.x < room.X1 && p.y > room.Y0 && p.y < room.Y1)
+		if (b.When != Moment::Before && std::fabs(b.Half.x - Tile * 0.5) < 1 && std::fabs(b.Half.y - Tile * 0.5) < 1 && std::fabs(p.z + SlabThickness * 0.5) < 1 && std::fabs(p.x) < HalfWidth && std::fabs(p.y) < HalfWidth)
 		{
-			room.There[static_cast<int>((p.x + HalfWidth) / Tile)][static_cast<int>((p.y + HalfWidth) / Tile)] = true;
+			const bool mine = p.x > room.X0 && p.x < room.X1 && p.y > room.Y0 && p.y < room.Y1;
+			(mine ? room.There : room.Next)[static_cast<int>((p.x + HalfWidth) / Tile)][static_cast<int>((p.y + HalfWidth) / Tile)] = true;
+		}
+	}
+	for (const int tile : BentTiles)
+	{
+		if (tile / 100 == k)
+		{
+			room.Next[tile / 10 % 10][tile % 10] = true;
+		}
+	}
+	for (int n = 0; n < Tiles * Tiles; ++n)
+	{
+		if (room.There[n / Tiles][n % Tiles])
+		{
+			BentTiles.push_back(k * 100 + n / Tiles * 10 + n % Tiles);
 		}
 	}
 	TakeTiles(k, room.X0, room.X1, room.Y0, room.Y1);
@@ -75,6 +92,32 @@ inline void CityLayout::AddBentRoom(int k, const BentRoom& s, RoomKit& kit, uint
 	const Vec3 normal{Dot(s.At.Z, g.X), Dot(s.At.Z, g.Y), Dot(s.At.Z, g.Z)}, middle = g.ToLocal(s.At.Origin);
 	const auto plane = [&](double x, double y) { return middle.z - ((x - middle.x) * normal.x + (y - middle.y) * normal.y) / normal.z; };
 	const auto inRoom = [&](double x, double y) { return s.At.ToLocal(g.ToWorld({x, y, plane(x, y)})); };
+	const auto apart = [](double x, double y, int i, int j) // from a tile
+	{
+		return Exact::Hypot(std::max({TileStart(i) - x, x - TileStart(i + 1), 0.0}), std::max({TileStart(j) - y, y - TileStart(j + 1), 0.0}));
+	};
+	const auto near = [&](double x, double y)
+	{
+		double least = 1e9;
+		for (int n = 0; n < Tiles * Tiles; ++n)
+		{
+			least = s.Next[n / Tiles][n % Tiles] ? std::min(least, apart(x, y, n / Tiles, n % Tiles)) : least;
+		}
+		return Clamp(least / 85.0, 0.0, 1.0);
+	};
+	const auto droop = [&](double x, double y) // towards the hole in the middle the slab lost its hold
+	{
+		double least = 1e9;
+		for (const int i : {2, 3})
+		{
+			for (const int j : {2, 3})
+			{
+				least = s.Next[i][j] || s.There[i][j] ? least : std::min(least, apart(x, y, i, j));
+			}
+		}
+		const double off = Clamp(1.0 - least / 210.0, 0.0, 1.0);
+		return -20.0 * off * off * near(x, y);
+	};
 	const auto sag = [&](const Vec3& p) { return -7.0 * std::max(0.0, 1.0 - p.x * p.x / (wide * wide)) * std::max(0.0, 1.0 - p.y * p.y / (deep * deep)); };
 	const auto inside = [&](const Vec3& p) { return std::fabs(p.x) <= wide + t && std::fabs(p.y) <= deep + t; };
 	const auto high = [&](double x, double y)
@@ -94,12 +137,7 @@ inline void CityLayout::AddBentRoom(int k, const BentRoom& s, RoomKit& kit, uint
 			held *= 0.12; // a lip, bent a little before it broke
 		}
 		// Where the rest of the storey begins the slab is back on its own height. At the outer walls it hangs free.
-		const auto border = [&](double away, double at) { held *= std::fabs(at) > HalfWidth - 1 ? 1.0 : Clamp(away / 85.0, 0.0, 1.0); };
-		border(x - s.X0, s.X0);
-		border(s.X1 - x, s.X1);
-		border(y - s.Y0, s.Y0);
-		border(s.Y1 - y, s.Y1);
-		return held * plane(x, y);
+		return held * near(x, y) * plane(x, y) + droop(x, y);
 	};
 
 	// ---------------------------------------------------------------- the plates, in rows with crack lines of their own
@@ -117,6 +155,25 @@ inline void CityLayout::AddBentRoom(int k, const BentRoom& s, RoomKit& kit, uint
 		lines.push_back(to);
 		return lines;
 	};
+	// Tiles that stayed as they were are one plate each.
+	bool whole[Tiles][Tiles] = {};
+	for (int n = 0; n < Tiles * Tiles; ++n)
+	{
+		const int i = n / Tiles, j = n % Tiles;
+		whole[i][j] = s.There[i][j];
+		for (int spot = 0; spot < 81 && whole[i][j]; ++spot)
+		{
+			const double x = TileStart(i) + Tile * (spot % 9) / 8.0, y = TileStart(j) + Tile * (spot / 9) / 8.0;
+			whole[i][j] = !inside(inRoom(x, y)) && std::fabs(round(x, y)) < 1.0;
+		}
+		if (whole[i][j])
+		{
+			const Vec3 lo{TileStart(i), TileStart(j), -SlabThickness}, hi = lo + Vec3{Tile, Tile, SlabThickness};
+			Add(g, lo, hi, Surface::Concrete);
+			kit.Board("ConcreteFracture", g, lo, {hi.x, hi.y, -1.0});
+			kit.Board(s.West && i < 2 ? s.West : s.Around, g, {lo.x, lo.y, -1.0}, hi);
+		}
+	}
 	const std::vector<double> rows = split(s.Y0, s.Y1, 104);
 	for (size_t r = 0; r + 1 < rows.size(); ++r)
 	{
@@ -126,7 +183,7 @@ inline void CityLayout::AddBentRoom(int k, const BentRoom& s, RoomKit& kit, uint
 			const double x = (lines[n] + lines[n + 1]) * 0.5, y = (rows[r] + rows[r + 1]) * 0.5;
 			const int i = std::min(static_cast<int>((x + HalfWidth) / Tile), Tiles - 1), j = std::min(static_cast<int>((y + HalfWidth) / Tile), Tiles - 1);
 			const double twist = luck.Range(-1.0, 1.0), roll = luck.Range(-1.0, 1.0), turn = luck.Range(-0.02, 0.02), up = luck.Range(-1.2, 1.2);
-			if (!s.There[i][j])
+			if (!s.There[i][j] || whole[i][j])
 			{
 				continue;
 			}
@@ -137,7 +194,7 @@ inline void CityLayout::AddBentRoom(int k, const BentRoom& s, RoomKit& kit, uint
 			const Vec3 half{(lines[n + 1] - lines[n]) * 0.5 / std::max(Dot(at.X, g.X), 0.5) + 1.0, (rows[r + 1] - rows[r]) * 0.5 / std::max(Dot(at.Y, g.Y), 0.5) + 1.0, SlabThickness * 0.5};
 			Add(at, {-half.x, -half.y, -SlabThickness}, {half.x, half.y, 0}, Surface::Concrete);
 			kit.Board("ConcreteFracture", at, {-half.x, -half.y, -SlabThickness}, {half.x, half.y, -1.0});
-			kit.Board(in ? s.Floor : s.Around, at, {-half.x, -half.y, -1.0}, {half.x, half.y, 0});
+			kit.Board(in ? s.Floor : s.West && x < -Tile ? s.West : s.Around, at, {-half.x, -half.y, -1.0}, {half.x, half.y, 0});
 			laid.push_back({lines[n], lines[n + 1], rows[r], rows[r + 1], in, at});
 			Plates.push_back({at, half.x, half.y, k});
 		}
