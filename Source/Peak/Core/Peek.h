@@ -415,7 +415,7 @@ public:
 	/** Where the gun would be without this, to the right, whether a level gun has room there, and whether the gun is held short enough for that place. */
 	void Update(double gunY, bool open, bool fits, double dt)
 	{
-		constexpr double Farthest = 42.0, BackPerSecond = 260.0;
+		constexpr double Farthest = 52.0, BackPerSecond = 260.0;
 		// In the frame in which the wall comes the gun has not been told of it yet.
 		Holds = !open && (WasOpen || (Holds && !fits)) && std::fabs(Kept - gunY) < Farthest + 20.0;
 		Plumb += ((Holds ? 1.0 : 0.0) - Plumb) * (1.0 - std::exp(-14.0 * dt));
@@ -484,6 +484,7 @@ struct ReadyInput
 	CornerEdge Edge;          // CornerPeek::Seen
 	double EyeY = 0.0;
 	double HipY = 0.0;        // the barrel of a level gun at the hip
+	double DrawnY = 0.0;      // where the gun really was in the last frame: on its way it is behind
 	double OverFreeCm = 0.0;  // the same from LowReady::Over above the eye
 	double EyeFreeCm = 1e6;   // along the line of sight, for a gun that is held under the eye
 	double ReachCm = 80.0;    // where the muzzle of a level gun ends
@@ -521,14 +522,21 @@ public:
 		LastPast = past;
 		EdgeY = in.Edge.Y;
 		const double lead = wants ? Clamp((Pace - 25.0) * .08 * (PeekTuning::RaiseFast - 1.0), 0.0, 16.0) : 0.0;
-		Lead = std::max(lead, MoveTowards(Lead, 0.0, 60.0 * dt));
+		const bool stays = Given > 0.0 && !Clear && !in.Down; // who stops short of the edge gets the gun down first, and then back in
+		Lead = std::max(lead, stays ? Lead : MoveTowards(Lead, 0.0, 60.0 * dt));
 		// By the place of the edge and not by the line alone, or a trembling hand would make the gun nod.
 		Clear = side == 0 ? in.EyeFreeCm >= in.ReachCm : keep(Clear, past, 1.5 - Lead, .6 - Lead) && (in.EyeFreeCm >= in.ReachCm || past < 3.0);
 		Quick = wants && Clear && (side != 0 || Behind);
-		Given = MoveTowards(Given, Quick ? 1.0 : 0.0, dt / .06);
+		// Who whips back behind an edge gets the gun down as fast, or it would be swept through what is there.
+		const double flees = wants && !Clear && (side != 0 || Behind) ? Clamp(1.0 + (-Pace - 80.0) / 90.0, 1.0, 2.4) : 1.0;
+		Drops = std::max(flees, MoveTowards(Drops, 1.0, 8.0 * dt));
+		Given = MoveTowards(Given, Quick || stays ? 1.0 : 0.0, dt / .06);
 		// Behind something low the muzzle has to come over the top, so there it goes up.
 		Low = !in.OverTop && (in.EyeFreeCm >= in.ReachCm ? Low : in.OverFreeCm < in.ReachCm);
 		Room = Clear ? 1e6 : side != 0 && past < 1.5 ? std::min(in.EyeFreeCm, in.Edge.Depth) : in.EyeFreeCm;
+		// The hands may still be carrying it out from behind the edge when the eye is there already.
+		QuickFor = Quick ? QuickFor + dt : 0.0;
+		Room = Quick && side != 0 && QuickFor < .3 && side * (in.DrawnY - in.Edge.Y) < .3 ? in.Edge.Depth : Room;
 		SinceEdge = side != 0 ? 0.0 : SinceEdge + dt;
 		Behind = !Clear && side != 0 ? true : SinceEdge < .5 && Behind;
 		Fired = in.Firing ? 0.0 : Fired + dt;
@@ -548,8 +556,8 @@ public:
 	double UnderEye() const { return Under * Under * (3.0 - 2.0 * Under); }
 	/** So far below level it waits, with room to be level. */
 	double WaitsDeg(bool aiming) const { return Peeks && !aiming && Fired > 1.2 ? PeekTuning::ReadyDeg.Now() : 0.0; }
-	/** How much faster than usual the gun comes up, for GunInput::Haste. */
-	double Haste() const { return Quick ? PeekTuning::RaiseFast.Now() : 1.0; }
+	/** How much faster than usual the gun comes up, or goes down, for GunInput::Haste. */
+	double Haste() const { return Quick ? PeekTuning::RaiseFast.Now() : Clear ? 1.0 : Drops; }
 	/** Aiming or firing would bring it up from here. */
 	bool Free() const { return Clear; }
 	/** A gun that would be here, to the right, is held out by so much, to be past the edge ahead of the eye. */
@@ -560,7 +568,7 @@ public:
 private:
 	bool Clear = true, Behind = false, HipOut = true, Slow = true, Peeks = false, Low = true, Quick = false;
 	int LastSide = 0;
-	double LastPast = 0.0, Pace = 0.0, Given = 0.0, Lead = 0.0, EdgeY = 0.0;
+	double LastPast = 0.0, Pace = 0.0, Given = 0.0, Drops = 1.0, QuickFor = 0.0, Lead = 0.0, EdgeY = 0.0;
 	double Room = 1e6, SinceEdge = 10.0, Fired = 10.0, Under = 0.0;
 };
 

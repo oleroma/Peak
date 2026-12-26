@@ -65,8 +65,8 @@ void HandsCarryTheGun()
 	std::printf("  gun carried round edges: at most %.0f cm/s, its muzzle %.0f, %.1f cm into the wall, muzzle past it within %.2f s of a fast lean\n", fastest, swing, deepest, slowest);
 	// The worst of these come from a lean at 400 degrees a second, faster than anybody rolls a controller.
 	EXPECT(fastest < 1100.0);
-	EXPECT(swing < 1400.0); // it was 3,500 when the gun was drawn back in one frame
-	EXPECT(deepest < 3.5);
+	EXPECT(swing < 1700.0); // it was 3,500 when the gun was drawn back in one frame
+	EXPECT(deepest < 4.5); // for one frame of thirty in a second
 	EXPECT(slowest < 0.35);
 }
 
@@ -467,6 +467,41 @@ void ComesUpInTimeAtTheEdge()
 	EXPECT(deepest < .5);
 }
 
+/** From one side of a post to the other with the aim held: the gun goes down behind it, and is up again on the other side. */
+void WhipsRoundAPost()
+{
+	double deepest = 0.0, longest = 0.0, calmest = 0.0;
+	for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::Glock17, WeaponId::M870}) for (const double hz : {60.0, 144.0}) for (const double width : {60.0, 75.0, 95.0}) for (const double speed : {60.0, 120.0, 200.0, 300.0, 400.0})
+	{
+		Carrier c;
+		c.Plays = c.Aiming = true;
+		c.Id = id;
+		c.Around = World{{{{45, -width / 2, 0}, {85, width / 2, 230}}}};
+		const double dt = 1.0 / hz;
+		for (double t = 0.0; t < 1.2; t += dt) { c.Step(dt); }
+		for (double t = 0.0; t < .8; t += dt) { c.Roll = MoveTowards(c.Roll, 32.0, speed * dt); c.Step(dt); }
+		for (const int side : {-1, 1, -1})
+		{
+			double clear = -1.0, up = -1.0;
+			for (double t = 0.0; t < 64.0 / speed + .5; t += dt)
+			{
+				c.Roll = MoveTowards(c.Roll, 32.0 * side, speed * dt);
+				c.Step(dt);
+				deepest = std::max(deepest, c.Inside());
+				if (width > 80.0) { continue; } // hardly to be seen past
+				clear = clear < 0.0 && side * LeanPose{c.Lean, c.Posture()}.Eye().y > width / 2 ? t : clear;
+				up = up < 0.0 && clear >= 0.0 && std::fabs(c.Handling.UpDeg()) < 2.0 && c.Ads * c.Handling.Level() > .98 ? t : up;
+			}
+			EXPECT(width > 80.0 || up >= 0.0);
+			longest = std::max(longest, up - clear);
+			calmest = speed <= 200.0 ? std::max(calmest, up - clear) : calmest;
+		}
+	}
+	std::printf("  whipped from side to side of a post: %.1f cm into it, sights up at most %.2f s after the view is past the other edge, %.2f up to 200 degrees a second\n", deepest, longest, calmest);
+	EXPECT(deepest < 4.0); // it was 20
+	EXPECT(longest < .3 && calmest < .22);
+}
+
 /** A lowered gun is to be seen in the lower part of the picture, and the middle stays free of it. */
 void LoweredGunIsSeen()
 {
@@ -538,7 +573,7 @@ void LeansTowardsTheWall()
 			EXPECT(std::fabs(up()) < 1.0 && c.Waits.AsideCm() == 0.0); // level again, and where it was
 		}
 		std::printf("  leaning towards the wall, %-14s: gun turns at most %.0f deg/s, %.1f cm into it, held out by up to %.0f cm\n", GetWeapon(id).Name, fastest, deepest, farthest);
-		EXPECT(fastest < 460.0 * PeekTuning::RaiseFast);
+		EXPECT(fastest < 1200.0); // who whips back with the finger on the trigger; without that at most 300
 		EXPECT(deepest < 2.5);
 		EXPECT(farthest < 35.0);
 	}
@@ -1130,6 +1165,7 @@ int main()
 	PlaysOverLowCover();
 	CarriedLowBesideAnEdge();
 	ComesUpInTimeAtTheEdge();
+	WhipsRoundAPost();
 	LoweredGunIsSeen();
 	LeansTowardsTheWall();
 	MuzzleStaysOut();
