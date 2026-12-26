@@ -5,7 +5,7 @@
 // Each one stands on the floor below the height of the eye and moves for two seconds as Guard.h has him. Then the corners of
 // his body and his gun, already moved by their bones, go to OUT in the axes and centimetres of the game: for every mesh
 //
-//     char name[64]                        as in the manifests: "People/Crew", "Weapons/M4A1"
+//     char name[64]                        as in the manifests: "People/SoldierBlack", "Weapons/M4A1"
 //     float at[3], fill                    where the points are measured from; FillLight of Tactics.h, which APeakCharacter::UpdateFill gives him
 //     uint32 corners, triangles, parts
 //     {char material[64]; uint32 count;}   of each part, in triangles, one part after the other
@@ -154,7 +154,7 @@ void Write(std::FILE* out, const char* name, const Figure& figure, const Model& 
 	std::fwrite(model.Triangles.data(), 4, model.Triangles.size(), out);
 }
 
-void WriteBody(std::FILE* out, const Figure& figure, const Model& crew)
+void WriteBody(std::FILE* out, const char* name, const Figure& figure, const Model& crew)
 {
 	std::vector<Move> moves;
 	for (size_t bone = 0; bone < crew.Bones.size(); ++bone)
@@ -167,7 +167,7 @@ void WriteBody(std::FILE* out, const Figure& figure, const Model& crew)
 		const PersonBone& at = figure.Man.Drawn()[static_cast<size_t>(ours < PersonBones::Count ? ours : static_cast<int>(PersonBones::Torso))];
 		moves.push_back(MoveOf(figure.Man.Frame().Inside(at.At), at.Stretch, crew.Inverse[bone]));
 	}
-	Write(out, "People/Crew", figure, crew, moves);
+	Write(out, name, figure, crew, moves);
 }
 
 /** Every moving part is a bone of its own. */
@@ -200,7 +200,9 @@ int main(int count, char** words)
 	const CityLayout city;
 	LightField light;
 	light.Build(city);
-	const Model crew = LoadModel("People/Crew"), rifle = LoadModel(GetWeaponRig(WeaponId::M4A1).Asset);
+	// The darkest first, whom one has to make out in a dark room before all others.
+	static constexpr const char* Looks[] = {"People/SoldierBlack", "People/SoldierOlive", "People/SoldierGrey", "People/SoldierTan", "People/SoldierBrown"};
+	const Model rifle = LoadModel(GetWeaponRig(WeaponId::M4A1).Asset);
 	std::FILE* out = std::fopen(words[1], "wb");
 	if (!out)
 	{
@@ -241,7 +243,8 @@ int main(int count, char** words)
 		const double lit = light.At(chest), far = Length(chest - eye);
 		const Figure figure{guard, shift, FillLight(lit, far) * RealRoomFill};
 		std::printf("guard %d, %s: on the floor at %.0f %.0f %.0f, %.1f m from the eye. The rules call the light there %.2f, so his fill is %.3f\n", number + 1, pose->Name, feet.x, feet.y, feet.z, far * 0.01, lit, figure.Fill);
-		WriteBody(out, figure, crew);
+		const char* look = Looks[number % 5];
+		WriteBody(out, look, figure, LoadModel(look));
 		WriteGun(out, figure, rifle);
 	}
 	return std::fclose(out) == 0 ? 0 : 1;
