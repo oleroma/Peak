@@ -56,7 +56,7 @@ class BloodPool
 {
 public:
 	static constexpr double DeadMl = 1000.0;      // runs out of the dead without a heart that beats
-	static constexpr double DeadMlPerSec = 70.0;
+	static constexpr double DeadMlPerSec = 115.0; // shows beside the body after about three seconds
 	static constexpr double StillSeconds = .35, StillCm = 6.0, OtherPoolCm = 30.0;
 
 	/** Wound is the place of the worst one, bled what has left the body since the last step. True once the blood goes into the pool. */
