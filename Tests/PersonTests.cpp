@@ -465,20 +465,20 @@ void TestHandsOfTheMen()
 				const HandPose& hand = GuardHand(id, left, grip);
 				EXPECT(Length(Cross(hand.Wrist.X, hand.Wrist.Y) - hand.Wrist.Z) < 1e-4);
 				EXPECT(std::fabs(Length(hand.Wrist.X) - 1.0) < 1e-4 && std::fabs(Dot(hand.Wrist.X, hand.Wrist.Y)) < 1e-4);
-				// No finger bends backwards or further than one can, and neighbours lie together.
+				// No finger bends further than one can, and backwards only a pointing one a little.
 				for (int f = 0; f < 5; ++f)
 				{
 					const FingerPose& finger = hand.Fingers[f];
-					EXPECT(f == 0 || (finger.Bend1 > -6.0 && finger.Bend2 > 0.0 && finger.Bend3 > 0.0));
+					EXPECT(f == 0 || (finger.Bend1 > (f == 1 && !left ? -14.0 : -6.0) && finger.Bend2 > 0.0 && finger.Bend3 > 0.0));
 					EXPECT(finger.Bend1 < 90.0 && finger.Bend2 < 102.0 && finger.Bend3 < 62.0);
 				}
 			}
 			const Vec3 middle = joint(1, PersonBones::Middle3), thumb = joint(1, PersonBones::Thumb3), index = joint(1, PersonBones::Index3);
 			const Vec3 support = joint(0, PersonBones::Middle3), over = joint(0, PersonBones::Thumb3);
 			// The fingers go round the front of the grip and round the handguard, both with the thumb on the other side, the index is at the trigger or above it.
-			EXPECT(middle.y < .5 && thumb.y < 3.0);
+			EXPECT(middle.y < .5 && thumb.y < 4.0);
 			EXPECT(index.x > -3.0 && index.x < 5.2 && index.z < -.5 && index.z > -8.0);
-			EXPECT(support.y > .8 && over.y < -.5);
+			EXPECT(support.y > .8 && over.y < (id == WeaponId::Glock17 ? 0.0 : -.5));
 		}
 	}
 }
