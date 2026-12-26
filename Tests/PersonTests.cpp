@@ -428,9 +428,14 @@ void TestFingersOnEachGun()
 		for (const double shouldered : {0.0, .5, 1.0})
 		{
 			EXPECT(joint(id, 1, PersonBones::Middle3, shouldered).y < 1.0); // round the front of the grip
-			if (id != WeaponId::M870 || shouldered == 0.0)
+			const Vec3 thumb = joint(id, 1, PersonBones::Thumb3, shouldered);
+			if (id != WeaponId::M870)
 			{
-				EXPECT(joint(id, 1, PersonBones::Thumb3, shouldered).y < -.8); // and the thumb over its back; on a stock it may lie along the top
+				EXPECT(thumb.y < -.8); // and the thumb over its back
+			}
+			else if (shouldered == 0.0)
+			{
+				EXPECT(thumb.y > 1.6 && thumb.z < 0.0); // beside the straight stock: across its top it would stand right before the player's eye
 			}
 			const Vec3 index = joint(id, 1, PersonBones::Index3, shouldered);
 			EXPECT(index.x > -2.5 && index.x < 5.2 && index.z < -2.0 && index.z > -8.0); // in the trigger guard
