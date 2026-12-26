@@ -1,9 +1,10 @@
-"""Cuts voices, footsteps, breaking concrete and lift doors out of free recordings for Content/Sounds.
+"""Makes voices, footsteps, rooms, air, hits, breaking concrete and lift doors from free recordings and spoken lines for Content/Sounds.
 
-    python Tools/sound/recordings.py <folder for the downloads>
+    python Tools/sound/recordings.py <folder for the downloads> <folder with the lines from speak.py>
 
-It fetches what is not in that folder yet. All originals are CC0, the list with authors is Content/Sounds/SOURCES.md.
-Needs ffmpeg, 7z or py7zr, numpy and scipy. The game reads the results at start-up (Core/WavFile.h) and computes its own sounds
+It fetches what is not in the first folder yet. The originals are CC0, the measured rooms CC-BY-4.0; the list with authors is
+Content/Sounds/SOURCES.md.
+Needs ffmpeg, numpy, scipy and pyarrow. The game reads the results at start-up (Core/WavFile.h) and computes its own sounds
 without them.
 """
 import json
@@ -24,31 +25,17 @@ OGA = "https://opengameart.org/sites/default/files/"
 FSD = "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/"
 FSD_EVAL = FSD.replace("/dev/", "/eval/")
 
-# The invaders. A call is (file, from, to), two in one tuple are said one after the other. None of them is a word one could make out.
-# The player must hear whether he has hit somebody: no recording is used by two men or for two kinds of call.
-# An order is two short shouts, everything else a man says is one.
-Y, S, G = "yelling sounds/", "slightscream-", "grunts:"
-VOICES = {
-    "Contact": [[(Y + "yell12", 0, .60), (Y + "yell5", 0, .60)], [(Y + "1yell10", 0, .60), (Y + "1yell5", 0, .55)],
-                [(Y + "2yell9", 0, .60), (Y + "2yell2", 0, .60)], [(Y + "3yell14", 0, .60), (Y + "3yell8", 0, .60)]],
-    "Order": [[((Y + "yell6", 0, .28), (Y + "yell13", 0, .42)), ((Y + "yell9", 0, .28), (Y + "yell1", 0, .42))],
-              [((Y + "1yell1", 0, .26), (Y + "1yell3", 0, .42)), ((Y + "1yell3", 0, .26), (Y + "1yell1", 0, .40))],
-              [((Y + "2yell4", 0, .28), (Y + "2yell3", 0, .42))],
-              [((Y + "3yell4", 0, .28), (Y + "3yell12", 0, .42)), ((Y + "3yell5", 0, .28), (Y + "3yell7", 0, .42))]],
-    "Doubt": [[(S + "01", 0, .50), (S + "14", 0, .50)], [(Y + "1yell9", 0, .50), (Y + "1yell14", 0, .45)],
-              [(S + "03", 0, .50), (S + "06", 0, .50)], [(Y + "3yell3", 0, .50), (Y + "3grunt4", 0, .50)]],
-    "ManDown": [[(Y + "yell4", 0, .68), (Y + "yell10", 0, .68)], [(Y + "1yell4", 0, .65), (Y + "1yell13", 0, .65)],
-                [(Y + "2yell11", 0, .68), (Y + "2yell8", .25, .68)], [(Y + "3yell2", 0, .68), (Y + "3yell11", 0, .68)]],
-    "Hurt": [[(Y + "yell3", 0, .62), (Y + "yell7", 0, .62)], [(Y + "1yell6", 0, .55), (Y + "1yell8", 0, .62)],
-             [(Y + "2yell7", 0, .66), (Y + "2yell10", 0, .62)], [(Y + "3grunt1", 0, .50), (Y + "3grunt5", 0, .45)]],
-    "Dying": [[(Y + "yell8", 0, 1.1), (G + "31.50", 0, .95)], [(Y + "1yell11", 0, .9), (Y + "1yell12", 0, .9)],
-              [(Y + "2yell5", 0, 1.3), (S + "15", 0, .75)], [(Y + "3grunt6", 0, 1.1), (Y + "3grunt2", 0, .9)]]}
+CALLS = ("Contact", "Order", "Moving", "Reloading", "Doubt", "ManDown", "Hurt", "Dying")
+MEN = 6  # as in speak.py
+# How rooms answer, measured by the MIT survey of impulse responses (CC-BY-4.0, James Traer and Josh McDermott): its numbers of two
+# rooms of the same kind, one for each ear.
+MIT = "https://huggingface.co/datasets/benjamin-paine/mit-impulse-response-survey/resolve/main/"
+ROOMS = {"Closet": (2, 31), "Room": (176, 45), "Corridor": (47, 239), "Hall": (251, 232), "Stairwell": (256, 211)}
 
 
 def fetch(folder):
     """Returns read(name) for everything the tables name."""
-    packs = {"yells.zip": "yelling%20sounds.zip", "screams.7z": "slightscreams.7z", "grunts.wav": "death%20pain%20grunts.wav",
-             "lift.wav": "elevator_door.wav", "kit.zip": "footsteps.zip"}
+    packs = {"lift.wav": "elevator_door.wav", "kit.zip": "footsteps.zip"}
     for name, source in packs.items():
         path = folder / name
         if not path.exists():
@@ -56,18 +43,12 @@ def fetch(folder):
             if name.endswith(".zip"):
                 with zipfile.ZipFile(path) as file:
                     file.extractall(folder)
-            if name.endswith(".7z"):
-                import py7zr
-                with py7zr.SevenZipFile(path) as file:
-                    file.extractall(folder)
+
     known = {}
 
     def read(name):
         if name in known:
             return known[name]
-        if name.startswith(G):
-            whole, at = read("grunts.wav"), float(name[len(G):])
-            return whole[int(at * RATE):int((at + 1.6) * RATE)]
         path = folder / name
         if name[0].isdigit():
             path = folder / f"{name}.wav"
@@ -77,7 +58,7 @@ def fetch(folder):
                 except urllib.error.HTTPError:
                     urllib.request.urlretrieve(FSD_EVAL + path.name, path)
         elif not path.suffix:
-            path = path.with_name(path.name + (".flac" if name.startswith(S) else ".wav"))
+            path = path.with_name(path.name + ".wav")
         raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"], capture_output=True, check=True).stdout
         known[name] = np.frombuffer(raw, np.float32).astype(np.float64)
         return known[name]
@@ -153,8 +134,9 @@ def dense(x, least):
     return out
 
 
-def save(name, x):
-    x = fade(x - x.mean(), 0.004, 0.0008)  # no click at either end
+def save(name, x, once=True):
+    x = x - x.mean()
+    x = fade(x, 0.004, 0.0008) if once else x  # no click at either end; a loop has none
     x = top(x) * 0.95
     with wave.open(str(OUT / f"{name}.wav"), "wb") as file:
         file.setnchannels(1)
@@ -163,45 +145,91 @@ def save(name, x):
         file.writeframes((x * 32000).astype("<i2").tobytes())
 
 
-def voices(read):
-    def call(source):
-        name, start, end = source
-        x = read(name)
-        x = x[begins(x):]
-        return top(x[int(start * RATE):int(end * RATE)])
+def voices(read, spoken):
+    """The lines of speak.py as they are shouted over a kit in a dusty room, not into a studio's microphone."""
+    for bark in CALLS:
+        quiet = bark in ("Doubt", "Dying")
+        for man in range(1, MEN + 1):
+            for take in (1, 2):
+                raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(spoken / f"{bark}_{man}_{take}.wav"), "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+                x = np.frombuffer(raw, np.float32).astype(np.float64)
+                e = loudness(x)
+                loud = np.flatnonzero(e > 0.05 * e.max())
+                x = x[max(int(loud[0] * RATE * 0.005) - 300, 0):int(loud[-1] * RATE * 0.005) + RATE // 12]
+                x = fade(band(x[:int(3.6 * RATE)], 110, 0), 0.25 if quiet else 0.06)
+                save(f"Voice_{bark}_{man}_{take}", dense(np.tanh((0.6 if quiet else 1.3) * top(x)), -16 if quiet else -8.8))
 
-    for bark, men in VOICES.items():
-        for man, takes in enumerate(men, 1):
-            for take, source in enumerate(takes, 1):
-                if isinstance(source[0], tuple):
-                    first, second = (level(fade(call(s), 0.08)) for s in source)
-                    x = mix((first, 0, 0.9), (second, len(first) / RATE + 0.02, 1.0))
-                else:
-                    x = fade(call(source), 0.30 if bark == "Dying" else 0.14)
-                # He shouts over his kit in a dusty room, not into a studio's microphone.
-                x = band(x, 130, 7500)
-                quiet = bark in ("Hurt", "Dying", "Doubt")
-                save(f"Voice_{bark}_{man}_{take}", dense(np.tanh((0.5 if quiet else 1.4) * top(x)), -12 if quiet else -7.8))
 
-    # On the move and while loading nobody shouts. He keys his radio, twice to say he moves, and his kit is heard.
-    kit = [read(f"footsteps/{n}.ogg") for n in ("step_cloth1", "step_cloth2", "step_cloth3", "step_cloth4", "step_lth1", "step_lth2", "step_lth33", "step_lth4")]
-    metal = [read(f"footsteps/step_metal{n}.ogg") for n in ("", " (2)", " (3)", " (4)")]
-    rng = np.random.default_rng(11)
+def rooms(folder):
+    """Only what the room adds: the direct sound at the start is taken out, and the file's height is its size against that."""
+    import pyarrow.parquet as parquet
+    table = folder / "rooms.parquet"
+    if not table.exists():
+        urllib.request.urlretrieve(MIT + "data/train-00000-of-00001.parquet", table)
+    survey = {row["id"]: row["audio"]["bytes"] for row in parquet.read_table(table).to_pylist()}
 
-    def key(seconds):
-        """The switch, then the hiss of an open channel through a speaker as big as a coin."""
-        hiss = fade(band(rng.normal(0, 1, int(seconds * RATE)), 900, 3400), 0.012, 0.002)
-        switch = band(rng.normal(0, 1, RATE // 100) * np.exp(-np.linspace(0, 8, RATE // 100)), 1200, 6000)
-        return mix((top(hiss), 0.004, 0.5), (top(switch), 0, 1.0), (top(switch[::-1]), seconds, 0.7))
+    def answer(number):
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", "-", "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"], input=survey[number], capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, np.float32).astype(np.float64)
+        x = x[int(np.argmax(np.abs(x))):]
+        direct = np.sqrt((x[:120] ** 2).sum())
+        x[:120] *= np.linspace(0, 1, 120) ** 2
+        x = band(x / direct, 45, 0)
+        # Below its own noise there is nothing of the room any more.
+        e = np.convolve(loudness(x), np.ones(8) / 8, "same")
+        floor = np.median(e[-40:])
+        ends = np.flatnonzero(e > 2.0 * floor)[-1] * RATE // 200 if len(e) > 80 else len(x)
+        return fade(x[:max(ends, RATE // 4)], 0.12, 0.0004)
 
-    for man in range(4):
-        for take in range(2):
-            n = man * 2 + take
-            size = rng.uniform(0.85, 1.05)
-            save(f"Voice_Moving_{man + 1}_{take + 1}", mix((key(0.05), 0, 0.8), (key(0.09), 0.13, 0.8), (top(speed(kit[n], size)), 0.24, 0.7),
-                                                        (top(speed(metal[n % 4], size)), 0.30, 0.25)))
-            save(f"Voice_Reloading_{man + 1}_{take + 1}", mix((key(0.14), 0, 0.8), (top(speed(kit[(n + 3) % 8], size)), 0.20, 0.6),
-                                                           (top(speed(metal[(n + 1) % 4], size)), 0.27, 0.7), (top(speed(metal[(n + 2) % 4], size * 1.1)), 0.42, 0.4)))
+    for name, pair in ROOMS.items():
+        for ear, number in zip("LR", pair):
+            x = answer(number)
+            x /= max(np.sqrt((x ** 2).sum()), 1.0)
+            with wave.open(str(OUT / f"Room_{name}_{ear}.wav"), "wb") as file:
+                file.setnchannels(1)
+                file.setsampwidth(2)
+                file.setframerate(RATE)
+                # Never louder than half the direct sound, so twice the height fits.
+                file.writeframes(np.clip(x * 2 * 32767, -32767, 32767).astype("<i2").tobytes())
+
+
+def air(read):
+    """What is always there: wind in torn rooms, and the city at war far away. Two stretches of tape, one for each ear."""
+    seconds, over = 24, 3 * RATE
+    into = np.sin(np.linspace(0, np.pi / 2, over))
+
+    def loop(x, start):
+        x = np.resize(np.roll(x, -int(start)), seconds * RATE + over)
+        x[:over] = x[:over] * into + x[-over:] * into[::-1]
+        return x[:seconds * RATE]
+
+    def pair(name, *parts):
+        for ear, share in (("L", 0.0), ("R", 0.5)):
+            save(f"{name}_{ear}", sum(gain * level(loop(x, share * len(x))) for x, gain in parts), False)
+
+    pair("Wind", (band(read("69509"), 40, 2600), 1.0), (band(read("113173"), 40, 900), 0.25))
+    pair("City", (band(read("404334"), 45, 700), 1.0), (band(read("113173"), 40, 300), 0.35))
+
+
+def hits(read):
+    """What a bullet does to a wall, the empty case, a man in his gear going down, crumbs from a ceiling, a man who is hit."""
+    stone, dust, case = read("267341"), read("46654"), read("337233")
+    stone = stone[begins(stone):]
+    rng = np.random.default_rng(17)
+    for take in range(1, 5):
+        crumbs = dust[int(rng.uniform(0.3, 1.5) * RATE):][:int(1.3 * RATE)]
+        save(f"Hit_Stone_{take}", dense(mix((top(fade(speed(stone[:RATE // 2], rng.uniform(0.86, 1.12)), 0.2, 0.0005)), 0, 1.0), (top(fade(crumbs, 0.8, 0.002)), 0.03, 0.28)), -14))
+        save(f"Debris_{take}", fade(band(dust[int((0.2 + 0.7 * take) * RATE):][:int(2.6 * RATE)], 90, 0), 1.0, 0.02))
+    for take, by in enumerate((1.0, 1.09, 0.93), 1):
+        save(f"Case_{take}", fade(speed(case[int(1.25 * RATE):int(1.95 * RATE)], by), 0.25, 0.001))
+    kit = read("405043")
+    fall = read("346692")
+    fall = fall[begins(fall):]
+    for take, at in enumerate((3.8, 1.7, 6.3), 1):
+        save(f"BodyFall_{take}", mix((top(speed(fall, (1.0, 0.9, 1.08)[take - 1])), 0, 1.0), (top(fade(kit[int(at * RATE):int((at + 0.6) * RATE)], 0.3, 0.02)), 0.05, 0.4)))
+    pain = band(read("166943"), 120, 0)
+    for take, (start, end) in enumerate(((3.85, 4.75), (5.0, 6.2)), 1):
+        save(f"Cry_{take}", dense(fade(pain[int(start * RATE):int(end * RATE)], 0.15, 0.004), -13))
 
 
 def steps(read):
@@ -323,7 +351,9 @@ def main():
     folder.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
     read = fetch(folder)
-    for part in (voices, steps, concrete, lift):
+    voices(read, pathlib.Path(sys.argv[2]).resolve())
+    rooms(folder)
+    for part in (air, hits, steps, concrete, lift):
         part(read)
 
 

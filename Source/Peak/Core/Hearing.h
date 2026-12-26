@@ -225,6 +225,17 @@ private:
 /** Volume for everything, so that even all peaks at the same instant stay below the top. */
 inline double SafeGain(double sumOfPeaks) { return sumOfPeaks > 0.95 ? 0.95 / sumOfPeaks : 1.0; }
 
+/**
+ * What the whole mix goes through, as in a film: a shot pushes everything else down for a moment instead of being turned down
+ * itself, and nothing gets past the top. The engine does the work, see APeakSound::MakeMaster.
+ */
+struct MasterBus
+{
+	static constexpr double ThresholdDb = -12.0, Ratio = 2.2, KneeDb = 8.0, AttackMs = 2.0, ReleaseMs = 180.0, GainDb = 5.0;
+	static constexpr double CeilingDb = -1.0, LookAheadMs = 3.0, CeilingReleaseMs = 60.0;
+	static constexpr double Headroom = 0.35; // peaks rarely meet, and what does is the limiter's work: only a real pile-up is turned down before
+};
+
 /** When the player breathes audibly and when his heart is heard. */
 class BodyClock
 {
