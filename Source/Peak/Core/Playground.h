@@ -1,4 +1,4 @@
-// A small place to look at the invaders' movement: stairs up and down, corners, a low wall, and men who go round it for ever.
+// A small place to look at the invaders' movement: stairs up and down, corners, a low wall, and men who go round it for ever. And covers to peek from.
 // Lengths in cm, from the middle of its floor. No Unreal here, so the men can be tried out without the game.
 #pragma once
 
@@ -42,6 +42,45 @@ constexpr Vec3 Start{-250, 0, 0};                                 // of the play
 /** The low wall, along the way of whoever runs round there. */
 inline LowWall Wall() { return {{-700, -1000, 0}, {1, 0, 0}, 80.0, 0.0}; }
 
+/** The four posts in the first row, from their middle. The first is a little wider than somebody who stands behind it, so a lean alone shows either side. */
+struct PlayPost { double Y, Wide; };
+inline constexpr PlayPost Posts[] = {{640, 75}, {880, 60}, {1130, 90}, {1360, 40}};
+constexpr double CoverAt = 560.0; // the side of all covers that one stands at, looking along x
+
+/** Things to hide behind and boards to shoot at, on both sides of the stairs and off everybody's round. */
+inline std::vector<PlayBox> Covers()
+{
+	std::vector<PlayBox> out;
+	const auto stands = [&](double x, double deep, double fromY, double toY, double low, double high, double shade) { out.push_back({{x, fromY, low}, {x + deep, toY, high}, shade}); };
+	for (const PlayPost& post : Posts)
+	{
+		stands(CoverAt, 40, post.Y - post.Wide * .5, post.Y + post.Wide * .5, 0, 230, .5);
+	}
+	// To go on to from there: up to the waist, up to the chest, and a wall that is broken off in steps.
+	stands(1050, 30, 620, 820, 0, 100, .42);
+	stands(1050, 60, 930, 1050, 0, 130, .46);
+	stands(1050, 25, 1180, 1250, 0, 90, .42);
+	stands(1050, 25, 1250, 1320, 0, 135, .42);
+	stands(1050, 25, 1320, 1400, 0, 190, .42);
+	// On the other side a wall with a door and a window.
+	stands(CoverAt, 20, -680, -600, 0, 280, .45);
+	stands(CoverAt, 20, -770, -680, 210, 280, .45);
+	stands(CoverAt, 20, -870, -770, 0, 280, .45);
+	stands(CoverAt, 20, -990, -870, 0, 100, .45);
+	stands(CoverAt, 20, -990, -870, 210, 280, .45);
+	stands(CoverAt, 20, -1060, -990, 0, 280, .45);
+	// As high as a car: the bonnet and the roof.
+	stands(CoverAt, 170, -1270, -1150, 0, 95, .36);
+	stands(CoverAt, 170, -1420, -1270, 0, 145, .36);
+	// Boards as big as a man.
+	for (const Vec3 at : {Vec3{1700, 620, 0}, Vec3{1700, 900, 0}, Vec3{1700, 1180, 0}, Vec3{1700, 1400, 0}, Vec3{1400, 760, 0}, Vec3{1700, -640, 0}, Vec3{1700, -920, 0}, Vec3{1700, -1180, 0}, Vec3{1700, -1400, 0}, Vec3{1300, -1050, 0}})
+	{
+		stands(at.x, 5, at.y - 23, at.y + 23, 0, 150, .8);
+		stands(at.x, 5, at.y - 9, at.y + 9, 150, 178, .8);
+	}
+	return out;
+}
+
 inline std::vector<PlayBox> Boxes()
 {
 	std::vector<PlayBox> out;
@@ -65,6 +104,8 @@ inline std::vector<PlayBox> Boxes()
 	// The low wall, and what stands beside it.
 	const LowWall wall = Wall();
 	out.push_back({{wall.Middle.x - 15, -1150, 0}, {wall.Middle.x + 15, -850, wall.High}, .5});
+	const std::vector<PlayBox> covers = Covers();
+	out.insert(out.end(), covers.begin(), covers.end());
 	// Nobody falls off.
 	out.push_back({{-Wide - 20, -Long - 20, -40}, {-Wide, Long + 20, 130}, .16});
 	out.push_back({{Wide, -Long - 20, -40}, {Wide + 20, Long + 20, 130}, .16});
