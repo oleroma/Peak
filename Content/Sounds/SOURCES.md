@@ -1,6 +1,6 @@
 # Recordings
 
-The recordings are [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/), the measured rooms [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/), and the voices were made by a program. For what was made out of them here no licence is granted, except that Room_* stays CC-BY-4.0.
+The recordings are [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/), and the voices were made by a program. For what was made out of them here no licence is granted.
 
 ## Guns
 
@@ -19,20 +19,6 @@ From [The Free Firearm Sound Library](https://opengameart.org/content/the-free-f
 ## Voices
 
 Nobody spoke these lines. `Tools/sound/speak.py` had them said by [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) by OpenBMB, text to speech under Apache-2.0. The six voices were made from written descriptions, none from a recording of a person. Men 1 and 4 speak Russian, 2 and 5 Chinese, 3 and 6 Arabic. Files are named Voice_(kind of call)_(man)_(take). Cry_1 and Cry_2 are real cries from the recording 166943 below.
-
-## Rooms
-
-Room_*_L and Room_*_R hold how a real room answers, one room for each ear, from the [survey of impulse responses](https://mcdermottlab.mit.edu/Reverb/IR_Survey.html) by James Traer and Josh McDermott, MIT ("Statistics of natural reverberation enable perceptual separation of sound and space", PNAS 2016), [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/), by way of [benjamin-paine/mit-impulse-response-survey](https://huggingface.co/datasets/benjamin-paine/mit-impulse-response-survey). Changed: the direct sound taken out, the end shortened to where the survey's own noise begins, brought to 48000 Hz, scaled against the direct sound.
-
-About the licence, looked up on 2026-12-26: the survey's own page names none. [The copy used here](https://huggingface.co/datasets/benjamin-paine/mit-impulse-response-survey/blob/main/README.md) (version d695dd5) says "These files are licensed under an MIT Creative Commons license, CC-BY 4.0", and [Silicon Labs' description](https://siliconlabs.github.io/mltk/docs/python_api/datasets/audio/mit_ir_survey.html) of the same data says "CC-BY 4.0 (see MIT Creative Commons License for details)". [Another copy](https://huggingface.co/datasets/davidscripka/MIT_environmental_impulse_responses) says "unknown". If this ever proves wrong, delete Room_*: the game then computes its rooms.
-
-| Files | Numbers in the survey, left and right |
-| --- | --- |
-| Room_Closet | 2, 31 |
-| Room_Room | 176, 45 |
-| Room_Corridor | 47, 239 |
-| Room_Hall | 251, 232 |
-| Room_Stairwell | 256, 211 |
 
 ## Footsteps, air, hits, concrete, lift doors
 

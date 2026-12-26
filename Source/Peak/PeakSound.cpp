@@ -26,7 +26,7 @@
 using namespace PeakCore;
 
 static TAutoConsoleVariable<int32> CVarPeakVoices(TEXT("peak.Voices"), 1, TEXT("0 keeps the crew silent: they still fight, but nobody calls out."));
-static TAutoConsoleVariable<float> CVarPeakEcho(TEXT("peak.Echo"), 1.0f, TEXT("How loud the rooms answer: 0 none, 1 about as measured."));
+static TAutoConsoleVariable<float> CVarPeakEcho(TEXT("peak.Echo"), 1.0f, TEXT("How loud the rooms answer: 0 none, 1 about as in such a room."));
 static TAutoConsoleVariable<int32> CVarPeakMaster(TEXT("peak.Master"), 1, TEXT("0 leaves out the compressor and limiter behind all sounds. Read when the game starts."));
 static TAutoConsoleVariable<float> CVarPeakAir(TEXT("peak.Air"), 1.0f, TEXT("How loud wind and the burning city are."));
 static TAutoConsoleVariable<float> CVarPeakOtherFight(TEXT("peak.OtherFight"), -1.0f, TEXT("How hard the company's guards and the invaders fight elsewhere, 0 to 10. Below 0: as the story has it."));
@@ -37,7 +37,7 @@ constexpr int32 VoiceCount = 20; // with the rooms and beds below 32, more than 
 constexpr int32 RoomVoiceCount = 8;
 constexpr double Late = 0.25;         // seconds after which a room's answer comes too late to belong to its sound
 constexpr double KeepAnswers = 40.0;  // seconds a room's answer is kept unused
-constexpr double RoomLevel = 0.62;    // of what was measured: two ears in a game sit closer to the sound than the survey's microphone
+constexpr double RoomLevel = 0.62;    // of what Echo.h computes: people and things in a room swallow some of it
 constexpr double GunRoom = 1.5;       // a shot wakes everything that can ring
 constexpr double RoomReach = 0.45;    // the room falls off with distance so much slower than the sound itself, in dB per dB
 constexpr float InnerRadius = 250.0f;
