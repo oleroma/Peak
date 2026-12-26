@@ -91,7 +91,7 @@ void APeakLift::Tick(float DeltaSeconds)
 		}
 		if (bMoves != Door.bMoving && Game && Game->Sound())
 		{
-			Game->Sound()->Thud(Peak::ToUnreal(Door.Place.At.ToWorld({0, 0, 110})), bMoves ? 0.5f : 0.8f);
+			Game->Sound()->LiftDoor(Peak::ToUnreal(Door.Place.At.ToWorld({0, 0, 110})), bMoves);
 		}
 		Door.bMoving = bMoves;
 	}

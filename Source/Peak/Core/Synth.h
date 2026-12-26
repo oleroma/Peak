@@ -1,10 +1,13 @@
-// The game's sounds, computed instead of recorded. Mono, 16 bit.
+// The game's sounds: recordings from Content/Sounds made ready to play, and computed ones for everything else. Mono, 16 bit.
 #pragma once
 
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <functional>
+#include <iterator>
+#include <string>
+#include <utility>
 #include <vector>
 
 #include "Hearing.h"
@@ -199,6 +202,7 @@ public:
 			{1.05, 0.007, 5200, 0.56, 0.18},  // Corridor
 			{1.80, 0.022, 3600, 0.50, 0.15},  // Hall
 			{2.20, 0.008, 4200, 0.62, 0.24},  // Stairwell
+			{3.40, 0.010, 3000, 0.66, 0.34},  // Shaft: four bare walls close by, and thirty storeys above and below
 			{2.60, 0.070, 2600, 0.46, 0.02}}; // Street: no room, but the fronts of the houses answer one by one
 		return Echoes[static_cast<int>(room)];
 	}
@@ -209,7 +213,7 @@ public:
 		Random rng(seed);
 		const RoomEcho& echo = EchoOf(room);
 		const double bright = soft ? echo.Bright * 0.45 : echo.Bright, fall = echo.Falling / 6.91; // to 1/e
-		std::vector<double> wave = Silence(std::min(echo.Falling * 1.05, soft ? 0.9 : 2.4) + 0.06);
+		std::vector<double> wave = Silence(std::min(echo.Falling * 1.05, room == RoomKind::Shaft ? (soft ? 1.9 : 3.0) : soft ? 0.9 : 2.4) + 0.06);
 		if (room == RoomKind::Street)
 		{
 			double at = echo.First, loud = 0.8;
@@ -242,7 +246,26 @@ public:
 				AddNoise(wave, t, 0.0004, 0.003, 500, bright, 0.42 * std::exp(-t / 0.10), rng);
 			}
 		}
+		if (room == RoomKind::Shaft)
+		{
+			// Between the walls it rattles as in a pipe, and the bottom, the stuck car and the roof each answer once, late and dull.
+			for (double t = 0.010; t < 0.5; t += 0.0192)
+			{
+				AddNoise(wave, t, 0.0005, 0.004, 260, bright, 0.36 * std::exp(-t / 0.17), rng);
+			}
+			for (const double metres : {rng.Range(16.0, 24.0), rng.Range(34.0, 48.0), rng.Range(62.0, 80.0)})
+			{
+				const double back = 2.0 * metres / 343.0;
+				AddNoise(wave, back, 0.006 + 0.02 * back, 0.05 + 0.12 * back, 90, std::max(bright * std::exp(-2.6 * back), 380.0), 0.75 * std::exp(-back / 0.33), rng);
+			}
+		}
 		return Finish(wave, 0.9, 45.0);
+	}
+
+	/** The same sound with its highest point at that level. For recordings, which come as loud as a file can hold. */
+	static Clip Level(const Clip& clip, double level)
+	{
+		return Scale(std::vector<double>(clip.begin(), clip.end()), level);
 	}
 
 	/** A dry sound and its room in one clip, bent instead of cut off where both peak together. */
@@ -323,12 +346,12 @@ public:
 			{84, .024, .50, 700, 6000, .0055, .70, 2500, 7500, .08},  // Metal
 			{80, .022, .55, 300, 4200, .0075, .75, 3000, 9000, .20},  // Glass
 			{72, .025, .62, 200, 2400, .0120, .85, 700, 4500, .32}};  // Rubble
-		struct Way { double Weight, Sole, SoleShare, Click, Sweep, Level; };
+		struct Way { double Weight, Sole, SoleShare, Click, Sweep; };
 		static constexpr Way Ways[] = {
-			{0.45, .150, .85, .28, .060, 0.22},
-			{0.80, .098, .55, 1.0, .030, 0.50},
-			{1.15, .024, .80, .95, .040, 0.80},
-			{1.55, .030, .95, 1.0, .055, 0.95}};
+			{0.45, .150, .85, .28, .060},
+			{0.80, .098, .55, 1.0, .030},
+			{1.15, .024, .80, .95, .040},
+			{1.55, .030, .95, 1.0, .055}};
 		Random rng(seed * 131 + static_cast<uint64_t>(ground) * 17 + static_cast<uint64_t>(gait));
 		const Floor& f = Floors[static_cast<int>(ground)];
 		const Way& w = Ways[static_cast<int>(gait)];
@@ -396,8 +419,15 @@ public:
 				AddNoise(wave, at, 0.0005, 0.004, 500, 2200, 0.05, rng); // full magazines against each other
 			}
 		}
+		return Finish(wave, StepLevel(ground, gait), 38.0);
+	}
+
+	/** How loud a footfall is, whether recorded or computed: the invaders and the player go by it. */
+	static double StepLevel(StepGround ground, StepGait gait)
+	{
+		static constexpr double Gaits[] = {0.22, 0.50, 0.80, 0.95};
 		static constexpr double Loudness[] = {1.0, 0.62, 0.86, 0.92, 1.0, 0.95}; // a carpet swallows most of it
-		return Finish(wave, w.Level * Loudness[static_cast<int>(ground)], 38.0);
+		return Gaits[static_cast<int>(gait)] * Loudness[static_cast<int>(ground)];
 	}
 
 	/** A boot on concrete with the stairwell behind it. */
@@ -1368,16 +1398,71 @@ struct SoundBank
 {
 	static constexpr int Guns = static_cast<int>(WeaponId::Count), Stages = static_cast<int>(GunStage::Count), Rooms = static_cast<int>(RoomKind::Count);
 	static constexpr int Grounds = static_cast<int>(StepGround::Count), Gaits = static_cast<int>(StepGait::Count), Impacts = static_cast<int>(ImpactKind::Count);
-	static constexpr int StepKinds = 5, ShotKinds = 5, TailKinds = 3, BarkKinds = 5, Barks = static_cast<int>(Bark::Count), ImpactKinds = 3, BreathKinds = 2, Efforts = 3;
+	static constexpr int StepKinds = 5, ShotKinds = 5, TailKinds = 3, Barks = static_cast<int>(Bark::Count), ImpactKinds = 3, BreathKinds = 2, Efforts = 3;
 	using Clips = std::vector<Synth::Clip>;
 
-	Clips Recorded[Guns]; // from Content/Sounds, to be filled before Plan. Without them the shots are computed
+	static constexpr int Men = 4; // with voices of their own
+
+	// From Content/Sounds, see Load. What is missing there is computed.
+	Clips Recorded[Guns], RecordedSteps[Grounds][Gaits], RecordedVoices[Men][Barks], RecordedStrains;
 	Clips Shots[Guns], FarShots[Guns], DistantShots[Guns], GunDrops[Guns], GunTouches[Guns], Handling[Guns], Cases[Guns]; // Handling by stage, and empty where a gun has no such part
 	Clips Steps[Grounds][Gaits], ShotTails[Rooms], StepTails[Rooms], Hits[Impacts];
 	Clips Cracks, Whizzes, Ricochets, Groans, Creaks, Debris, Sirens, Alarms, BodyFalls, Bandages, Fights, Helicopters, Blasts;
-	Clips Voices[Barks];
+	Clips Voices[Men][Barks];
+	Clips Slips, Snaps; // a sole slipping on a slope, and a slab that gives a little under a boot. Empty without recordings
+	Clips LiftPulls, LiftStops;
 	Clips Breaths[2][Efforts]; // in, out
 	Synth::Clip Thud, Ringing, Music, Heart, Wind, Fire, City, Hum, Tinnitus;
+
+	/** Takes in all recordings, before Plan. Read gives back a file of Content/Sounds by its name without the ending, or an empty clip. */
+	template <typename Read>
+	int Load(Read&& read)
+	{
+		static constexpr const char* GunNames[] = {"M4A1", "AKM", "MP5A3", "Glock17", "M870"};
+		static constexpr const char* GroundNames[] = {"Concrete", "Carpet", "Wood", "Metal", "Glass", "Rubble"};
+		static constexpr const char* GaitNames[] = {"Creep", "Walk", "Run", "Land"};
+		static constexpr const char* BarkNames[] = {"Contact", "Order", "Moving", "Reloading", "Doubt", "ManDown", "Hurt", "Dying"};
+		static_assert(std::size(GunNames) == Guns && std::size(GroundNames) == Grounds && std::size(GaitNames) == Gaits && std::size(BarkNames) == Barks);
+		int count = 0;
+		const auto takes = [&](Clips& to, const std::string& name)
+		{
+			to.clear();
+			for (int take = 1; take <= 9; ++take)
+			{
+				Synth::Clip clip = read(name + "_" + std::to_string(take));
+				if (clip.empty())
+				{
+					break;
+				}
+				to.push_back(std::move(clip));
+				++count;
+			}
+		};
+		for (int gun = 0; gun < Guns; ++gun)
+		{
+			takes(Recorded[gun], GunNames[gun]);
+		}
+		for (int ground = 0; ground < Grounds; ++ground)
+		{
+			for (int gait = 0; gait < Gaits; ++gait)
+			{
+				takes(RecordedSteps[ground][gait], std::string("Step_") + GroundNames[ground] + "_" + GaitNames[gait]);
+			}
+		}
+		for (int man = 0; man < Men; ++man)
+		{
+			for (int bark = 0; bark < Barks; ++bark)
+			{
+				takes(RecordedVoices[man][bark], std::string("Voice_") + BarkNames[bark] + "_" + std::to_string(man + 1));
+			}
+		}
+		takes(RecordedStrains, "Strain");
+		takes(Slips, "Slip");
+		takes(Snaps, "Crack");
+		takes(LiftPulls, "LiftPull");
+		takes(LiftStops, "LiftStop");
+		return count;
+	}
 
 	std::vector<std::function<void()>> Plan()
 	{
@@ -1397,18 +1482,34 @@ struct SoundBank
 		one(Ringing, [] { return Synth::Ringing(); });
 		fill(Alarms, 2, [](uint64_t seed) { return Synth::CarAlarm(seed); });
 		one(Fire, [] { return Synth::FireLoop(); });
-		fill(Groans, 2, [](uint64_t seed) { return Synth::Groan(seed); });
+		const auto strain = [this, &fill](Clips& to, double level, int otherwise, auto make)
+		{
+			const Clips& real = RecordedStrains;
+			fill(to, real.empty() ? otherwise : static_cast<int>(real.size()), [&real, level, make](uint64_t seed)
+			{
+				return real.empty() ? make(seed) : Synth::Level(real[static_cast<size_t>(seed - 1)], level);
+			});
+		};
+		strain(Groans, 0.5, 2, [](uint64_t seed) { return Synth::Groan(seed); });
 		fill(Helicopters, 1, [](uint64_t seed) { return Synth::Helicopter(seed); });
 		one(City, [] { return Synth::CityRoar(); });
 		fill(Fights, 2, [](uint64_t seed) { return Synth::FarFight(seed); });
 		fill(Blasts, 2, [](uint64_t seed) { return Synth::Blast(seed); });
 		for (int n = 0; n < Barks; ++n)
 		{
-			fill(Voices[n], BarkKinds, [n](uint64_t seed) { return Synth::Voice(static_cast<Bark>(n), seed); });
+			for (int man = 0; man < Men; ++man)
+			{
+				const Clips& real = RecordedVoices[man][n];
+				const double level = Synth::MannerOf(static_cast<Bark>(n)).Level;
+				fill(Voices[man][n], real.empty() ? 2 : static_cast<int>(real.size()), [&real, level, man, n](uint64_t seed)
+				{
+					return real.empty() ? Synth::Voice(static_cast<Bark>(n), seed + 2 * static_cast<uint64_t>(man)) : Synth::Level(real[static_cast<size_t>(seed - 1)], level);
+				});
+			}
 		}
 		fill(BodyFalls, 3, [](uint64_t seed) { return Synth::BodyFall(seed); });
 		fill(Bandages, 3, [](uint64_t seed) { return Synth::Bandage(seed); });
-		fill(Creaks, 4, [](uint64_t seed) { return Synth::Creak(seed); });
+		strain(Creaks, 0.8, 4, [](uint64_t seed) { return Synth::Creak(seed); });
 		fill(Debris, 3, [](uint64_t seed) { return Synth::Debris(seed); });
 		one(Thud, [] { return Synth::Thud(1); });
 		one(Hum, [] { return Synth::Hum(); });
@@ -1440,9 +1541,13 @@ struct SoundBank
 		{
 			for (int gait = 0; gait < Gaits; ++gait)
 			{
-				fill(Steps[ground][gait], StepKinds, [ground, gait](uint64_t seed)
+				const Clips& real = RecordedSteps[ground][gait];
+				fill(Steps[ground][gait], real.empty() ? StepKinds : static_cast<int>(real.size()), [&real, ground, gait](uint64_t seed)
 				{
-					return Synth::Footstep(static_cast<StepGround>(ground), static_cast<StepGait>(gait), seed);
+					const StepGround floor = static_cast<StepGround>(ground);
+					const StepGait way = static_cast<StepGait>(gait);
+					const double rings = floor == StepGround::Metal ? 0.62 : floor == StepGround::Wood && way == StepGait::Creep ? 0.6 : 1.0; // these sound on after their peak
+					return real.empty() ? Synth::Footstep(floor, way, seed) : Synth::Level(real[static_cast<size_t>(seed - 1)], Synth::StepLevel(floor, way) * rings);
 				});
 			}
 		}
