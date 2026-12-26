@@ -4499,6 +4499,7 @@ private:
 		BuildServerRoom();
 		BuildBar();
 		BuildShop();
+		BuildTiltedStoreys();
 		BuildTiltedFlats();
 		BuildQuiet();
 		BuildParkingDeck();
@@ -5836,6 +5837,21 @@ private:
 	void BuildLifts(); // in LiftLayout.h
 	void AddLooseShell(const LooseShell& s, RoomKit& kit); // in TiltLayout.h
 	void BuildTiltedFlats();
+	void OpenTilted(int k, bool fallen); // from here on in TiltStoreys.h
+	void TakeTiles(int k, double fromX, double toX, double fromY, double toY);
+	void DropHangingSlab(int k);
+	void HangTilted(int k, double x, double foot, double top);
+	void WalkTilted(int k);
+	void WalkThrough(const LooseShell& s, int k, bool alongY, double aside);
+	void WallShaft(int k, bool door, bool floor);
+	void BuildTiltedShaft();
+	void BuildCrackStorey();
+	void BuildHeapStorey();
+	void BuildCorridorStorey();
+	void BuildRingStorey();
+	void BuildLowStorey();
+	void BuildStreetStorey();
+	void BuildTiltedStoreys();
 	// The fold of the fallen tower, in TornFold.h
 	void CrushStoreys();
 	void DressFold();
@@ -5988,4 +6004,5 @@ private:
 #include "TornLayout.h"
 #include "LiftLayout.h"
 #include "TiltLayout.h"
+#include "TiltStoreys.h"
 #include "TornFold.h"
