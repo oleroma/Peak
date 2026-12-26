@@ -373,6 +373,7 @@ inline void FurnishCedar18(RoomKit& r)
 	r.OnFloor("Marks/AshScatter", 80, 640, 300, 280, 0, 0.9);
 	LayToppled(r, {
 		{"Interior/CabinetFiles", Toppled::Standing, 662, -766, 35, 47, 63, 132},
+		{"Interior/CabinetFiles", Toppled::Standing, -1030, -340, 75, 47, 63, 132},
 		{"Interior/CabinetOffice", Toppled::OnSide, -796, 831, 118, 120, 45, 200},
 		{"Interior/CabinetFiles", Toppled::Standing, -558, -983, 88, 47, 63, 132},
 		{"Interior/CabinetOffice", Toppled::OnSide, -94, 853, 68, 120, 45, 200},
@@ -398,6 +399,7 @@ inline void FurnishCedar17(RoomKit& r)
 	LayToppled(r, {
 		{"Interior/ShelfSpares", Toppled::OnSide, -685, 828, 12, 131, 48, 203},
 		{"Interior/InsulationRolls", Toppled::Standing, -86, -794, 35, 0, 0, 99},
+		{"Interior/InsulationRolls", Toppled::Standing, -250, 770, 60, 0, 0, 99},
 		{"Interior/LockersShut", Toppled::OnSide, -423, -6, 68, 92, 51, 185},
 		{"Interior/ShelfSpares", Toppled::OnSide, -63, -348, 68, 131, 48, 203},
 		{"Interior/LockersShut", Toppled::OnSide, -800, 354, 52, 92, 51, 185},
