@@ -616,6 +616,48 @@ void TestLiftShaft(const CityLayout& city)
 	EXPECT(city.LiftDoors.size() >= 5);
 	EXPECT(std::none_of(city.Nodes.begin(), city.Nodes.end(), [&](const NavNode& n) { return n.Where == Region::Birch && CityLayout::InLiftShaft(n.Where, n.Storey, city.FrameOf(n.Where, n.Storey).ToLocal(n.Position)); }));
 }
+
+/** Boards or carpet over a hole would look like a floor that one falls through. */
+void TestNoFloorOverHoles(const CityLayout& city)
+{
+	int hanging = 0;
+	for (const Region where : {Region::Alder, Region::Birch, Region::Wreck})
+	{
+		for (int k = 1; k < CityLayout::BirchStoreys; ++k)
+		{
+			if (where != Region::Birch && k >= CityLayout::WreckStoreys) { break; }
+			const Frame& f = city.FrameOf(where, k);
+			const double floor = k * CityLayout::StoreyHeight;
+			std::vector<const Block*> below;
+			for (const Block& b : city.Blocks)
+			{
+				const Vec3 p = f.ToLocal(b.Box.Origin);
+				if (b.When != Moment::Before && p.z > floor - 60 && p.z < floor + 40 && std::fabs(p.x) < 2000 && p.y > -2000 && p.y < 3600) { below.push_back(&b); }
+			}
+			int here = 0;
+			for (const Lining& l : city.Linings)
+			{
+				const Vec3 p = f.ToLocal(l.Box.Origin);
+				if (std::fabs(p.z - floor) > 6 || std::fabs(p.x) > 1250 || p.y < -1250 || p.y > 2850 || l.Half.z > std::min(l.Half.x, l.Half.y) || std::fabs(Dot(l.Box.Z, f.Z)) < 0.99) { continue; }
+				for (double x = 25 - l.Half.x; x < l.Half.x; x += 50)
+				{
+					for (double y = 25 - l.Half.y; y < l.Half.y; y += 50)
+					{
+						const Vec3 at = l.Box.ToWorld({x, y, 0});
+						here += std::none_of(below.begin(), below.end(), [&](const Block* b)
+						{
+							const Vec3 q = b->Box.ToLocal(at);
+							return std::fabs(q.x) < b->Half.x + 2 && std::fabs(q.y) < b->Half.y + 2 && std::fabs(q.z) < b->Half.z + 4;
+						}) ? 1 : 0;
+					}
+				}
+			}
+			if (here > 0) { std::printf("  %d storey %d: %d pieces of floor lie over a hole\n", static_cast<int>(where), k, here); }
+			hanging += here;
+		}
+	}
+	EXPECT(hanging == 0);
+}
 }
 
 int main()
@@ -635,5 +677,6 @@ int main()
 	TestRodsGiveWay(city);
 	TestEveryStep(city);
 	TestLiftShaft(city);
+	TestNoFloorOverHoles(city);
 	return Report();
 }

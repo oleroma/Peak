@@ -207,9 +207,7 @@ inline void CityLayout::ClimbShaft(int k)
 /** The shaft leans as the tower does. It leads from storey 7 to storey 5, and nothing else does. */
 inline void CityLayout::BuildTiltedShaft()
 {
-	WallShaft(7, true, false);
-	WallShaft(6, false, false);
-	WallShaft(5, true, true);
+	WallShaft(6, false, false); // 7 and 5 wall it themselves
 	ClimbShaft(7);
 }
 
@@ -267,6 +265,7 @@ inline void CityLayout::BuildHeapStorey()
 	BentRoom bed{Rolled(Place(g, {10, 850, 26}, 14.0 * DegToRad), -13.0, 0.0), 560, 460, 250, {-20, -20, None, None}, {250, 250, 190, 120}, 214, false, "WallpaperLeaves", "CarpetHotel", "PlasterPeeling",
 		-800, 400, 800, 1200, {false, false, false, true}, "FloorOak"};
 	TakeBent(K, bed);
+	WallShaft(K, true, false); // before the floor is laid, or it would cover the hole
 	RoomKit kit = KitFor(Region::Wreck, K);
 	AddBentRoom(K, side, kit, 710);
 	WalkThrough(side, K, true, 35);
@@ -301,6 +300,7 @@ inline void CityLayout::BuildCorridorStorey()
 	BentRoom room{Rolled(Place(g, {-20, 850, 24}, 34.0 * DegToRad), -10.0, 0.0), 470, 430, 250, {-20, -20, None, None}, {250, 200, 250, 110}, 214, false, "PaintWarm", "FloorOak", "PlasterPeeling",
 		-800, 400, 800, 1200, {false, false, true, false}, "FloorOak"};
 	TakeBent(K, room);
+	WallShaft(K, true, true);
 	RoomKit kit = KitFor(Region::Wreck, K);
 	AddBentRoom(K, gutter, kit, 510);
 	WalkThrough(gutter, K, false, -40);
