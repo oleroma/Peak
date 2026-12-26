@@ -160,8 +160,8 @@ struct Carrier
 		low.Able = carried;
 		low.Down = Handling.Fits() && Handling.UpDeg() < -30.0;
 		Ready.Update(low, dt);
-		const double under = Ready.UnderEye() * (share * natural(1.0) - natural(share));
-		Vec3 aside{0, under + Peek.GunSlide((eye + canted.Turn({0, carry.y, carry.z + spec.SightHeightCm})).y + under) + Shot.PastCm() * Peek.Holding(), 0};
+		const double under = Ready.UnderEye() * (share * natural(1.0) - natural(share)), out = under + Ready.OutCm(eye.y + natural(share) + under);
+		Vec3 aside{0, out + Peek.GunSlide((eye + canted.Turn({0, carry.y, carry.z + spec.SightHeightCm})).y + out) + Shot.PastCm() * Peek.Holding(), 0};
 		aside += Shot.Raised(Posture());
 		aside += Shot.Top().Lifted(eye + aside + canted.Turn(carry), Id);
 		const ShapeFrame turned = TurnedFrame({}, {Shot.PitchDeg(), Shot.YawDeg(), Shot.RollDeg()});
@@ -186,6 +186,9 @@ struct Carrier
 		now.FreeCm = Way.RoomCm;
 		now.AtEdge = Way.AtEdge;
 		now.Low = Ready.MuzzleDown();
+		now.UnderEye = Ready.UnderEye();
+		now.Carried = carried;
+		now.Haste = Ready.Haste();
 		now.WaitsDeg = Ready.WaitsDeg(Aiming);
 		now.Calm = still && !Button;
 		now.AsideCm = Waits.AsideCm();

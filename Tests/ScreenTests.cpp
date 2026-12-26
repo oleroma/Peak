@@ -210,6 +210,8 @@ std::vector<std::pair<std::string, Painter>> AllScreens(const HandsOn& hands)
 				DrawHint(s, LessonText(Lesson::Leg), hands, 1.0);
 				DrawSpeech(s, "They are on this floor.", 940.0);
 				DrawDot(s, 1.0);
+				DrawCross(s, 1.0, true);
+				DrawCross(s, 1.0, false);
 			}},
 		{"tuning", [=](Sheet& s) { DrawTuning(s, hands, true); }},
 		{"tuning beside", [=](Sheet& s) { DrawTuning(s, hands, false); }},

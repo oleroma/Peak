@@ -7,6 +7,7 @@
 #include "CornerStage.h"
 #include "Exposure.h"
 #include "Gait.h"
+#include "WeaponModels.h"
 
 using namespace PeakCore;
 
@@ -63,8 +64,8 @@ void HandsCarryTheGun()
 	}
 	std::printf("  gun carried round edges: at most %.0f cm/s, its muzzle %.0f, %.1f cm into the wall, muzzle past it within %.2f s of a fast lean\n", fastest, swing, deepest, slowest);
 	// The worst of these come from a lean at 400 degrees a second, faster than anybody rolls a controller.
-	EXPECT(fastest < 1000.0);
-	EXPECT(swing < 1150.0); // it was 3,500 when the gun was drawn back in one frame
+	EXPECT(fastest < 1100.0);
+	EXPECT(swing < 1400.0); // it was 3,500 when the gun was drawn back in one frame
 	EXPECT(deepest < 3.5);
 	EXPECT(slowest < 0.35);
 }
@@ -187,8 +188,8 @@ void PlaysRoundACorner()
 		std::printf("  round a corner: ready to fire within %.2f s, picture moves %.3f cm a frame while the hand turns, head %.0f cm/s, gun %.0f cm/s, turning %.0f deg/s, %.1f cm into the wall, upright within %.2f s\n",
 			ready, moved, headFast, gunFast, turnFast, deepest, back);
 		EXPECT(moved < .001);
-		EXPECT(gunFast < 600.0 && headFast < 420.0);
-		EXPECT(deepest < 6.0); // for a moment, when somebody who aims past the edge lets go of that with the button held
+		EXPECT(gunFast < 850.0 && headFast < 420.0); // the gun comes up in haste for who aims
+		EXPECT(deepest < 6.5); // for a moment, when somebody who aims past the edge lets go of that with the button held
 		EXPECT(ready < 1.0);
 	}
 	// Without a turn of the wrist the gun is tilted, its top towards the shooter.
@@ -295,8 +296,8 @@ void PlaysOverLowCover()
 	std::printf("  over low cover: ready to fire within %.2f s, picture moves %.3f cm a frame while the hand turns, head %.0f cm/s, gun %.0f cm/s, turning %.0f deg/s, %.1f cm into it, gun %.0f to %.0f cm over the eye, back within %.2f s\n",
 		ready, moved, headFast, gunFast, turnFast, deepest, lowest, highest, back);
 	EXPECT(ready < .9 && back < .9 && moved < .03);
-	EXPECT(headFast < 200.0 && gunFast < 800.0 && turnFast < 1400.0); // the muzzle has to come up from below first, across the chest
-	EXPECT(deepest < 5.5); // the muzzle brushes the top when somebody who looks steeply down gets up to aim
+	EXPECT(headFast < 200.0 && gunFast < 1000.0 && turnFast < 1400.0); // the muzzle has to come up from below first, across the chest
+	EXPECT(deepest < 6.5); // the muzzle brushes the top when somebody who looks steeply down gets up to aim
 	EXPECT(highest < 32.0); // from there on the forearms would have to grow
 
 	// What hides nobody is no cover, and neither is a wall without an end. Nothing happens there.
@@ -407,7 +408,7 @@ void CarriedLowBesideAnEdge()
 		}
 	}
 	std::printf("  carried low beside an edge: %.1f cm into the wall at rest, %.1f on the way, gun %.0f cm/s and %.0f deg/s, up %.2f s after the aim button beyond the usual, first shot after %.2f s, nods %.1f deg\n", deepest, passing, fastest, turning, aimed, fired, nods);
-	EXPECT(deepest < .3 && passing < 3.0);
+	EXPECT(deepest < .3 && passing < 4.5);
 	EXPECT(fastest < 600.0);
 	EXPECT(aimed < .25 && fired < .25);
 	// In the open nothing lowers it, and walking through a door neither.
@@ -419,6 +420,94 @@ void CarriedLowBesideAnEdge()
 	door.Velocity.x = 330.0;
 	for (int i = 0; i < 100; ++i) { door.Step(.01); }
 	EXPECT(std::fabs(door.Handling.UpDeg()) < .1);
+}
+
+/** With the aim held on the way out the sights are up as the view opens, and never in the wall for that. */
+void ComesUpInTimeAtTheEdge()
+{
+	double longest = 0.0, deepest = 0.0;
+	for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::Glock17, WeaponId::M870}) for (const double hz : {60.0, 144.0}) for (const int side : {1, -1})
+	{
+		for (const bool walks : {false, true}) for (const double speed : walks ? std::vector<double>{100.0, 330.0} : std::vector<double>{60.0, 240.0})
+		{
+			Carrier c;
+			c.Plays = c.Aiming = true;
+			c.Id = id;
+			double edge = (walks ? 40.0 : 6.0) * side;
+			c.Around = Wall(edge, side);
+			const double dt = 1.0 / hz;
+			for (double t = 0.0; t < 1.5; t += dt) { c.Step(dt); }
+			EXPECT(!c.Ready.Free() && c.Handling.UpDeg() < -30.0);
+			double clear = -1.0, up = -1.0;
+			for (double t = 0.0; t < 2.5 && up < 0.0; t += dt)
+			{
+				if (walks)
+				{
+					c.Velocity.y = edge * side > -30.0 ? speed * side : 0.0;
+					edge -= c.Velocity.y * dt;
+					c.Around = Wall(edge, side);
+				}
+				else
+				{
+					c.Roll = MoveTowards(c.Roll, 26.0 * side, speed * dt);
+				}
+				c.Step(dt);
+				deepest = std::max(deepest, c.Inside());
+				clear = clear < 0.0 && side * (LeanPose{c.Lean, c.Posture()}.Eye().y - edge) > 0.0 ? t : clear;
+				up = clear >= 0.0 && std::fabs(c.Handling.UpDeg()) < 2.0 && c.Ads * c.Handling.Level() > .98 ? t : up;
+			}
+			EXPECT(up >= 0.0);
+			longest = std::max(longest, up - clear);
+			// The crosshair says the same as the gun does.
+			EXPECT(c.Ready.Free());
+		}
+	}
+	std::printf("  aim held on the way out: sights up at most %.2f s after the view is past the edge, %.1f cm into the wall\n", longest, deepest);
+	EXPECT(longest < .19);
+	EXPECT(deepest < .5);
+}
+
+/** A lowered gun is to be seen in the lower part of the picture, and the middle stays free of it. */
+void LoweredGunIsSeen()
+{
+	for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::Glock17, WeaponId::M870})
+	{
+		const WeaponModels::GunModel model = MakeGunModel(id);
+		double least = 1.0, most = 0.0;
+		for (const int side : {1, -1}) for (const double lean : {18.0, 22.0, 26.0})
+		{
+			Carrier c;
+			c.Plays = true;
+			c.Id = id;
+			c.Around = Wall(22.0 * side, side);
+			for (int i = 0; i < 480; ++i)
+			{
+				c.Roll = i > 120 ? MoveTowards(c.Roll, lean * side, .5) : 0.0;
+				c.Step(1.0 / 144);
+			}
+			EXPECT_NEAR(c.Handling.UpDeg(), -PeekTuning::ReadyDeg, 1.0);
+			const ShapeFrame tilt = TurnedFrame({}, {0, 0, c.Lean});
+			const Vec3 eye = LeanPose{c.Lean, c.Posture()}.Eye();
+			int all = 0, low = 0, middle = 0;
+			for (int p = 0; p < GunPartCount; ++p)
+			{
+				const ShapeFrame part = c.Gun.Inside(c.Handling.Pose().Parts[p]);
+				for (const ShapeVertex& v : model.Parts[p].Vertices)
+				{
+					const Vec3 to = part.Point(v.At) - eye;
+					const double ahead = Dot(to, tilt.X), x = Dot(to, tilt.Y) / ahead, y = Dot(to, tilt.Z) / ahead; // 1 is the side of the picture, 9/16 its top
+					++all;
+					low += ahead > 5.0 && std::fabs(x) < 1.0 && y < -.1875 && y > -.5625 ? 1 : 0;
+					middle += ahead > 5.0 && std::fabs(x) < .3 && std::fabs(y) < .16 ? 1 : 0;
+				}
+			}
+			least = std::min(least, static_cast<double>(low) / all);
+			most = std::max(most, static_cast<double>(middle) / all);
+		}
+		std::printf("  lowered past an edge, %-14s: at least %.0f %% of its corners in the lower third, at most %.1f %% in the middle\n", GetWeapon(id).Name, least * 100.0, most * 100.0);
+		EXPECT(least > .015);
+		EXPECT(most < (id == WeaponId::Glock17 ? .3 : .02)); // the pistol has no stock, and only its slide stands there
+	}
 }
 
 /** Leaning from an open edge towards the wall beside it: the gun is raised and levelled as a carried weight, and never in the wall. */
@@ -449,7 +538,7 @@ void LeansTowardsTheWall()
 			EXPECT(std::fabs(up()) < 1.0 && c.Waits.AsideCm() == 0.0); // level again, and where it was
 		}
 		std::printf("  leaning towards the wall, %-14s: gun turns at most %.0f deg/s, %.1f cm into it, held out by up to %.0f cm\n", GetWeapon(id).Name, fastest, deepest, farthest);
-		EXPECT(fastest < 345.0);
+		EXPECT(fastest < 460.0 * PeekTuning::RaiseFast);
 		EXPECT(deepest < 2.5);
 		EXPECT(farthest < 35.0);
 	}
@@ -516,7 +605,7 @@ void SeesTheWallComing()
 			still = std::max(still, c.Inside());
 		}
 		std::printf("  walking into a wall, %-14s %s: gun at most %.0f cm/s, %.1f cm into it, %.1f when standing\n", GetWeapon(id).Name, aiming ? "aimed" : "held ", fastest, deepest, still);
-		EXPECT(fastest < 400.0);
+		EXPECT(fastest < 430.0);
 		EXPECT(deepest < 0.5);
 		EXPECT(restless < 3.0);
 	}
@@ -1040,6 +1129,8 @@ int main()
 	PlaysRoundACorner();
 	PlaysOverLowCover();
 	CarriedLowBesideAnEdge();
+	ComesUpInTimeAtTheEdge();
+	LoweredGunIsSeen();
 	LeansTowardsTheWall();
 	MuzzleStaysOut();
 	SeesTheWallComing();

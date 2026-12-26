@@ -517,7 +517,12 @@ void APeakHud::DrawWeapon(Sheet& Page, const APeakCharacter& Body)
 	View.Reloading = Gun.Reloading();
 	const bool bLow = View.Rounds * 4 <= View.Magazine;
 	Screens::DrawGun(Page, View, WeaponShown.Update(bChanged || bLow || View.Reloading, 3.5f, RenderDelta));
-	Screens::DrawDot(Page, (1.0 - Ramp(Body.AimAlpha(), 0.0, 0.3)) * (1.0 - Body.Peeking().Blind())); // it marks where a gun shoots that the eye follows
+	const double Down = Body.GunDown(), Seen = 1.0 - Body.Peeking().Blind();
+	if (Down * Seen > 0.0)
+	{
+		Screens::DrawCross(Page, Down * Seen, Body.GunWouldRise());
+	}
+	Screens::DrawDot(Page, (1.0 - Down) * (1.0 - Ramp(Body.SightsUp(), 0.0, 0.3)) * (1.0 - Body.Peeking().Blind())); // it marks where a gun shoots that the eye follows
 }
 
 void APeakHud::DrawLoss(Sheet& Page, const APeakPlayerController& Controls, const APeakCharacter& Body)

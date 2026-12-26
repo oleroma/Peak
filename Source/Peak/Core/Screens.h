@@ -607,6 +607,31 @@ inline void DrawDot(Sheet& sheet, double shown)
 	sheet.Box(x - 2.0, y - 2.0, 4.0, 4.0, Ink.Faded(0.7 * shown));
 }
 
+/** The middle of the view while the gun is lowered: a hollow square as long as it has to stay down, filled and with four strokes once aiming would bring it up. */
+inline void DrawCross(Sheet& sheet, double shown, bool free)
+{
+	const double x = sheet.Width * 0.5, y = Sheet::Height * 0.5;
+	const auto box = [&](double left, double top, double wide, double high, double alpha)
+	{
+		sheet.Box(x + left - 1.0, y + top - 1.0, wide + 2.0, high + 2.0, Night.Faded(0.4 * alpha * shown));
+		sheet.Box(x + left, y + top, wide, high, Ink.Faded(alpha * shown));
+	};
+	if (free)
+	{
+		box(-3.0, -3.0, 6.0, 6.0, 1.0);
+		for (const double side : {-19.0, 9.0})
+		{
+			box(side, -1.0, 10.0, 2.0, 1.0);
+			box(-1.0, side, 2.0, 10.0, 1.0);
+		}
+		return;
+	}
+	box(-6.0, -6.0, 12.0, 2.0, 0.45);
+	box(-6.0, 4.0, 12.0, 2.0, 0.45);
+	box(-6.0, -4.0, 2.0, 8.0, 0.45);
+	box(4.0, -4.0, 2.0, 8.0, 0.45);
+}
+
 /** A hit: the picture darkens from the side the bullet came from. Side is -1 left to 1 right, ahead 1 in front to -1 behind. */
 inline void DrawHit(Sheet& sheet, double side, double ahead, double strength)
 {

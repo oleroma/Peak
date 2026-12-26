@@ -1052,7 +1052,7 @@ void APeakCharacter::UpdateView(double DeltaSeconds, const Function& Condition)
 	Camera->SetWorldLocationAndRotation(ViewPoint(), EyeTurn());
 	// The picture draws in together with the gun, which starts and arrives gently, and opens for a moment when a shot shoves the shooter.
 	const double Shove = bPlayer ? Recoil.WidenDeg() * PeakBody::CameraMotion.GetValueOnGameThread() : 0.0;
-	Camera->SetFieldOfView(static_cast<float>(FMath::Lerp(static_cast<double>(PeakBody::HipFov), PeakBody::AimFov.Now(), AimPathAt(ShownGun, Ads).Share) + Shove));
+	Camera->SetFieldOfView(static_cast<float>(FMath::Lerp(static_cast<double>(PeakBody::HipFov), PeakBody::AimFov.Now(), AimPathAt(ShownGun, Ads).Share * (bPlayer ? Handling.Level() : 1.0)) + Shove));
 }
 
 void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition)
@@ -1135,6 +1135,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 		Near.Down = Handling.Fits() && Handling.UpDeg() < -30.0;
 		Ready.Update(Near, DeltaSeconds);
 		UnderEye = Ready.UnderEye() * (Share * Natural(1.0).Y - Natural(Share).Y);
+		UnderEye += Ready.OutCm(Near.EyeY + Natural(Share).Y + UnderEye);
 	}
 	Pose.HandsAside = UnderEye + Corner.GunSlide(Frame.InverseTransformPosition(SightLine).Y + UnderEye) + Outreach.PastCm() * Corner.Holding();
 	GunAside = Frame.GetUnitAxis(EAxis::Y) * Pose.HandsAside;
@@ -1201,6 +1202,9 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	Now.AtEdge = CornerWay.AtEdge;
 	Now.Calm = bStill && !Intent.bRound;
 	Now.Low = IsPlayerControlled() && Ready.MuzzleDown();
+	Now.UnderEye = Ready.UnderEye();
+	Now.Carried = bCarried;
+	Now.Haste = IsPlayerControlled() ? Ready.Haste() : 1.0;
 	Now.WaitsDeg = IsPlayerControlled() ? Ready.WaitsDeg(Intent.bAim) : 0.0;
 	Now.AsideCm = Waits.AsideCm();
 	Now.YawDeg = View.Yaw;
@@ -1455,9 +1459,9 @@ FVector APeakCharacter::BoreDirection() const
 	// Leaning cants the gun while gravity stays put, so a canted shot lands low and to the side, as it does in reality.
 	const FVector Zero = ViewPoint() + GunAside + View.GetForwardVector() * Spec.ZeroRangeM * 100.0;
 	const double Rise = ZeroAngleRad(Spec.Round, 0.0, Spec.ZeroRangeM);
-	if (!Vitals.Conscious() || (IsPlayerControlled() && Handling.Raised()))
+	if (!Vitals.Conscious() || (IsPlayerControlled() && (Handling.Raised() || BlindShare() > 0.15)))
 	{
-		return WeaponRoot->GetForwardVector(); // nobody aims, or a wall is too close to: it goes where the barrel points
+		return MuzzleDirection(); // nobody aims, a wall is too close to, or the gun is held round a corner, where the line on the screen goes on from the barrel: it goes where that points
 	}
 	return FQuat(View.GetRightVector(), -Rise).RotateVector((Zero - MuzzleLocation()).GetSafeNormal());
 }
