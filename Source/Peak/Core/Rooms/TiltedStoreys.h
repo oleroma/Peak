@@ -285,17 +285,11 @@ inline void FurnishCedar2(RoomKit& r)
 	HangOnNail(r, "Interior/PosterGym", -406, 540, 175, Way::South, 40);
 	r.Put("Interior/PaperStack", -560, 820, Way::East, 30);
 	LayToppled(r, {
-		{"Interior/WardrobeShut", Toppled::OnSide, -849, 798, 12, 120, 62, 210},
+		{"Interior/WardrobeShut", Toppled::OnSide, -790, 700, 12, 120, 62, 210},
 		{"Interior/CabinetOffice", Toppled::OnSide, 11, 771, 12, 120, 45, 200},
 		{"Interior/VendingMachine", Toppled::OnSide, -950, 412, 52, 92, 78, 183},
-		{"Interior/LockersShut", Toppled::OnSide, -773, -1033, 88, 92, 51, 185},
-		{"Interior/CabinetOffice", Toppled::OnSide, 624, 811, 88, 120, 45, 200},
-		{"Interior/WardrobeShut", Toppled::OnSide, -115, 458, 88, 120, 62, 210},
 		{"Interior/InsulationRolls", Toppled::Standing, -719, 985, 12, 0, 0, 99},
-		{"Interior/LockersShut", Toppled::OnSide, 959, 1031, 68, 92, 51, 185},
-		{"Interior/CabinetOffice", Toppled::OnSide, 239, 853, 12, 120, 45, 200},
 		{"Interior/VendingMachine", Toppled::OnSide, -155, 996, 12, 92, 78, 183},
-		{"Interior/ShelfSpares", Toppled::OnSide, -1024, 967, 12, 131, 48, 203},
 		{"Interior/LockersShut", Toppled::OnSide, -674, 322, 52, 92, 51, 185},
 		{"Interior/CabinetOffice", Toppled::OnSide, -277, -719, 88, 120, 45, 200}});
 }
@@ -332,10 +326,10 @@ inline void FurnishCedar16(RoomKit& r)
 		{"Interior/CabinetOffice", Toppled::OnSide, -803, 534, 52, 120, 45, 200},
 		{"Interior/TvCart", Toppled::Standing, -274, -686, 52, 0, 0, 158},
 		{"Interior/LockersShut", Toppled::OnSide, 147, -147, 35, 92, 51, 185},
-		{"Interior/VendingMachine", Toppled::OnSide, 597, 934, 68, 92, 78, 183},
-		{"Interior/CabinetOffice", Toppled::OnSide, -615, 75, 150, 120, 45, 200},
+		{"Interior/VendingMachine", Toppled::OnSide, 790, 1085, 8, 92, 78, 183},
+		{"Interior/CabinetOffice", Toppled::OnSide, -450, -60, 100, 120, 45, 200},
 		{"Interior/WaterCooler", Toppled::Standing, -970, -920, 118, 0, 0, 135},
-		{"Interior/CabinetOffice", Toppled::OnSide, 602, -152, 88, 120, 45, 200},
+		{"Interior/CabinetOffice", Toppled::OnSide, 470, -60, 12, 120, 45, 200},
 		{"Interior/TvCart", Toppled::Standing, -944, 15, 150, 0, 0, 158},
 		{"Interior/LockersShut", Toppled::OnSide, 580, -669, 118, 92, 51, 185},
 		{"Interior/LockersShut", Toppled::OnSide, -978, 1011, 35, 92, 51, 185}});
