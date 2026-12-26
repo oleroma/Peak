@@ -18,7 +18,7 @@ NUMBERS = {
     "Opacity": 1.0,
 }
 FLAMES = {"Glow": 72.0}  # candela per square metre of thick flame at 1600 K: together about as much light as LightOfFire in Core/Lamps.h gives
-SMOKE = {"Heat": 1.0}    # light of the fire below, on smoke that is right above it
+SMOKE = {"Heat": 0.45}   # light of the fire below, on smoke that is right above it
 
 # Where in the sheet the two pictures are that belong to this moment, and what they hold there: a and b.
 FLIP = """

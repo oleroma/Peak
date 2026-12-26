@@ -48,8 +48,10 @@ inline LampLight LightOfLamp(const LampLook& look, const Vec3& half, bool cosy =
 	light.Reach = tall ? 2900.0 : &look == &StreetLamp ? 2600.0 : 1050.0; // further, and thirty lights reach some corners: noise, and nothing to see for it
 	if (tall || &look == &StreetLamp)
 	{
-		light.Candela = tall ? 790.0 : 320.0;
-		light.Colour = {1.0, 0.72, 0.40}; // sodium
+		// Few and weak, so that the street stays dark between them. The dust in the air takes their light up too, and stronger ones fill
+		// the whole street with one brown cloud.
+		light.Candela = tall ? 175.0 : 90.0;
+		light.Colour = {1.0, 0.67, 0.28}; // sodium
 	}
 	else if (&look == &PavementLamp)
 	{
@@ -366,7 +368,9 @@ inline std::vector<WindowLight> WindowLightsOf(const CityLayout& city)
 	return lights;
 }
 
-constexpr double OpenFire = 4.9; // times as much light as the same fire in a room, where the wall beside it would hide its flames in white
+/** Times as much light as the same fire in a room, where the wall beside it would hide its flames in white. With more, it colours every house and all
+ *  the dust in the street, and nothing is left but orange: the fire has to be the only thing that burns. */
+constexpr double OpenFire = 1.25;
 
 /** A fire of this radius in cm, as one soft ball of light in the upper half of its flames: any lower, and it burns the ground white. Under a ceiling, which is `above` over it, it stays below it. */
 struct FireLight

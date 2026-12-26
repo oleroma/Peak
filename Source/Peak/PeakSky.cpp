@@ -105,7 +105,9 @@ void APeakSky::SetQuality(const PeakCore::QualityProfile& Profile, const PeakCor
 	Haze->SetVolumetricFog(Profile.Haze);
 	FPostProcessSettings& Look = Lens->Settings;
 	Look.BloomIntensity = Eye.Bloom;
-	Look.AutoExposureMinBrightness = Eye.DarkestEv;
+	DarkestInside = Eye.DarkestEv;
+	DarkestOutdoors = Eye.DarkestOutdoors;
+	SetOutdoors(bOpenSky);
 	Look.AutoExposureMaxBrightness = Eye.BrightestEv;
 	Look.AutoExposureBias = Eye.Bias;
 	Look.ColorContrast = FVector4(1.0, 1.0, 1.0, Eye.Contrast);
@@ -113,6 +115,12 @@ void APeakSky::SetQuality(const PeakCore::QualityProfile& Profile, const PeakCor
 	Look.LocalExposureHighlightContrastScale = Eye.Highlights;
 	Look.LocalExposureShadowContrastScale = Eye.Shadows;
 	Look.FilmShoulder = Eye.Shoulder;
+}
+
+void APeakSky::SetOutdoors(bool bOutdoors)
+{
+	bOpenSky = bOutdoors;
+	Lens->Settings.AutoExposureMinBrightness = bOpenSky ? DarkestOutdoors : DarkestInside;
 }
 
 void APeakSky::SetBrightness(float Brightness)

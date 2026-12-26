@@ -432,6 +432,7 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 	w.Open('{');
 	w.KeyText("name", spot.Name);
 	w.KeyPlace("eye", spot.Eye);
+	w.KeyNumber("inside", InsideTower(city, spot.Eye) ? 1.0 : 0.0);
 	w.KeyPlace("at", spot.At);
 	w.KeyNumber("fov", spot.Fov);
 	w.KeyNumber("reach", reach);

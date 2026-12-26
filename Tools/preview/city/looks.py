@@ -19,6 +19,15 @@ KINDS = ["Concrete", "DarkConcrete", "Drywall", "Glass", "Steel", "Asphalt", "Wo
 SKY_TINT = tuple(((v / 255.0 + 0.055) / 1.055) ** 2.4 for v in (230, 226, 240))
 
 
+def dust_numbers():
+    """How the volumetric fog is set up in PeakSky.cpp."""
+    code = (pathlib.Path(__file__).resolve().parents[3] / "Source" / "Peak" / "PeakSky.cpp").read_text(encoding="utf-8")
+    numbers = {name: float(re.search(rf"VolumetricFog{name} = ([\d.]+)f", code)[1]) for name in ("ScatteringDistribution", "Distance", "ExtinctionScale")}
+    albedo = re.search(r"VolumetricFogAlbedo = FColor\((\d+), (\d+), (\d+)\)", code).groups()
+    numbers["Albedo"] = tuple(((int(value) / 255.0 + 0.055) / 1.055) ** 2.4 for value in albedo)
+    return numbers
+
+
 def table_of(code, name):
     """The rows of a table in PeakCity.cpp, so the picture shows what the game would."""
     body = re.search(rf"\b{name}\[\] = \{{(.*?)\}};", code, re.S)
@@ -61,6 +70,8 @@ class Shelf:
         self.ambient, self.leak = lens[0] * self.air["sky_light"], lens[1]  # the leak is what Lumen lets into closed rooms, all of it from surfaces 10 m away
         self.moon, self.moon_bounce = lens[8] * self.air["moon"], lens[9]
         self.film = dict(zip(("bloom_strength", "darkest", "brightest", "highlights", "shadows", "shoulder"), lens[2:8]), bias=lens[10], contrast=lens[11])
+        if not level["inside"]:
+            self.film["darkest"] = lens[12]
 
     def path(self, entry, name):
         for file in entry["files"]:
@@ -186,7 +197,7 @@ class Shelf:
         """How much of what lies here the haze lets through to the eye, as HeightFogCommon.ush reckons it."""
         def make():
             height = s.place()[2] - self.eye[2]
-            far = s.out(s.node("ShaderNodeCameraData"), "View Distance") * 100.0
+            far = s.most(s.out(s.node("ShaderNodeCameraData"), "View Distance") * 100.0 - self.air["starts"], 0.0)  # nearer it is the dust of draw.py
             thick = 0.0
             for density, falloff in self.air["fogs"]:
                 fall = height * (falloff * 0.001)
@@ -196,6 +207,15 @@ class Shelf:
                 thick = thick + s.lerp((1.0 - s.power(2.0, -fall)) / fall, math.log(2.0), even) * here
             return s.most(s.power(2.0, -(thick * far)), 1.0 - self.air["most_fog"])
         return s.shared("clearness", make)
+
+    def dust(self, height):
+        def build(s):
+            numbers = dust_numbers()
+            thick = sum(density * 0.001 * 2.0 ** (-falloff * 0.001 * height) for density, falloff in self.air["fogs"]) * 100.0
+            thick *= 0.5 * numbers["ExtinctionScale"]  # the half is the engine's, in VolumetricFog.usf
+            node = s.node("ShaderNodeVolumeScatter", {"Color": (*numbers["Albedo"], 1.0), "Density": thick, "Anisotropy": numbers["ScatteringDistribution"]})
+            s.finish(node.outputs[0], target="Volume")
+        return self.once("Dust", build)
 
     def fogged(self, s, surface):
         return s.mix(s.emission(self.air["haze"]), surface, self.clearness(s))
