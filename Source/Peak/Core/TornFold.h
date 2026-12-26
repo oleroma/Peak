@@ -219,6 +219,9 @@ inline void CityLayout::DressFold()
 {
 	using namespace TornParts;
 	const auto seedOf = [](const Vec3& at, int salt) { return SeedOf(Luck(at, salt), 5u); };
+	BlockIndex index;
+	index.Build(Blocks);
+	const size_t strewn = Outdoor.size();
 	for (const PropPlace& p : Props)
 	{
 		if (p.Kind == PropKind::BrokenEdge) // what broke off and didn't fall
@@ -226,10 +229,14 @@ inline void CityLayout::DressFold()
 			Littered(On(p.At, {0, -95.0, 0}), 190.0, 90.0, p.At.Z.z < 0.999 ? 0.5 : 0.3, seedOf(p.At.Origin, 37) + 11u, Outdoor);
 		}
 	}
+	// Nothing lies in the air where a floor was torn away.
+	Outdoor.erase(std::remove_if(Outdoor.begin() + static_cast<std::ptrdiff_t>(strewn), Outdoor.end(), [&](const Placed& p)
+	{
+		double ground = 0.0;
+		return !index.FindGround(p.At.Origin.x, p.At.Origin.y, p.At.Origin.z - 12.0, p.At.Origin.z + 12.0, ground);
+	}), Outdoor.end());
 
 	// The lowest floors of both parts of the fallen tower have no storey below them any more.
-	BlockIndex index;
-	index.Build(Blocks);
 	const auto below = [&](const Vec3& at, double far) // how much is free under a spot, cm
 	{
 		double ground = 0.0;
@@ -251,7 +258,34 @@ inline void CityLayout::DressFold()
 			{
 				least = std::min(least, below(bay.At.ToWorld({(m / 3 - 1) * 330.0, (m % 3 - 1) * 330.0, 0}), 700.0));
 			}
-			TornBelow(bay, Outdoor, least < (k == WreckHead ? 262.0 : 110.0)); // people pass close below the upper part only
+			const bool low = least < (k == WreckHead ? 262.0 : 110.0); // people pass close below the upper part only
+			// Where the way goes through the floor, only the quarters that are left get ribs.
+			const auto floored = [&](int quarter)
+			{
+				for (int m = 0; m < 9; ++m)
+				{
+					double top = 0.0;
+					const Vec3 at = bay.At.ToWorld({(quarter / 2 ? 1.0 : -1.0) * 200.0 + (m / 3 - 1) * 150.0, (quarter % 2 ? 1.0 : -1.0) * 200.0 + (m % 3 - 1) * 150.0, 0});
+					if (!index.FindGround(at.x, at.y, at.z - 12.0, at.z + 12.0, top))
+					{
+						return false;
+					}
+				}
+				return true;
+			};
+			const std::array<bool, 4> left{floored(0), floored(1), floored(2), floored(3)};
+			if (left[0] && left[1] && left[2] && left[3])
+			{
+				TornBelow(bay, Outdoor, low);
+				continue;
+			}
+			for (int quarter = 0; quarter < 4; ++quarter)
+			{
+				if (left[static_cast<size_t>(quarter)])
+				{
+					Put(Outdoor, "Street/CedarFloorBelow", On(bay.At, {(quarter / 2 ? 1.0 : -1.0) * 200.0, (quarter % 2 ? 1.0 : -1.0) * 200.0, low ? -19.6 : 0.0}), SeedOf(bay.Seed, 2u) + static_cast<unsigned>(quarter), 3u, {0.5, 0.5, low ? 0.2 : 1.0});
+				}
+			}
 		}
 	}
 

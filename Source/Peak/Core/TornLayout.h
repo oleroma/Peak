@@ -165,5 +165,13 @@ inline void CityLayout::TearOpen()
 		return fits < 0.66;
 	};
 	Outdoor.erase(std::remove_if(Outdoor.begin(), Outdoor.end(), tooLow), Outdoor.end());
+
+	// Papers and folders lie on a floor, not in the air behind a break at the corner of a hole.
+	Outdoor.erase(std::remove_if(Outdoor.begin(), Outdoor.end(), [&](const Placed& p)
+	{
+		double ground = 0.0;
+		return (std::strcmp(p.Model, "Street/TornPapers") == 0 || std::strcmp(p.Model, "Street/TornBinders") == 0)
+			&& !index.FindGround(p.At.Origin.x, p.At.Origin.y, p.At.Origin.z - 12.0, p.At.Origin.z + 12.0, ground);
+	}), Outdoor.end());
 }
 }
