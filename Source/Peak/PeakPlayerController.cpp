@@ -16,6 +16,7 @@
 #include "PeakCharacter.h"
 #include "PeakGameMode.h"
 #include "PeakHud.h"
+#include "PeakPlayground.h"
 #include "PeakQuality.h"
 #include "PeakStory.h"
 #include "PeakTuner.h"
@@ -1419,6 +1420,12 @@ void APeakPlayerController::Act(APeakCharacter& Body, const FPeakFrameInput& Inp
 	{
 		Body.EquipNext(WeaponStep);
 	}
+	const APeakGameMode* const Game = APeakGameMode::Get(this);
+	const bool bPlays = Game && Game->Playground();
+	if (bPlays && WasInputKeyJustPressed(EKeys::N))
+	{
+		APeakPlayground::NextSpeed();
+	}
 	if (Input.bReload)
 	{
 		Body.Reload();
@@ -1428,7 +1435,11 @@ void APeakPlayerController::Act(APeakCharacter& Body, const FPeakFrameInput& Inp
 		Body.SwapHands();
 		bSwappedHands = true;
 	}
-	if (Input.bTreat)
+	if (Input.bTreat && bPlays)
+	{
+		APeakPlayground::NextMovement(); // nobody bleeds there, so the button is free
+	}
+	else if (Input.bTreat)
 	{
 		Body.ToggleTreatment();
 	}

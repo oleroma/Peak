@@ -213,8 +213,38 @@ public:
 	const Mover& Whole() const { return Moves; }
 	const StockRest& Rest() const { return Rested; }
 	std::function<GroundPoint(double, double)> Floor;
+	/** He stands on the round end of a capsule as in the game, and looks no further down for the ground than there. */
+	bool Capsule = false;
+	MoverPolish Polish;
 
 private:
+	GroundPoint Under(double x, double y, double near) const
+	{
+		const GroundPoint found = Floor ? Floor(x, y) : GroundPoint{0.0, {0, 0, 1}};
+		return Capsule && (found.Z > near + 60.0 || found.Z < near - Motion.FootReach()) ? GroundPoint{near, {0, 0, 1}} : found;
+	}
+	/** How high the capsule stands there. */
+	double Stands(const Vec3& at) const
+	{
+		if (!Floor || !Capsule)
+		{
+			return Floor ? Floor(at.x, at.y).Z : at.z;
+		}
+		constexpr double Radius = 30.0, Floats = 2.0;
+		double high = -1e9;
+		for (double x = -28.0; x <= 28.0; x += 2.0)
+		{
+			for (double y = -28.0; y <= 28.0; y += 4.0)
+			{
+				const double out = x * x + y * y;
+				if (out < Radius * Radius)
+				{
+					high = std::max(high, Floor(at.x + x, at.y + y).Z - Radius + std::sqrt(Radius * Radius - out));
+				}
+			}
+		}
+		return high + Floats;
+	}
 	double Roll() { return std::uniform_real_distribution<double>(0.0, 1.0)(Dice); }
 
 	/** What UPeakMovement makes of the wish. */
@@ -231,7 +261,7 @@ private:
 		Drive.Guard = true;
 		Moving = Drive.Update(Moving, Steps * (TopSpeed / std::max(length, 1.0)), GetWeapon(Id).LoadedMassKg, dt);
 		Place += Moving * dt;
-		Place.z = Floor ? Floor(Place.x, Place.y).Z : Place.z;
+		Place.z = Stands(Place);
 	}
 
 	void UpdateMovement(const Function& condition, double dt)
@@ -255,6 +285,7 @@ private:
 		MotionInput in;
 		in.DeltaSeconds = dt;
 		in.Velocity = Moving;
+		in.FeetHeight = Capsule ? Place.z : 0.0;
 		in.YawDeg = LookYaw;
 		in.PitchDeg = LookPitch;
 		in.LeanDeg = Leaning.AngleDeg;
@@ -306,7 +337,7 @@ private:
 		in.Nurses = true;
 		in.Weak = 1.0 - condition.Vision;
 		in.BloodLoss = 1.0 - Vitals.BloodMl() / Physiology::FullBloodMl;
-		Stride.Update(Pose, in, dt, [this](double x, double y, double) { return Floor ? Floor(x, y) : GroundPoint{0.0, {0, 0, 1}}; });
+		Stride.Update(Pose, in, dt, [this](double x, double y, double near) { return Under(x, y, near); });
 		const double sits = Pose.Lean.Posture.Down;
 		Moved = condition.Conscious && Moves.Works() && sits < Mover::GoneAt;
 		if (!Moved)
@@ -315,6 +346,7 @@ private:
 			return;
 		}
 		MoverInput now;
+		now.Polish = Polish;
 		now.Position = Place;
 		now.YawDeg = LookYaw;
 		now.PitchDeg = LookPitch;
@@ -332,7 +364,7 @@ private:
 		now.Stock = Id == WeaponId::Glock17 ? 0.0 : 1.0;
 		now.Behind = ButtBehindEye(Id);
 		now.Below = ButtBelowEye(Id);
-		Moves.Update(Pose, now, dt, [this](double x, double y, double) { return Floor ? Floor(x, y) : GroundPoint{0.0, {0, 0, 1}}; });
+		Moves.Update(Pose, now, dt, [this](double x, double y, double near) { return Under(x, y, near); });
 	}
 
 	void UpdateView(const Function& condition, double dt)

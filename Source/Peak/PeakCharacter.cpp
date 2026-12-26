@@ -8,6 +8,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Core/Cheats.h"
 #include "Core/Gear.h"
+#include "Core/MotionSwitches.h"
 #include "Core/Outline.h"
 #include "Core/SoldierMotion.h"
 #include "Engine/HitResult.h"
@@ -54,7 +55,13 @@ static const Takes& InvaderTakes()
 	return All;
 }
 
-static TunedSwitch UsesBricks{"Invaders", "MotionBricks", true, "Movement made by NVIDIA's model. Off: by takes alone."};
+/** Nobody dies in the playground, and the player of the speed test has to stand until it is over. */
+static bool IsUnhurt(const APeakCharacter& Body)
+{
+	const APeakGameMode* const Mode = APeakGameMode::Get(&Body);
+	return Body.IsPlayerControlled() && (Cheats::Unhurt || (Mode && Mode->Playground()));
+}
+
 static Tuned LeanDegPerSecond{"Lean", "Fastest lean", 420.0, 60.0, 1000.0, 20.0, "\xC2\xB0/s", "The body follows the hand exactly up to this speed."};
 constexpr double RifleForward = 30.0; // from the eye to the grip while aiming
 constexpr double PistolForward = 48.0;
@@ -1042,12 +1049,13 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 		return;
 	}
 	// Whoever does not ask it any more goes on with his takes.
-	FPeakBricks* const Bricks = PeakBody::UsesBricks ? FPeakBricks::Get() : nullptr;
+	FPeakBricks* const Bricks = MotionSwitches::UsesModel() ? FPeakBricks::Get() : nullptr;
 	if (Moves.Asks() != Bricks)
 	{
 		Moves.Use(Bricks);
 	}
 	MoverInput Now;
+	Now.Polish = MotionSwitches::Polish();
 	Now.Position = In.Position;
 	Now.YawDeg = In.YawDeg;
 	Now.PitchDeg = Pose.AimPitchDeg;
@@ -1195,11 +1203,11 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 		Closing = CornerCarry::Closing(Peak::ToCore(GetVelocity()), Along, Normal);
 	}
 	const bool bCarried = IsPlayerControlled() && !Top.Near() && Corner.Holding() <= 0.0 && GetVelocity().Size2D() < 60.0;
-	const double Over = bCarried && !Waits.Waiting() && Free >= Reach ? Handling.LeansOver(Lean.AngleDeg) : 0.0;
+	const double LeansOver = bCarried && !Waits.Waiting() && Free >= Reach ? Handling.LeansOver(Lean.AngleDeg) : 0.0;
 	double Given = Free;
-	if (FMath::Abs(Over) > 1.0)
+	if (FMath::Abs(LeansOver) > 1.0)
 	{
-		const FVector Beside = GunLine + Frame.GetUnitAxis(EAxis::Y) * Over;
+		const FVector Beside = GunLine + Frame.GetUnitAxis(EAxis::Y) * LeansOver;
 		Given = GetWorld()->LineTraceSingleByChannel(Wall, Beside, Beside + Aim.GetForwardVector() * Reach, ECC_Visibility) ? FMath::Min(Free, static_cast<double>(Wall.Distance)) : Free;
 	}
 	CornerWay.Update(Top.Near() ? Top.Settled() : Corner.Settled(), Top.Near() || Corner.Near(), Top.Near() ? Top.RoomFor(1e6) : Corner.RoomFor(1e6), Reach, Given, Closing, Shown.MuzzleForwardCm, DeltaSeconds);
@@ -1638,7 +1646,7 @@ void APeakCharacter::UpdateBodyMeshes()
 
 void APeakCharacter::TakeBullet(const TissueTrack& Track, const FVector& WorldDirection, APeakCharacter* Shooter)
 {
-	if (!Track.Hit || !CanBeDamaged() || (Cheats::Unhurt && IsPlayerControlled())) // the player of the speed test has to stand until it is over
+	if (!Track.Hit || !CanBeDamaged() || PeakBody::IsUnhurt(*this))
 	{
 		return;
 	}
@@ -1800,7 +1808,7 @@ void APeakCharacter::SmokeBarrel(double DeltaSeconds, int32 Shots)
 void APeakCharacter::Landed(const FHitResult& Hit)
 {
 	const double FallCmS = FMath::Abs(GetCharacterMovement()->Velocity.Z);
-	if (!Cheats::Unhurt || !IsPlayerControlled())
+	if (!PeakBody::IsUnhurt(*this))
 	{
 		Vitals.ApplyFall(FallCmS / 100.0);
 	}

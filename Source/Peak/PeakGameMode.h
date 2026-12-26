@@ -10,6 +10,7 @@ class APeakBallistics;
 class APeakCharacter;
 class APeakCity;
 class APeakEffects;
+class APeakPlayground;
 class APeakSound;
 class APeakStory;
 
@@ -36,6 +37,8 @@ public:
 	APeakSound* Sound() const { return SoundActor; }
 	/** Null when the game runs without the story. */
 	APeakStory* Story() const { return StoryActor; }
+	/** Null but for a game that was started with -PeakPlayground. */
+	APeakPlayground* Playground() const { return PlaygroundActor; }
 
 	/** Someone without a mind and without a weapon. */
 	APeakCharacter* SpawnPerson(const FVector& Feet, double Yaw, int32 Team);
@@ -71,6 +74,7 @@ private:
 	UPROPERTY() TObjectPtr<APeakEffects> EffectsActor;
 	UPROPERTY() TObjectPtr<APeakSound> SoundActor;
 	UPROPERTY() TObjectPtr<APeakStory> StoryActor;
+	UPROPERTY() TObjectPtr<APeakPlayground> PlaygroundActor;
 	UPROPERTY() TArray<TObjectPtr<APeakCharacter>> Everyone;
 
 	TMap<TWeakObjectPtr<APeakCharacter>, double> DeadSince;

@@ -3,7 +3,9 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstdint>
 
 #include "PeakMath.h"
 
@@ -41,11 +43,27 @@ public:
 	/** Of the ground seen past single steps, with the up and down of his own steps in it. */
 	double Hips() const { return Height; }
 
-	/** Each frame. The ground gives the height under a place near a height. */
+	/** Each frame. The ground gives the height under a place near a height, and finds nothing that is much higher or lower than that. */
 	template <typename High>
 	void Update(const StairWalk& he, double dt, const High& ground)
 	{
-		const auto high = [&](const Vec3& p) { return ground(p.x, p.y, he.Position.z); };
+		// Several steps ahead the ground is further down or up than anybody looks from here, so he looks along the stair, step by step.
+		Passes += dt;
+		const auto look = [&](const Vec3& p, double near) { return Seek(p, near, ground); };
+		Line[Here] = look(he.Position, he.Position.z);
+		for (int i = Here + 1; i < Along; ++i)
+		{
+			Line[i] = look(he.Position + he.Way * ((i - Here) * Apart), Line[i - 1]);
+		}
+		for (int i = Here - 1; i >= 0; --i)
+		{
+			Line[i] = look(he.Position + he.Way * ((i - Here) * Apart), Line[i + 1]);
+		}
+		const auto high = [&](const Vec3& p)
+		{
+			const int at = Here + static_cast<int>(std::lround(Dot(p - he.Position, he.Way) / Apart));
+			return look(p, Line[std::clamp(at, 0, Along - 1)]);
+		};
 		// Is there a stair about him?
 		double low = 1e9, top = -1e9;
 		for (int i = -4; i <= 7; ++i)
@@ -139,6 +157,25 @@ public:
 	static constexpr double Sole = 4.7; // the ball of the foot over the ground
 
 private:
+	static constexpr double Apart = 9.0, Cell = 3.0, Keeps = 1.5;
+	static constexpr int Here = 12, Along = 36, Cells = 1024;
+	/** What was found there, because every place is asked for again and again. */
+	struct Found
+	{
+		int32_t X = 0, Y = 0;
+		double Near = 0.0, Z = 0.0, When = -1e9;
+	};
+	template <typename Ground>
+	double Seek(const Vec3& p, double near, const Ground& ground)
+	{
+		const int32_t x = static_cast<int32_t>(std::floor(p.x / Cell)), y = static_cast<int32_t>(std::floor(p.y / Cell));
+		Found& found = Known[(static_cast<uint32_t>(x) * 73u + static_cast<uint32_t>(y) * 179u) % Cells];
+		if (found.X != x || found.Y != y || std::fabs(found.Near - near) > 24.0 || Passes - found.When > Keeps)
+		{
+			found = {x, y, near, ground((x + .5) * Cell, (y + .5) * Cell, near), Passes};
+		}
+		return found.Z;
+	}
 	static double Soft(double t) { return t * t * (3.0 - 2.0 * t); }
 	/** Turned by a yaw: so far to the side and so far ahead. */
 	static Vec3 Aside(double yawDeg, double side, double ahead)
@@ -222,5 +259,8 @@ private:
 	double Phase = 0.0; // of the left foot: 0 when it lands
 	double Height = 0.0, Climbs = 0.0, Seen = 0.0, Drifts = 0.0;
 	Foot Feet[2];
+	double Passes = 0.0;
+	std::array<double, Along> Line{};
+	std::array<Found, Cells> Known{};
 };
 }

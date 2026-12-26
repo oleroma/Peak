@@ -22,6 +22,17 @@
 
 namespace PeakCore
 {
+/** What is done with a movement after it was made or found. Without all of it he shows what the model says and nothing else. */
+struct MoverPolish
+{
+	bool Smooth = true;  // the model trembles a little from frame to frame, and he doesn't
+	bool Joins = true;   // one movement goes over into the next softly
+	bool Feet = true;    // a foot that stands stays where it is, on whatever is under it
+	bool Steps = true;   // each foot gets its own step of a stair
+	bool Posture = true; // he leans into his way and up a stair, and does not run with his knees bent
+	bool Rifle = true;   // the gun hangs low while nobody expects anything, and stays below his chin on the run
+};
+
 struct MoverInput
 {
 	Vec3 Position;           // of the body frame in the world, on the floor
@@ -37,6 +48,7 @@ struct MoverInput
 	double Stock = 0.0;      // how much of a gun with a stock he has at the shoulder when he aims, 0 for a pistol
 	double Behind = 7.5, Below = 19.0; // how far behind and below his eye the stock ends then, see ButtBehindEye
 	double Down = 0.0;       // 1 sitting on the ground, which is Gait's
+	MoverPolish Polish;
 	const Vaulting* Over = nullptr; // a wall, along its way and facing it. The ground has to be flat then
 };
 
@@ -140,6 +152,7 @@ public:
 			}
 			Rises = speed > 40.0 ? Clamp(Rises, -140.0, 140.0) : 0.0;
 		}
+		Smooths = in.Polish.Smooth;
 		Search(of, yaw, dt);
 		Play(of, yaw, dt);
 		Yaw = left ? -Turned : Turned;
@@ -259,7 +272,7 @@ private:
 		Yaw = in.FaceDeg;
 		Since = 1e9;
 		Changed = true;
-		Slope = Climbs = Lacks = 0.0;
+		Slope = Climbs = Lacks = Raised = 0.0;
 		for (Rest& rest : Rests)
 		{
 			rest = {};
@@ -478,14 +491,15 @@ private:
 			there.At.z += climbs * std::hypot(raw.Step.x, raw.Step.y);
 			there.YawDeg += raw.Yaw;
 		}
-		// How far his neck is before his hips there, which the model does not keep.
-		AskedLean = 0.0;
+		// How far his neck is before his hips there and how high they are, which the model does not keep.
+		AskedLean = AskedHigh = 0.0;
 		constexpr int Looked = 16;
 		for (int i = 0; i < Looked; ++i)
 		{
 			Vec3 joints[TakeJoints::Count];
 			All->Joints(All->Raw(std::min(best + i, to.End() - 1)).Pose, joints);
 			AskedLean += (joints[TakeJoints::Neck1].x - joints[TakeJoints::Hip].x) / Looked;
+			AskedHigh += joints[TakeJoints::Hip].z / Looked;
 		}
 		Question.emplace(*All, poses);
 		const int tokens = (Leads() + 7) / 4;
@@ -546,6 +560,41 @@ private:
 		const Vec3 lower = pose.Turns[knee] * (All->Place(ankle) - All->Place(knee));
 		pose.Turns[knee] = Turning::Between(lower, end - middle) * pose.Turns[knee];
 		return out;
+	}
+	/** Takes out of a movement what no body does: to and fro within a tenth of a second. Its ends stay. */
+	static void Calm(std::vector<Takes::Frame>& frames)
+	{
+		const std::vector<Takes::Frame> was = frames;
+		const int size = static_cast<int>(was.size());
+		constexpr double Weights[4] = {.32, .24, .08, .02};
+		for (int i = 1; i < size - 1; ++i)
+		{
+			Takes::Frame& frame = frames[static_cast<size_t>(i)];
+			const TakePose& own = was[static_cast<size_t>(i)].Pose;
+			const int reach = std::min({3, i, size - 1 - i});
+			double all = 0.0;
+			Vec3 hips, gun, turned, turns[TakeJoints::Count];
+			for (int k = -reach; k <= reach; ++k)
+			{
+				const TakePose& other = was[static_cast<size_t>(i + k)].Pose;
+				const double weight = Weights[std::abs(k)];
+				all += weight;
+				hips += other.Hips * weight;
+				gun += other.Gun * weight;
+				turned += (other.GunTurn * own.GunTurn.Back()).Vector() * weight;
+				for (int joint = 0; joint < TakeJoints::Count; ++joint)
+				{
+					turns[joint] += (other.Turns[joint] * own.Turns[joint].Back()).Vector() * weight;
+				}
+			}
+			frame.Pose.Hips = hips * (1.0 / all);
+			frame.Pose.Gun = gun * (1.0 / all);
+			frame.Pose.GunTurn = (Turning::Of(turned * (1.0 / all)) * own.GunTurn).Unit();
+			for (int joint = 0; joint < TakeJoints::Count; ++joint)
+			{
+				frame.Pose.Turns[joint] = (Turning::Of(turns[joint] * (1.0 / all)) * own.Turns[joint]).Unit();
+			}
+		}
 	}
 	/** Goes over to what the model made. */
 	bool Splice(const BrickAnswer& answer)
@@ -638,10 +687,15 @@ private:
 			pose.Hips.z -= wrong;
 			pose.Gun.z -= wrong;
 		}
+		if (Smooths)
+		{
+			Calm(frames);
+		}
 		const int next = Plays == 1 ? 2 : 1;
 		Reels[next - 1].Make(*All, frames, AskedIs);
 		Slopes[next - 1] = AskedSlope;
 		Leant = AskedLean;
+		High = AskedHigh;
 		Hurries[next - 1] = AskedHurry;
 		Goes = 3.0 + Clamp(At - AskedFrom, -3.0, 9.0);
 		GoesOn = next;
@@ -693,6 +747,10 @@ private:
 		Then = Now;
 		LastDt = dt;
 		Now = Reel(Plays).At(At);
+		if (!in.Polish.Joins)
+		{
+			std::fill(Rests, Rests + RestCount, Rest{});
+		}
 		for (Rest& rest : Rests)
 		{
 			rest.Step(Quick, dt);
@@ -745,7 +803,7 @@ private:
 			he.Position = in.Position;
 			he.Speed = std::hypot(in.Velocity.x, in.Velocity.y);
 			he.Way = Normalized(Vec3{in.Velocity.x, in.Velocity.y, 0}, {1, 0, 0});
-			he.Speed = Started && in.Limps == 0 && !in.Over ? he.Speed : 0.0;
+			he.Speed = Started && in.Limps == 0 && !in.Over && in.Polish.Steps && in.Polish.Feet ? he.Speed : 0.0;
 			he.FaceDeg = Turned;
 			for (int i = 0; i < 2; ++i)
 			{
@@ -767,7 +825,11 @@ private:
 		HipGap = Started ? HipGap : Rest{};
 		HipsRise = Started ? (belongs + HipGap.X.x - HipsWere) / dt : 0.0;
 		HipsWere = belongs + HipGap.X.x;
-		const double low = HipsWere - in.Position.z;
+		// The model likes to run with his knees bent, as if he sat. The takes know how high his hips belong.
+		Hangs += (Now.Hips.z - Hangs) * (Started ? 1.0 - std::exp(-dt / .25) : 1.0);
+		const double raises = Plays > 0 && in.Polish.Posture && !in.Low && !in.Over && !(Reel(Plays).Of(At).Is & Takes::Crouched) ? Clamp(High - Hangs, 0.0, 9.0) * Ramp(speed, 60, 200) * (1.0 - Evens) : 0.0;
+		Raised += (raises - Raised) * (1.0 - std::exp(-dt / .15));
+		const double low = HipsWere - in.Position.z + Raised;
 		Evens += ((plans && !in.Low ? .85 : 0.0) - Evens) * (1.0 - std::exp(-dt / .1));
 		// The hips go evenly up a stair, whatever the feet of the made movement did with them.
 		const Vec3 even{Now.Hips.x * .4, Now.Hips.y * .6, All->Place(Hip).z - 6.0 - 5.0 * in.Aim};
@@ -810,14 +872,14 @@ private:
 		{
 			const double fast = Ramp(std::hypot(in.Velocity.x, in.Velocity.y), 120, 430), faces = Clamp(Yawed(Heading, -world.YawDeg).x, 0.0, 1.0);
 			const double steep = Clamp(Slope / .6, -1.0, 1.15) * faces;
-			Climbs += (unknown * steep * (steep > 0.0 ? Lerp(14.0, 24.0, fast) + 6.0 * Aims : 5.0) - Climbs) * (1.0 - std::exp(-dt / .16));
+			Climbs += ((in.Polish.Posture ? unknown : 0.0) * steep * (steep > 0.0 ? Lerp(14.0, 24.0, fast) + 6.0 * Aims : 5.0) - Climbs) * (1.0 - std::exp(-dt / .16));
 			out.Hips.x += Climbs * .35;
 			// The model holds people more upright than the takes that it goes to, and than anybody is who walks with 25 kg on him. What is missing comes back slowly, so that his steps stay in it.
 			Vec3 plain[Count];
 			All->Joints(Now, plain);
 			const double ahead = plain[Neck1].x - plain[Hip].x;
 			Ahead += (ahead - Ahead) * (1.0 - std::exp(-dt / .3));
-			Lacks += ((Plays > 0 && !in.Low ? Clamp(std::max(Leant, 5.0 * Ramp(speed, 40, 110) + 6.0 * Ramp(speed, 180, 320)) - Ahead, -4.0, 16.0) * (1.0 - Aims) : 0.0) - Lacks) * (1.0 - std::exp(-dt / .22));
+			Lacks += ((Plays > 0 && !in.Low && in.Polish.Posture ? Clamp(std::max(Leant, 5.0 * Ramp(speed, 40, 110) + 6.0 * Ramp(speed, 180, 320)) - Ahead, -4.0, 16.0) * (1.0 - Aims) : 0.0) - Lacks) * (1.0 - std::exp(-dt / .22));
 			const double leans = Climbs + std::asin(Lacks / 52.0) * RadToDeg;
 			// Hip, waist, two of the spine and what is above it. With the gun up it comes from the hip.
 			const double shares[5] = {.3 + .4 * Aims, .7 + .2 * Aims, .9, 1.0, .6};
@@ -840,7 +902,7 @@ private:
 		const Vec3 under{out.Hips.x, out.Hips.y, 0}, along = round * Along;
 		for (int i = 0; i < 2; ++i)
 		{
-			ball[i] += along * (Dot(ball[i] - under, along) * (Long - 1.0));
+			ball[i] += along * (Dot(ball[i] - under, along) * (in.Polish.Feet ? Long - 1.0 : 0.0));
 			const double closer = .2 * Bored; // who waits for hours does not straddle
 			ball[i] = ball[i] - Vec3{ball[i].x - under.x, ball[i].y - under.y, 0} * closer;
 		}
@@ -987,10 +1049,10 @@ private:
 				goal[i] = goal[i] - sole[i] * (All->Place(bone + 1) - All->Place(bone));
 				continue;
 			}
-			if (in.Over)
+			if (in.Over || !in.Polish.Feet)
 			{
 				// Exactly as in the take, which is as fast as he is.
-				ball[i].z += in.Over->Lift(ball[i].x) - lifted;
+				ball[i].z += in.Over ? in.Over->Lift(ball[i].x) - lifted : 0.0;
 				foot.Gap = Started && !Vaulted ? foot.Shown - in.Position - Yawed(ball[i], in.YawDeg) : foot.Gap;
 				foot.Gap = Started ? foot.Gap * std::exp(-dt / .07) : Vec3{};
 				foot.Fades = Started && !Vaulted;
@@ -1100,7 +1162,7 @@ private:
 			goal[i] = goal[i] - sole[i] * (All->Place(bone + 1) - All->Place(bone)); // the ankle
 		}
 
-		Vaulted = in.Over != nullptr;
+		Vaulted = in.Over || !in.Polish.Feet;
 
 		// The hips come down to where both legs reach.
 		const double thigh = Length(All->Place(LeftCalf) - All->Place(LeftThigh)), shin = Length(All->Place(LeftFoot) - All->Place(LeftCalf)), full = (thigh + shin) * .992;
@@ -1181,14 +1243,14 @@ private:
 			out.Gun = joints[Spine2] + out.Turns[Spine2] * hangs;
 			out.GunTurn = out.Turns[Spine2] * back * Now.GunTurn;
 			// Nobody about: it hangs low across his body, and what the take does with it stays as a little life.
-			const double hung = Calms * .85;
+			const double hung = in.Polish.Rifle ? Calms * .85 : 0.0;
 			const Vec3 breast = joints[Spine2] + out.Turns[Spine2] * (Vec3{0, 0, 128} - All->Place(Spine2));
 			out.Gun += (breast + Vec3{30, -8, -11} - out.Gun) * hung;
 			out.GunTurn = Turning::Between(out.GunTurn * Vec3{1, 0, 0}, {.35, -.53, -.77}).Share(hung) * out.GunTurn;
 			const Vec3 barrel = out.GunTurn * Vec3{1, 0, 0}, top{.5, -.6, .62};
 			out.GunTurn = Turning::Between(out.GunTurn * Vec3{0, 0, 1}, top - barrel * Dot(top, barrel)).Share(hung) * out.GunTurn;
 			// On the run he keeps it below his chin and the muzzle off the horizon.
-			const double carried = in.Carry * (1.0 - hung) * (1.0 - Aims);
+			const double carried = in.Polish.Rifle ? in.Carry * (1.0 - hung) * (1.0 - Aims) : 0.0;
 			const double rises = std::asin(Clamp((out.GunTurn * Vec3{1, 0, 0}).z, -1.0, 1.0)) * RadToDeg, high = out.Gun.z - joints[Spine2].z;
 			const Vec3 across = Normalized(Vec3{(out.GunTurn * Vec3{0, 1, 0}).x, (out.GunTurn * Vec3{0, 1, 0}).y, 0}, {0, 1, 0});
 			out.GunTurn = Turning::About(across, std::max(rises + 16.0, 0.0) * .8 * carried) * out.GunTurn;
@@ -1305,13 +1367,13 @@ private:
 	double Hurries[2] = {1.0, 1.0}; // how much faster than made they are played
 	BrickEngine* Model = nullptr;
 	std::optional<Bricks> Question;
-	bool HadPlan = false, Vaults = false, Vaulted = false;
+	bool Smooths = true, HadPlan = false, Vaults = false, Vaulted = false;
 	Rest HipGap;
 	double HipsWere = 0.0, HipsRise = 0.0;
 	std::shared_ptr<const BrickAnswer> Answer;
 	double Waits = 0.0, Waited = .08; // for answers, in seconds
 	int Asked = -1, AskedFrom = 0, AskedIs = 0;
-	double AskedSlope = 0.0, AskedLean = 0.0, Leant = 0.0, Ahead = 0.0, Lacks = 0.0, AskedHurry = 1.0, Hurry = 1.0, Rises = 0.0;
+	double AskedSlope = 0.0, AskedLean = 0.0, Leant = 0.0, AskedHigh = 0.0, High = 0.0, Hangs = 0.0, Raised = 0.0, Ahead = 0.0, Lacks = 0.0, AskedHurry = 1.0, Hurry = 1.0, Rises = 0.0;
 	Vec3 Knows; // how the ground rises for which his movement was made, in the world
 	double Stretch = 1.0;
 	Vec3 Reaches, Off, Last, Before, Wanted, Pushing, Heading, Along{1, 0, 0};

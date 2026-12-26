@@ -18,6 +18,7 @@
 #include "PeakEffects.h"
 #include "PeakHud.h"
 #include "PeakPlayerController.h"
+#include "PeakPlayground.h"
 #include "PeakSky.h"
 #include "PeakSound.h"
 #include "PeakStory.h"
@@ -133,7 +134,12 @@ void APeakGameMode::InitGame(const FString& MapName, const FString& Options, FSt
 	}
 	BallisticsActor = PeakGameModeDetail::SpawnFixture<APeakBallistics>(World);
 	SoundActor = PeakGameModeDetail::SpawnFixture<APeakSound>(World);
-	if (CVarPeakStory.GetValueOnGameThread() != 0 && !FParse::Param(FCommandLine::Get(), TEXT("PeakArena")))
+	if (FParse::Param(FCommandLine::Get(), TEXT("PeakPlayground")))
+	{
+		PlaygroundActor = PeakGameModeDetail::SpawnFixture<APeakPlayground>(World);
+		PlaygroundActor->Build();
+	}
+	else if (CVarPeakStory.GetValueOnGameThread() != 0 && !FParse::Param(FCommandLine::Get(), TEXT("PeakArena")))
 	{
 		StoryActor = PeakGameModeDetail::SpawnFixture<APeakStory>(World);
 		StoryActor->Attach(*this);
@@ -147,7 +153,7 @@ void APeakGameMode::StartPlay()
 	{
 		StoryActor->Begin(); // opponents come when it is time for them
 	}
-	else
+	else if (!PlaygroundActor)
 	{
 		const int32 Wanted = CVarPeakBots.GetValueOnGameThread();
 		for (int32 Index = 0; Index < Wanted; ++Index)
@@ -195,9 +201,13 @@ void APeakGameMode::RestartPlayer(AController* NewPlayer)
 	{
 		Feet = StoryActor->Checkpoint(StoryYaw);
 	}
+	else if (PlaygroundActor)
+	{
+		Feet = PlaygroundActor->Start();
+	}
 	if (OldPawn)
 	{
-		if (!StoryActor)
+		if (!StoryActor && !PlaygroundActor)
 		{
 			Feet = PickSpawn(OldPawn->GetActorLocation(), 2000.0, 8000.0);
 		}
@@ -210,12 +220,12 @@ void APeakGameMode::RestartPlayer(AController* NewPlayer)
 			OldPawn->Destroy();
 		}
 	}
-	else if (!StoryActor && !PeakGameModeDetail::PickLeaningTower(Layout, Feet))
+	else if (!StoryActor && !PlaygroundActor && !PeakGameModeDetail::PickLeaningTower(Layout, Feet))
 	{
 		Feet = PickSpawn(FVector::ZeroVector, 0.0, 1.0e6);
 	}
 
-	const double Yaw = StoryActor ? StoryYaw : PeakGameModeDetail::YawTowards(Feet, PeakGameModeDetail::WreckEntrance(Layout));
+	const double Yaw = StoryActor || PlaygroundActor ? StoryYaw : PeakGameModeDetail::YawTowards(Feet, PeakGameModeDetail::WreckEntrance(Layout));
 	// The stock spawn refuses to place a pawn that touches anything, so the body is made here and handed over.
 	APeakCharacter* Body = PeakGameModeDetail::SpawnBody(GetWorld(), APeakCharacter::StaticClass(), Feet, Yaw, 0);
 	if (Body)
@@ -497,7 +507,7 @@ void APeakGameMode::Tick(float DeltaSeconds)
 		RestartPlayer(Player);
 	}
 	const int32 Most = CVarPeakBots.GetValueOnGameThread();
-	if ((!StoryActor || StoryActor->EnemiesAllowed()) && Bots < (StoryActor ? FMath::Min(Most, StoryActor->Wanderers()) : Most))
+	if (!PlaygroundActor && (!StoryActor || StoryActor->EnemiesAllowed()) && Bots < (StoryActor ? FMath::Min(Most, StoryActor->Wanderers()) : Most))
 	{
 		SpawnBot(); // one a frame is enough
 	}

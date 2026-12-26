@@ -21,6 +21,7 @@
 #include "PeakCharacter.h"
 #include "PeakGameMode.h"
 #include "PeakPlayerController.h"
+#include "PeakPlayground.h"
 #include "PeakStory.h"
 #include "PeakTuner.h"
 #include "PeakTypes.h"
@@ -418,6 +419,12 @@ void APeakHud::DrawPlay(Sheet& Page, const APeakPlayerController& Controls, cons
 		DrawStatus(Page, Controls, Story != nullptr);
 	}
 	DrawWords(Page, Controls, Story);
+	if (const APeakGameMode* const Mode = APeakGameMode::Get(this); Mode && Mode->Playground())
+	{
+		Page.Write(PeakHudStyle::Text(APeakPlayground::Describe()), Page.Width * 0.5, Screens::Margin, 40.0, Screens::Ink, 0.5);
+		const bool bKeys = Controls.GetHands().Pad == InputDevice::Keyboard;
+		Page.Write(bKeys ? "H changes the movement.  N slows time down.  F2 has every polish step by itself." : "Up on the pad changes the movement.  L1 and Share have slow motion and every polish step.", Page.Width * 0.5, Screens::Margin + 52.0, 22.0, Screens::Quiet, 0.5);
+	}
 }
 
 void APeakHud::DrawWords(Sheet& Page, const APeakPlayerController& Controls, const APeakStory* Story)
