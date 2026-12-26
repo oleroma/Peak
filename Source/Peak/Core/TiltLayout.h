@@ -3,6 +3,7 @@
 // lie at angles of their own. A part of CityLayout. Only the shells: Rooms/ says what lies in them.
 #pragma once
 
+#include "Rooms/TiltedFlats.h"
 #include "TowerTorn.h"
 
 namespace PeakCore
@@ -179,10 +180,7 @@ inline void CityLayout::BuildTiltedFlats()
 	kit.Room(0, -1200, 1200, -590, work);
 	kit.Room(-1200, -1200, 0, -560, work);
 
-	kit.CeilingLamp("Interior/LightTubeHanging", 980, 700, false, 0, 140, 25);
-	kit.CeilingLamp("Interior/LightTubeHanging", -760, 900, true, 90, 25, 140);
-	kit.CeilingLamp("Interior/LightTubeHanging", 960, -200, false, 90, 25, 140);
-	kit.CeilingLamp("Interior/LightTubeHanging", -200, -900, false, 0, 140, 25);
+	Rooms::FurnishTiltedFlats(kit, living.At, gutter.At, office.At);
 	AddFire(FloorOf(Region::Wreck, K - 1).ToWorld({160, -60, 0}), 80);
 	Stage = Moment::Always;
 }

@@ -31,6 +31,7 @@
 #include "Indoors.h"
 #include "Placed.h"
 #include "PropModels.h"
+#include "Rooms/Bar.h"
 #include "Rooms/Clinic.h"
 #include "Rooms/Flats.h"
 #include "Rooms/Lists.h"
@@ -5305,110 +5306,48 @@ private:
 		Rooms::FurnishQuiet(kit);
 	}
 
-	/** Cedar 10. The counter was bolted to the floor and everything that was not lies along the lower wall. */
+	/** Cedar 14. A bar round its store: along the counter, through the kegs, or by the back passage, then pool, stage and snug. */
 	void BuildBar()
 	{
 		constexpr int K = BarStorey;
 		Stage = Moment::After;
 		ClearFloor(Region::Wreck, K);
+		FillHoles(Region::Wreck, K + 1, Surface::DarkConcrete);
 		const Frame g = FloorOf(Region::Wreck, K);
-		AddWall(g, true, 60, 130, 740);
-		AddWall(g, false, 740, -330, 60);
-		AddWall(g, false, 130, -120, 60);
-		AddWall(g, true, 860, 250, 700);
+		// What is left of the outside. The break at -x, the bridge at +x and the opening at -y stay as they are.
+		const auto outer = [&](bool alongY, double at, double from, double to, double broken)
+		{
+			const auto piece = [&](double a, double b, double low, double high)
+			{
+				Add(g, alongY ? Vec3{at - 6, a, low} : Vec3{a, at - 6, low}, alongY ? Vec3{at + 6, b, high} : Vec3{b, at + 6, high}, Surface::Concrete);
+			};
+			piece(from, broken - 85, 0, 335);
+			piece(broken - 85, broken + 85, 0, 90);
+			piece(broken - 85, broken + 85, 262, 335);
+			piece(broken + 85, to, 0, 335);
+		};
+		outer(true, 1181, -1175, 0, -620);
+		outer(true, 1181, 400, 800, 640);
+		outer(false, -1181, 0, 1175, 940);
+		outer(false, 1181, -400, 400, 130);
+		outer(false, 1181, 800, 1175, 960);
+		outer(true, -1181, -1175, 0, -560);
 		AddWall(g, true, -400, 560, 1175, {{960, 170}});
-		AddWall(g, false, 0, 100, 400, {}, Surface::Drywall);
+		AddWall(g, false, 740, -394, 400, {{230, 170}});
+		AddWall(g, false, 740, 790, 1175, {{1000, 170}});
+		AddWall(g, true, 60, 0, 734);
+		AddWall(g, true, 400, 0, 734);
+		AddWall(g, false, 130, -120, 54);
+		AddWall(g, false, 0, 66, 394, {{200, 170}});
+		AddWall(g, false, -300, -400, 1175, {{-200, 170}, {550, 200}});
+		AddWall(g, true, 400, -1175, -306, {{-600, 170}});
+		AddWall(g, true, -400, -1175, -306, {{-700, 170}});
+		AddWall(g, false, -380, -1175, -406, {{-600, 170}});
 		AddWalk(g, Region::Wreck, K, {{600, 1000}, {200, 1000}, {-150, 960}, {-340, 960}, {-460, 960}, {-600, 800}, {-600, 480}, {-600, 200}, {-300, 480}, {-300, 200}, {-290, 668}, {-160, 668}, {-50, 668}, {-50, 500}, {-240, 60}, {-20, 60}, {200, 80}, {250, 400}, {230, 740}, {1000, 900}, {1000, 500}, {1000, 100},
-			{820, -120}, {500, -120}, {100, -160}, {-200, -160}, {-300, 0}, {-600, -220}, {-980, -220}, {200, -600}, {-200, -600}, {600, -600}});
-
-		// Counter, shelves behind it, the last lamps above it hanging plumb.
-		Add(g, {-190, 220, 0}, {-130, 600, 108}, Surface::Wood);
-		Add(g, {-204, 210, 108}, {-120, 610, 114}, Surface::DarkConcrete);
-		Add(g, {-196, 220, 18}, {-192, 600, 22}, Surface::Steel);
-		DressAs(Blocks.size() - 3, PropKind::BarCounter, Place(g, {-160, 410, 0}, -Pi * 0.5), PropPaint::Wood, {0.921, 1, 1});
-		Random bottles(551);
-		for (const double h : {90.0, 135.0, 180.0})
-		{
-			Add(g, {16, 230, h}, {54, 640, h + 4}, Surface::Wood);
-			for (int n = 0; n < 26; ++n) // the row at the back was wedged in
-			{
-				const Vec3 at{25, 240 + n * 15.4, h + 4};
-				if (Luck(at) < 0.8)
-				{
-					static constexpr PropPaint Drinks[] = {PropPaint::BottleGreen, PropPaint::BottleBrown, PropPaint::Glass, PropPaint::CarBlack, PropPaint::Mustard};
-					Show(-1, PropKind::Bottle, Place(g, at), Drinks[static_cast<size_t>(Luck(at, 1) * 5.0)], {1.1, 1.1, 0.9 + 0.35 * Luck(at, 2)});
-				}
-			}
-			for (int n = 0; n < 5; ++n)
-			{
-				const double y = 250 + n * 78.0 + bottles.Range(-20, 20);
-				Add(g, {42, y, h + 4}, {50, y + 9, h + 32}, n % 3 == 0 ? Surface::DarkConcrete : Surface::Glass);
-			}
-		}
-		for (const double y : {280.0, 410.0, 540.0})
-		{
-			Frame lamp;
-			lamp.Origin = g.ToWorld({-160, y, 334});
-			Add(lamp, {-0.8, -0.8, -95}, {0.8, 0.8, 0}, Surface::Asphalt);
-			Add(lamp, {-13, -13, -115}, {13, 13, -95}, Surface::WarmLight);
-			DressAs(Blocks.size() - 2, PropKind::PendantLamp, lamp, PropPaint::WarmLight);
-		}
-		// A pool table stopped against the wall below it, the balls in its lowest corner.
-		const Frame pool = Place(g, {745, -560, 0}, Pi * 0.5 + 0.06);
-		Add(pool, {-130, -72, 69}, {130, 72, 87}, Surface::Wood);
-		Add(pool, {-118, -60, 86.5}, {118, 60, 87.5}, Surface::DarkConcrete);
-		for (const double x : {-93.0, 93.0})
-		{
-			Add(pool, {x - 9, -58, 0}, {x + 9, 58, 69}, Surface::Wood); // two legs with a board between them
-		}
-		DressAs(Blocks.size() - 4, PropKind::PoolTable, pool, PropPaint::CarGreen);
-		for (int n = 0; n < 7; ++n)
-		{
-			Add(pool, {60 + n % 4 * 8.0, -56 + n / 4 * 8.0, 85}, {66 + n % 4 * 8.0, -50 + n / 4 * 8.0, 91}, n % 3 == 0 ? Surface::White : n % 3 == 1 ? Surface::Fabric : Surface::Asphalt);
-			Soften(Blocks.size() - 1);
-		}
-		// Tables, stools, glasses and people's coats, all of it at the lower wall.
-		for (int n = 0; n < 7; ++n) // further on is the way in
-		{
-			const double x = 1110 - bottles.Range(0, 60), y = 200 + n * 95.0;
-			const double tilt = bottles.Range(-0.6, 0.6), yaw = bottles.Range(0, Pi);
-			const Frame heap = Sloped(g, {x, y, 30}, yaw, tilt);
-			if (n % 3 == 0)
-			{
-				Add(heap, {-45, -45, 0}, {45, 45, 5}, Surface::Wood);
-				Add(heap, {-4, -4, 5}, {4, 4, 70}, Surface::Steel);
-				DressAs(Blocks.size() - 2, PropKind::PedestalTable, TopDown(Place(heap, {0, 0, 75})), PropPaint::Wood);
-				Show(-1, PropKind::Stool, Place(OnBack(Place(heap, {30, 40, -8}, 1.0)), {0, 0, 0}));
-			}
-			else if (n % 3 == 1)
-			{
-				AddChair(heap, Pose::Side);
-			}
-			else
-			{
-				Add(heap, {-40, -26, -10}, {38, 30, 4}, Surface::Fabric);
-				Soften(Blocks.size() - 1);
-			}
-		}
-		for (int n = 0; n < 14; ++n)
-		{
-			const Vec3 at{1168 - bottles.Range(8, 90), bottles.Range(130, 790), 3};
-			Add(Place(g, at, bottles.Range(0, Pi)), {-14, -4, -3}, {14, 4, 5}, n % 2 == 0 ? Surface::Glass : Surface::DarkConcrete);
-		}
-		// Benches along the wall that is up now: they were screwed down.
-		for (const double y : {-640.0, -860.0})
-		{
-			Add(g, {-1160, y - 90, 0}, {-1105, y + 90, 46}, Surface::Fabric);
-			Add(g, {-1172, y - 90, 46}, {-1150, y + 90, 110}, Surface::Fabric);
-			DressAs(Blocks.size() - 2, PropKind::Sofa, Place(g, {-1172, y, 0}, -Pi * 0.5), PropPaint::Fabric, {0.82, 0.79, 1.3});
-			Add(g, {-1040, y - 45, 70}, {-960, y + 45, 75}, Surface::Wood);
-			Add(g, {-1008, y - 8, 0}, {-992, y + 8, 70}, Surface::Steel);
-			DressAs(Blocks.size() - 2, PropKind::PedestalTable, Place(g, {-1000, y, 0}), PropPaint::Wood, {0.95, 0.95, 1});
-		}
-		Add(g, {-460, 250, 0}, {-420, 440, 122}, Surface::Wood); // a bench end, chest high
+			{820, -120}, {500, -120}, {100, -160}, {-200, -160}, {-300, 0}, {-600, -220}, {-980, -220}, {200, -600}, {-200, -600}, {600, -600}, {1000, 740}, {200, 0}, {550, -300}, {-200, -300}, {-600, -380}, {-600, -700}, {-600, -1000}, {-400, -700}, {640, -745}, {1070, -745}, {1070, -480}});
+		RoomKit kit = KitFor(Region::Wreck, K);
+		Rooms::FurnishBar(kit);
 		AddFire(g.ToWorld({330, 200, 0}), 50);
-		AddCeilingLamp(g, -300, 860);
-		AddCeilingLamp(g, 900, -120, true);
 		Stage = Moment::Always;
 	}
 
@@ -5727,19 +5666,6 @@ private:
 			}
 		}
 		Stage = Moment::After;
-		{
-			// The bar: the jukebox and a poster, bottles along the low wall and in the room, and the cooler that slid away and still runs.
-			const Frame g = FloorOf(Region::Wreck, BarStorey);
-			AddLitCabinet(OnWall(g, {-700, 1168, 0}, {0, -1, 0}), 48, 150, warm);
-			AddLightBox(OnWall(g, {-560, 1166, 0}, {0, -1, 0}), 50, 60, 170, warm);
-			AddCeilingLamp(g, -1080, 640, true, warm);
-			AddLitCabinet(OnWall(g, {-1168, -330, 0}, {1, 0, 0}), 36, 170, warm);
-			for (const double y : {5.0, 83.0}) // these stand in the room, screwed to the floor
-			{
-				AddLitCabinet(OnWall(g, {-790, y, 0}, {1, 0, 0}), 38, 196, warm);
-			}
-			AddLitCabinet(Place(g, {66, -346, 0}, 0.75), 98, 186, cold);
-		}
 		{
 			// The shop: coolers along the low wall and across the aisle, and the offers of the week behind the tills.
 			const Frame g = FloorOf(Region::Wreck, ShopStorey);

@@ -2,7 +2,9 @@
 
     python Tools/assets/decor/tumble.py [scene ...]        needs mujoco, coacd and trimesh, and the models from fetch.py
 
-tumble.json holds the rooms as they were furnished: their size, the way down, and what stood where. The floor tips from level to its last
+tumble.json holds the rooms as they were furnished: their size, the way down, and what stood where. A name with ! is screwed down. With a
+"corner" all places are those of the storey, and so is the result. "boxes" are columns and walls inside, "lanes" are ways that stay free:
+what comes to rest in one is taken out, and the room falls again without it. The floor tips from level to its last
 angle, with a jolt when the tower strikes its neighbour; things slide, fall over and lie against each other. The result goes to
 Source/Peak/Core/Rooms/Tumbled.h, one list for each scene, so that the game has the same heap on every machine.
 
@@ -55,10 +57,12 @@ def turn_y(degrees):
 
 def build(scene):
     wide, deep = scene["size"]
+    left, front = scene.get("corner", (0, 0))
     xml = ['<mujoco><option timestep="0.003" integrator="implicitfast" cone="elliptic" impratio="5"/><size memory="400M"/><asset>']
     assets, bodies = {}, []
     for n, (name, x, y, yaw, *more) in enumerate(scene["things"]):
         z = more[0] if more else 0.0
+        x, y = x - left, y - front
         fixed = name.startswith("!")
         name = name.lstrip("!")
         pieces = parts(name)
@@ -75,17 +79,46 @@ def build(scene):
     high, t = 3.35, 0.5
     w, d = wide / 100, deep / 100
     walls = [((w / 2, -t, d / 2), (w, t, d)), ((w / 2, high + t, d / 2), (w, t, d)), ((-t, high / 2, d / 2), (t, high, d)), ((w + t, high / 2, d / 2), (t, high, d)), ((w / 2, high / 2, -t), (w, high, t)), ((w / 2, high / 2, d + t), (w, high, t))]
+    off = np.array([left, front, 0])
     for box in scene.get("boxes", []):  # columns, a sill, a counter: low and high corner
-        lo, hi = np.array(box[0]) / 100, np.array(box[1]) / 100
+        lo, hi = (np.array(box[0]) - off) / 100, (np.array(box[1]) - off) / 100
         c, h = (lo + hi) / 2, (hi - lo) / 2
         walls.append(((c[0], c[2], c[1]), (h[0], h[2], h[1])))
     for at, half in walls:
         xml.append(f'<geom type="box" pos="{at[0]} {at[1]} {at[2]}" size="{half[0]} {half[1]} {half[2]}" friction="{scene.get("floor", 0.36)} 0.01 0.002" solref="0.006 1.2"/>')
+    for points, half in scene.get("lanes", []):  # nothing touches these, they are only measured
+        for (x0, y0), (x1, y1) in zip(points, points[1:]):
+            long, a = math.hypot(x1 - x0, y1 - y0) / 200, math.atan2(y1 - y0, x1 - x0)
+            q = turn_y(math.degrees(a))
+            xml.append(f'<geom name="lane{len(xml)}" type="box" contype="0" conaffinity="0" pos="{((x0 + x1) / 2 - left) / 100} 1.0 {((y0 + y1) / 2 - front) / 100}" quat="{" ".join(f"{c:.6f}" for c in q)}" size="{long} 0.93 {half / 100}"/>')
     xml += [b for _, b in bodies] + ["</worldbody></mujoco>"]
     return "".join(xml), [name for name, _ in bodies]
 
 
+def in_the_way(model, data, count):
+    """The numbers of the things that lie in a lane."""
+    lanes = [g for g in range(model.ngeom) if (mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, g) or "").startswith("lane")]
+    found = set()
+    for n in range(count):
+        b = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, f"b{n}")
+        own = range(model.body_geomadr[b], model.body_geomadr[b] + model.body_geomnum[b])
+        if any(mujoco.mj_geomDistance(model, data, g, k, 0.01, None) <= 0 for g in own for k in lanes):
+            found.add(n)
+    return found
+
+
 def run(name, scene):
+    scene = {**scene, "things": list(scene["things"])}
+    for _ in range(6):
+        out, blocked = fall(name, scene)
+        if not blocked:
+            return out
+        print(f"  in the way: {', '.join(scene['things'][n][0] for n in sorted(blocked))}", flush=True)
+        scene["things"] = [t for n, t in enumerate(scene["things"]) if n not in blocked]
+    raise SystemExit(f"{name}: something always falls into a lane")
+
+
+def fall(name, scene):
     xml, names = build(scene)
     model = mujoco.MjModel.from_xml_string(xml)
     data = mujoco.MjData(model)
@@ -103,19 +136,19 @@ def run(name, scene):
             g = g + push * np.array([down[0] * 9, down[1] * 9, 3.5])
         model.opt.gravity[:] = (g[0], g[2], g[1])
         mujoco.mj_step(model, data)
-    out, moving = [], 0.0
+    out, moving, corner = [], 0.0, scene.get("corner", (0, 0))
     for n, what in enumerate(names):
         b = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, f"b{n}")
-        p, R = data.xpos[b] * 100, data.xmat[b].reshape(3, 3)
+        p, R = data.xpos[b] * 100 + (corner[0], 0, corner[1]), data.xmat[b].reshape(3, 3)
         moving = max(moving, float(np.abs(data.cvel[b]).max()))
         swap = lambda v: (float(v[0]), float(v[2]), float(v[1]))
         out.append((what, swap(p), swap(R[:, 0]), swap(R[:, 2]), swap(R[:, 1])))  # the model's x, y and z in the frame of the storey
-    print(f"{name}: {len(names)} things at rest after {end:.0f} s, the fastest still at {moving:.3f}")
-    return out
+    print(f"{name}: {len(names)} things at rest after {end:.0f} s, the fastest still at {moving:.3f}", flush=True)
+    return out, in_the_way(model, data, len(names))
 
 
 def table(results):
-    lines = ["// Written by Tools/assets/decor/tumble.py from tumble.json. Do not edit by hand.", "#pragma once", "", '#include "../Indoors.h"', "", "namespace PeakCore::Rooms", "{", "/** Where a thing came to rest: its model, its origin from the corner of the room, and which way its x and its z point. */",
+    lines = ["// Written by Tools/assets/decor/tumble.py from tumble.json. Do not edit by hand.", "#pragma once", "", '#include "../Indoors.h"', "", "namespace PeakCore::Rooms", "{", "/** Where a thing came to rest: its model, its origin (from the corner of the room, or in the frame of tumble.json's corner), and which way its x and its z point. */",
              "struct Tumbled", "{", "\tconst char* Model;", "\tVec3 At, X, Z;", "};", ""]
     f = lambda v, n: "{" + ", ".join(f"{c:.{n}f}".rstrip("0").rstrip(".") if "." in f"{c:.{n}f}" else f"{c:.{n}f}" for c in (0.0 if abs(c) < 0.5 * 10 ** -n else c for c in v)) + "}"
     for name, things in results.items():
