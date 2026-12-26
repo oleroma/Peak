@@ -1327,7 +1327,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 		bGunDropped = false;
 		FTransform InView = PeakBody::ToTransform(CarriedOver(Held3D.Gun, ShownGun, Swap.Change(), Corner.Holding()));
 		FVector Offset = InView.GetLocation() + Peak::ToUnreal(Outside * HeldOut(ShownGun, Held3D)) - FVector(CornerWay.BackCm + Tip.BackCm(), 0.0, 0.0);
-		FRotator Carried(CornerWay.DipDeg + Tip.UpDeg(), 0.0, Waits.RollDeg(Lean.AngleDeg, Handling.UpDeg()));
+		FRotator Carried(CornerWay.DipDeg + Tip.UpDeg(), bCarried ? CornerWay.PlumbDeg(Lean.AngleDeg) : 0.0, Waits.RollDeg(Lean.AngleDeg, Handling.UpDeg()));
 		if (IsPlayerControlled())
 		{
 			// Steps, landing and the run. At the eye this is zero, and a gun that lies on a corner does not swing.

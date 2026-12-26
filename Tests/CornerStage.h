@@ -217,7 +217,7 @@ struct Carrier
 		now.KickScale = KickHeld();
 		now.Side = hand;
 		const ShapeFrame held = CarriedOver(Handling.Update(now, dt).Gun, Id, Change, Peek.Holding());
-		const ShapeFrame dip = TurnedFrame({}, {Way.DipDeg + Tip.UpDeg(), 0, Waits.RollDeg(Lean, Handling.UpDeg())});
+		const ShapeFrame dip = TurnedFrame({}, {Way.DipDeg + Tip.UpDeg(), carried ? Way.PlumbDeg(Lean) : 0.0, Waits.RollDeg(Lean, Handling.UpDeg())});
 		Grip = eye + aside + canted.Turn(carry + turned.Turn(held.Origin - Vec3{Way.BackCm + Tip.BackCm(), 0, 0} - carry)) + Vec3{0, Handling.LoweredCm() * canted.Z.y, 0};
 		const auto held3 = [&](const Vec3& axis) { return canted.Turn(turned.Turn(dip.Turn(axis))); };
 		Gun = {Grip, held3(held.X), held3(held.Y), held3(held.Z)};

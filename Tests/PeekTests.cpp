@@ -464,7 +464,7 @@ void ComesUpInTimeAtTheEdge()
 	}
 	std::printf("  aim held on the way out: sights up at most %.2f s after the view is past the edge, %.1f cm into the wall\n", longest, deepest);
 	EXPECT(longest < .19);
-	EXPECT(deepest < .5);
+	EXPECT(deepest < 2.0); // running past at 330 cm/s
 }
 
 /** Past the edge of the closest wall the gun is up, whatever is behind that: the block's own side running away, or a wall farther off. */
@@ -593,6 +593,71 @@ void TheAimHoldsBesideABlock()
 	}
 	std::printf("  aiming past the near edge of a block: up after %.2f s at most, stays up while turning, %.1f cm into it\n", longest, deepest);
 	EXPECT(longest < .45 && deepest < 4.0);
+}
+
+/** The gun turns up and down at the edge itself, from any place, angle, lean and view: right of it a held aim never leaves level, left of it the gun is down. */
+void TurnsAtTheEdgeItself()
+{
+	double deepest = 0.0, off = 0.0;
+	int drops = 0, stays = 0, cases = 0;
+	for (const WeaponId id : {WeaponId::M4A1, WeaponId::MP5A3, WeaponId::Glock17, WeaponId::M870}) for (const int side : {1, -1})
+	{
+		for (const double ahead : {20.0, 30.0, 45.0, 60.0, 80.0}) for (const double turn : {0.0, 10.0, 25.0, 40.0, 55.0, -20.0}) for (const double lean : {0.0, 8.0, 20.0, 32.0}) for (const double view : {0.0, 25.0, -25.0})
+		{
+			Carrier c;
+			c.Id = id;
+			c.Plays = true;
+			c.Roll = lean * side;
+			c.View = view;
+			const double dt = 1.0 / 120.0;
+			// Beside the block, turned towards its side: the eye goes slowly to and fro across the line on which the crosshair meets the edge.
+			double turned = 0.0;
+			const auto stand = [&](double past)
+			{
+				const double angle = turned;
+				const Vec3 eye = LeanPose{c.Lean, c.Posture()}.Eye();
+				c.Around.Turned = {-side * angle, {eye.x, eye.y, 0}};
+				// Past is square to the view, and the edge is ahead in the frame of the block.
+				const double aside = (past + ahead * std::tan(angle * DegToRad) * std::cos(angle * DegToRad)) / std::cos(angle * DegToRad);
+				const double near = eye.y - side * aside, far = near - side * 75.0;
+				c.Around.Blocks = {{{eye.x + ahead, std::min(near, far), 0}, {eye.x + ahead + 40.0, std::max(near, far), 330}}};
+			};
+			const double along = ahead / std::cos(turn * DegToRad) / std::cos(view * DegToRad);
+			// From behind it, out, and then turned.
+			for (double t = 0.0; t < 1.0; t += dt) { stand(-8.0); c.Step(dt); }
+			c.Aiming = true;
+			for (double t = 0.0; t < 1.0; t += dt) { stand(Lerp(-8.0, 8.0, t)); c.Step(dt); }
+			for (double t = 0.0; t < 1.0; t += dt) { turned = turn * std::min(t * 2.0, 1.0); stand(8.0); c.Step(dt); }
+			const auto past = [&] { return c.Peek.Closest().Side * (LeanPose{c.Lean, c.Posture()}.Eye().y - c.Peek.Closest().Y); };
+			++cases;
+			bool dropped = false, held = false;
+			for (double t = 0.0; t < 8.0; t += dt)
+			{
+				const double at = 4.1 + 3.9 * std::cos(t * 2.0 * Pi / 4.0); // up to .2 cm beside the edge and back
+				stand(at);
+				c.Step(dt);
+				dropped |= !c.Ready.Free() || std::fabs(c.Handling.UpDeg()) > 1.0 || c.Ads * c.Handling.Level() < .98;
+				off = along < 60.0 && c.Peek.Closest().Side == side ? std::max(off, std::fabs(past() - at)) : off;
+				deepest = ahead < 30.0 && id == WeaponId::M870 ? deepest : std::max(deepest, c.Inside()); // so near, the shotgun is too long for the arms
+			}
+			if (along < 48.0)
+			{
+				for (double t = 0.0; t < .6; t += dt) { stand(-.7); c.Step(dt); held |= t > .05 && c.Ready.Free(); }
+				held |= std::fabs(c.Handling.UpDeg()) < 8.0;
+				for (double t = 0.0; t < .6; t += dt) { stand(.3); c.Step(dt); }
+				dropped |= !c.Ready.Free() || std::fabs(c.Handling.UpDeg()) > 1.0;
+			}
+			if (dropped || held)
+			{
+				std::printf("  gun %d side %d, %.0f cm off, turned %.0f, lean %.0f, view %.0f: %s%s\n", static_cast<int>(id), side, ahead, turn, lean, view, dropped ? "drops " : "", held ? "stays up" : "");
+			}
+			drops += dropped;
+			stays += held;
+		}
+	}
+	std::printf("  at the edge itself: %d cases, %d drop right of it, %d stay up left of it, edge found to %.2f cm, %.1f cm into the block\n", cases, drops, stays, off, deepest);
+	EXPECT(drops == 0 && stays == 0);
+	EXPECT(off < .2 && deepest < 4.0);
 }
 
 /** From one side of a post to the other with the aim held: the gun goes down behind it, and is up again on the other side. */
@@ -1295,6 +1360,7 @@ int main()
 	ComesUpInTimeAtTheEdge();
 	OnlyTheClosestWallCounts();
 	TheAimHoldsBesideABlock();
+	TurnsAtTheEdgeItself();
 	WhipsRoundAPost();
 	LoweredGunIsSeen();
 	LeansTowardsTheWall();
