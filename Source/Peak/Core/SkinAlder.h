@@ -35,7 +35,21 @@ struct SkinAlder
 			put(tile.Left == End::Corner ? "Street/AlderTopCornerLeft" : tile.Right == End::Corner ? "Street/AlderTopCornerRight" : "Street/AlderTop");
 		}
 	}
-	static void Dress(const DeckTile&, PlacedList&) {}
+	/** Tar paper on the slabs, which would shine in the moonlight without it. */
+	static void Dress(const DeckTile& deck, PlacedList& out)
+	{
+		constexpr double Sheet = 800.0 / 3.0;
+		for (int n = 0; n < 9; ++n)
+		{
+			Placed p;
+			p.Model = Pick(deck.Seed, 20 + n, 9) == 0 ? "Street/FrontRoofDeckPatched" : "Street/FrontRoofDeck";
+			p.At = deck.At;
+			p.At.Origin = deck.At.ToWorld({(n % 3 - 1) * Sheet, (n / 3 - 1) * Sheet, 0.4});
+			p.Scale = {Sheet / 300.0, Sheet / 300.0, 1};
+			p.Seed = deck.Seed;
+			out.push_back(p);
+		}
+	}
 
 private:
 	using State = WallTile::State;
