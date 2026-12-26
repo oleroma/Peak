@@ -220,6 +220,8 @@ private:
 	std::unordered_map<int64_t, std::vector<int>> Cells;
 };
 
+struct LooseShell; // in TiltLayout.h
+
 class CityLayout
 {
 public:
@@ -240,7 +242,7 @@ public:
 
 	/** The storeys that were laid out by hand. */
 	static constexpr int WakeStorey = 27, ListsStorey = 26, OfficeStorey = 24, HotelStorey = 22, FlatsStorey = 20, RestaurantStorey = 18, CrossingStorey = 16, RuinStorey = 14, ServerStorey = 12; // Birch
-	static constexpr int ColumnsStorey = 17, BarStorey = 14, ShutRoomStorey = 11, ShopStorey = 10, LedgeStorey = 9; // Cedar
+	static constexpr int ColumnsStorey = 17, BarStorey = 14, ShutRoomStorey = 11, ShopStorey = 10, LedgeStorey = 9, TiltedStorey = 8; // Cedar
 	static constexpr int UntouchedStorey = 6, QuietStorey = 4, DeckStorey = 2;                                    // Alder
 
 	std::vector<Block> Blocks;
@@ -4494,6 +4496,7 @@ private:
 		BuildServerRoom();
 		BuildBar();
 		BuildShop();
+		BuildTiltedFlats();
 		BuildQuiet();
 		BuildParkingDeck();
 		BuildLobby();
@@ -5903,6 +5906,8 @@ private:
 	// Outdoors, in StreetLayout.h
 	void TearOpen(); // in TornLayout.h
 	void BuildLifts(); // in LiftLayout.h
+	void AddLooseShell(const LooseShell& s, RoomKit& kit); // in TiltLayout.h
+	void BuildTiltedFlats();
 	// The fold of the fallen tower, in TornFold.h
 	void CrushStoreys();
 	void DressFold();
@@ -6054,4 +6059,5 @@ private:
 #include "StreetLayout.h"
 #include "TornLayout.h"
 #include "LiftLayout.h"
+#include "TiltLayout.h"
 #include "TornFold.h"
