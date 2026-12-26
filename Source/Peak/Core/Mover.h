@@ -13,6 +13,7 @@
 
 #include "Anatomy.h"
 #include "Bricks.h"
+#include "StairSteps.h"
 #include "Gait.h"
 #include "Motion.h"
 #include "Shapes.h"
@@ -77,6 +78,8 @@ public:
 			// The same person in a mirror: he comes round through the change like through any other.
 			Yaw = 2.0 * in.YawDeg - Yaw;
 			Changed = true;
+			Steps.Stop();
+			Feet[0].Plans = Feet[1].Plans = false;
 			Feet[0].Knee = Feet[1].Knee = {};
 		}
 		Hops = Started ? in.Position.z - Last.z : 0.0;
@@ -159,6 +162,8 @@ public:
 	/** Whether that foot has to stay where it is, 0 for the left one. */
 	bool Holds(int foot) const { return Feet[Left ? 1 - foot : foot].Holds; }
 	int Changes() const { return Switches; }
+	/** The most in cm/s that his legs can do where he is. */
+	double Fastest() const { return Model ? Steps.Fastest() : 1e9; }
 	/** Whether what he does now was made by the model. */
 	bool Made() const { return Plays > 0; }
 
@@ -187,6 +192,11 @@ private:
 		bool Steps = false;  // he stands and puts it where it is more comfortable
 		double Rises = 0.0, Clear = 0.0, Down = 0.0;
 		Vec3 Knee; // where it pointed last
+		Vec3 Shown, Gap; // its ball in the world, and how far that is still off where it belongs since the way it moves has changed
+		Turning Lies, Twist;  // how it lies in the world, and the same for that
+		double Twists = 0.0;
+		bool Fades = false;   // since this frame
+		bool Plans = false;
 		double Rise = 0.0;   // of the ground there against the floor he is on
 		Vec3 Normal{0, 0, 1};
 	};
@@ -674,6 +684,20 @@ private:
 		Turned += look - Clamp(look, -75.0, 75.0); // nobody twists further
 	}
 
+	/** Between the two ways of placing his feet they turn over softly. */
+	static void Untwist(Sole& foot, Turning& sole, double yawDeg, double dt)
+	{
+		const Turning body = Turning::About({0, 0, 1}, yawDeg), lies = body * sole;
+		if (foot.Fades)
+		{
+			foot.Twist = foot.Lies * lies.Back();
+			foot.Twists = 1.0;
+		}
+		foot.Twists *= std::exp(-dt / .07);
+		foot.Lies = (foot.Twist.Share(foot.Twists) * lies).Unit();
+		sole = body.Back() * foot.Lies;
+	}
+
 	/** Out of the take into the body frame: aiming, leaning, the feet on the ground, and all of it into the bones. */
 	template <typename Ground>
 	void Lay(BodyPose& pose, const MoverInput& in, const MoverInput& world, double dt, const Ground& ground)
@@ -684,10 +708,42 @@ private:
 		TakePose out = Now;
 		// What was made for a slope already climbs.
 		Knows += (Heading * (Plays > 0 ? Slopes[Plays - 1] : 0.0) - Knows) * (1.0 - std::exp(-dt / .07));
-		const double unknown = Plays > 0 && std::fabs(Slopes[Plays - 1]) > .1 ? .35 : 1.0;
+		const double speed = std::hypot(in.Velocity.x, in.Velocity.y);
+		const double unknown = Plays > 0 && std::fabs(Slopes[Plays - 1]) > .1 ? Lerp(.35, 1.0 - .3 * Ramp(speed, 200, 330), OnSteps) : 1.0;
 		Stretches += (unknown * (16.0 * std::max(Slope, 0.0) + 14.0 * Ramp(-Slope, .15, .55)) - Stretches) * (1.0 - std::exp(-dt / .1));
-		const double low = Level - in.Position.z + Stretches; // on a stair the lower leg stretches
-		out.Hips = round * Now.Hips + Vec3{0, 0, low};
+		if (Model)
+		{
+			StairWalk he;
+			he.Position = in.Position;
+			he.Speed = std::hypot(in.Velocity.x, in.Velocity.y);
+			he.Way = Normalized(Vec3{in.Velocity.x, in.Velocity.y, 0}, {1, 0, 0});
+			he.Speed = Started && in.Limps == 0 ? he.Speed : 0.0;
+			he.FaceDeg = Turned;
+			for (int i = 0; i < 2; ++i)
+			{
+				he.Balls[i] = Feet[i].Shown;
+				he.Stands[i] = Feet[i].Holds;
+			}
+			const double side = Left ? -1.0 : 1.0;
+			Steps.Update(he, dt, [&ground, side](double x, double y, double z) { return ground(x, y * side, z).Z; });
+		}
+		const bool plans = Model && Steps.On();
+		OnSteps += ((plans ? 1.0 : 0.0) - OnSteps) * (1.0 - std::exp(-dt / .1));
+		const double belongs = plans ? Steps.Hips() : Level + Stretches; // on a stair the lower leg stretches
+		if (Started && plans != HadPlan)
+		{
+			HipGap = {{HipsWere - belongs, 0, 0}, {HipsRise - Slope * std::hypot(in.Velocity.x, in.Velocity.y), 0, 0}};
+		}
+		HadPlan = plans;
+		HipGap.Step(14.0, dt);
+		HipGap = Started ? HipGap : Rest{};
+		HipsRise = Started ? (belongs + HipGap.X.x - HipsWere) / dt : 0.0;
+		HipsWere = belongs + HipGap.X.x;
+		const double low = HipsWere - in.Position.z;
+		Evens += ((plans && !in.Low ? .85 : 0.0) - Evens) * (1.0 - std::exp(-dt / .1));
+		// The hips go evenly up a stair, whatever the feet of the made movement did with them.
+		const Vec3 even{Now.Hips.x * .4, Now.Hips.y * .6, All->Place(Hip).z - 6.0 - 5.0 * in.Aim};
+		out.Hips = round * (Now.Hips + (even - Now.Hips) * Evens) + Vec3{0, 0, low};
 		out.Gun = round * Now.Gun;
 		out.GunTurn = round * Now.GunTurn;
 		for (Turning& turn : out.Turns)
@@ -853,6 +909,39 @@ private:
 			const double lifts = low + uphill.x * (ball[i].x - under.x) + uphill.y * (Left ? -1.0 : 1.0) * (ball[i].y - under.y);
 			const bool stands = Now.Stands[i] > .5;
 			Vec3 at = in.Position + Yawed(ball[i], in.YawDeg);
+			if (plans)
+			{
+				// He knows already where it goes.
+				const StairSteps::Foot& step = Steps.Of(i);
+				const Vec3 there = step.Ball;
+				foot.Gap = Started && !foot.Plans ? foot.Shown - there : foot.Gap;
+				foot.Gap = Started ? foot.Gap * std::exp(-dt / .05) : Vec3{};
+				foot.Fades = Started && !foot.Plans;
+				foot.Plans = true;
+				foot.Shown = there + foot.Gap;
+				foot.At = foot.Shown;
+				foot.Holds = step.Stands;
+				foot.YawDeg = step.YawDeg;
+				foot.Off = {foot.Shown.x - at.x, foot.Shown.y - at.y, 0};
+				foot.Drifts = {};
+				foot.OffYaw = 0.0;
+				foot.Rise = there.z - StairSteps::Sole - in.Position.z;
+				foot.Rises = 0.0;
+				foot.Late = foot.Steps = foot.Fresh = false;
+				foot.Down = 1.0;
+				sole[i] = Turning::About({0, 0, 1}, Wrap(step.YawDeg - in.YawDeg)) * Turning::About({0, 1, 0}, step.TipDeg);
+				Untwist(foot, sole[i], in.YawDeg, dt);
+				goal[i] = Yawed(foot.Shown - in.Position, -in.YawDeg);
+				goal[i] = goal[i] - sole[i] * (All->Place(bone + 1) - All->Place(bone));
+				continue;
+			}
+			foot.Fades = foot.Plans;
+			if (foot.Plans)
+			{
+				foot.Plans = foot.Holds = false;
+				foot.Off = {foot.Shown.x - at.x, foot.Shown.y - at.y, 0};
+				foot.Gap = {0, 0, 1e9};
+			}
 			const double yaw = in.YawDeg + out.Turns[bone].YawDeg();
 			const Vec3 real = Left ? Vec3{at.x, -at.y, at.z} : at;
 			const GroundPoint below = ground(real.x, real.y, in.Position.z);
@@ -931,6 +1020,14 @@ private:
 			// What was made knows a slope and not its single steps, so a boot that stands comes down onto its step.
 			foot.Down += ((Plays > 0 && foot.Holds ? 1.0 : 0.0) - foot.Down) * (1.0 - std::exp(-dt / .05));
 			goal[i].z = std::max(Lerp(goal[i].z - lifts, 4.6, foot.Down), 4.6 + foot.Clear) + foot.Rise;
+			if (foot.Gap.z > 1e8)
+			{
+				foot.Gap = {0, 0, foot.Shown.z - in.Position.z - goal[i].z};
+			}
+			foot.Gap = foot.Gap * std::exp(-dt / .06);
+			goal[i].z += foot.Gap.z;
+			foot.Shown = in.Position + Yawed(goal[i], in.YawDeg);
+			Untwist(foot, sole[i], in.YawDeg, dt);
 			goal[i] = goal[i] - sole[i] * (All->Place(bone + 1) - All->Place(bone)); // the ankle
 		}
 
@@ -993,7 +1090,7 @@ private:
 			out.Turns[ankle] = sole[i];
 			joints[ankle + 1] = end + sole[i] * (All->Place(ankle + 1) - All->Place(ankle));
 			// The toes lie flat on the ground as long as they stand.
-			out.Turns[ankle + 1] = Turning::About({0, 0, 1}, Feet[i].OffYaw) * out.Turns[ankle + 1];
+			out.Turns[ankle + 1] = !plans ? Turning::About({0, 0, 1}, Feet[i].OffYaw) * out.Turns[ankle + 1] : Steps.Of(i).Stands ? Turning::About({0, 0, 1}, Wrap(Steps.Of(i).YawDeg - in.YawDeg)) : sole[i];
 			hinge[i] = Normalized(Cross(out2, end - joints[hip])); // to his right
 		}
 		for (int i = 1; i < Count; ++i)
@@ -1086,6 +1183,8 @@ private:
 	double Goes = -1.0;
 	int Plays = 0, GoesOn = 0;   // which reel: 0 the takes, 1 and 2 what was made last
 	Takes Reels[2];
+	StairSteps Steps;
+	double OnSteps = 0.0, Evens = 0.0;
 	double Slopes[2] = {};       // of the ground that they were made for
 	int Fails = 0;       // answers in a row that were of no use
 	double Alone = 0.0;  // so long he does not ask, in seconds
@@ -1093,6 +1192,9 @@ private:
 	double Hurries[2] = {1.0, 1.0}; // how much faster than made they are played
 	BrickEngine* Model = nullptr;
 	std::optional<Bricks> Question;
+	bool HadPlan = false;
+	Rest HipGap;
+	double HipsWere = 0.0, HipsRise = 0.0;
 	std::shared_ptr<const BrickAnswer> Answer;
 	double Waits = 0.0, Waited = .08; // for answers, in seconds
 	int Asked = -1, AskedFrom = 0, AskedIs = 0;

@@ -21,7 +21,7 @@ using namespace PeakCore;
 
 namespace PeakBricks
 {
-constexpr int MostWaiting = 12; // more than that, and the answers would come too late
+constexpr int MostWaiting = 4; // at some 60 ms each; more than that, and the answers would come too late
 
 static TUniquePtr<FPeakBricks>& Only()
 {
@@ -75,8 +75,8 @@ void FPeakBricks::Stop()
 
 bool FPeakBricks::Choose()
 {
-	// -PeakBricks=gpu, cpu or off. Without it the graphics card does it, if it can.
-	FString Wish = TEXT("gpu");
+	// -PeakBricks=cpu, gpu or off. DirectML refused the model on both cards that were tried, so the processor does it.
+	FString Wish = TEXT("cpu");
 	FParse::Value(FCommandLine::Get(), TEXT("PeakBricks="), Wish);
 	if (Wish == TEXT("off"))
 	{
@@ -87,8 +87,8 @@ bool FPeakBricks::Choose()
 	const bool bSmall = FPaths::FileExists(Small), bLarge = FPaths::FileExists(Large);
 	Card = UE::NNE::GetRuntime<INNERuntimeGPU>(TEXT("NNERuntimeORTDml"));
 	Processor = UE::NNE::GetRuntime<INNERuntimeCPU>(TEXT("NNERuntimeORTCpu"));
-	bCard = Wish != TEXT("cpu") && Card.IsValid() && (bSmall || bLarge);
-	// A processor needs seconds for the small one.
+	bCard = Wish == TEXT("gpu") && Card.IsValid() && (bSmall || bLarge);
+	// On a processor the small one is slow or wrong.
 	if (!bCard && !(Processor.IsValid() && bLarge))
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Peak: MotionBricks is off. In %s: small model %d, large model %d. Runtimes: card %d, processor %d."), *Folder, bSmall, bLarge,

@@ -17,7 +17,7 @@ class IModelInstanceRunSync;
 }
 
 /**
- * Runs NVIDIA's motion model MotionBricks for the invaders, see Core/Bricks.h, on its own thread and on the graphics card.
+ * Runs NVIDIA's motion model MotionBricks for the invaders, see Core/Bricks.h, on its own thread, on the processor.
  * The model is a file beside the game and not in the repository, see Content/Motion/README.md. Without it, or on a
  * computer that can't run it, nobody asks and the invaders move by their takes.
  */
@@ -50,7 +50,7 @@ private:
 	bool Solve(PeakCore::BrickAsk& Question, PeakCore::BrickAnswer& Answer);
 
 	FString File;
-	bool bCard = true;
+	bool bCard = false;
 	UNNEModelData* Data = nullptr; // rooted while the model is built
 	TWeakInterfacePtr<INNERuntimeGPU> Card;
 	TWeakInterfacePtr<INNERuntimeCPU> Processor;

@@ -232,6 +232,7 @@ private:
 		Sprinting = Wish.Sprint && condition.CanSprint && Ahead > 0.5 && !low && !Wish.Aim;
 		Breath.Update(Sprinting && Speed() > Pace::Jog, dt);
 		TopSpeed = low ? GuardLegs::Crouch : Sprinting ? GuardLegs::Run : GuardLegs::Walk * (Ahead < -0.1 ? 0.75 : 1.0);
+		TopSpeed = std::min(TopSpeed, Moves.Fastest());
 		TopSpeed *= condition.MoveSpeed * Lerp(1.0, 0.6, Ads);
 		TopSpeed *= 1.0 - 0.45 * condition.Limp * std::max(std::sin(Pose.StridePhase) * (condition.LimpSide < 0.0 ? -1.0 : 1.0), 0.0);
 	}

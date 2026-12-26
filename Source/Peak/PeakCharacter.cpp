@@ -678,6 +678,7 @@ void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Conditi
 	{
 		Speed = bLow ? GuardLegs::Crouch : bSprinting ? GuardLegs::Run : GuardLegs::Walk * (Intent.Move.X < -0.1 ? 0.75 : 1.0);
 	}
+	Speed = bMoves ? FMath::Min(Speed, Moves.Fastest()) : Speed;
 	Speed *= Condition.MoveSpeed * FMath::Lerp(1.0, 0.6, Ads);
 	// A hurt leg takes short, quick steps: the body lurches while the weight is on it.
 	Speed *= 1.0 - 0.45 * Condition.Limp * FMath::Max(FMath::Sin(Pose.StridePhase) * (Condition.LimpSide < 0.0 ? -1.0 : 1.0), 0.0);
