@@ -3627,7 +3627,7 @@ private:
 			if (!held)
 			{
 				gone[i] = 1;
-				if (b.Prop >= 0)
+				if (b.Prop >= 0 && b.Prop != Unseen) // that set holds boxes from all over the map
 				{
 					sets.insert(b.Prop);
 				}
