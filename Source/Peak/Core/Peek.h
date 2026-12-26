@@ -488,6 +488,38 @@ private:
 };
 
 /**
+ * How far up a gun is raised follows from the room along the aim. That is not the room its muzzle finds up there: looking down
+ * tips it forwards, and a lean beside a slanted wall takes it aside to where the wall is nearer. So it goes up more steeply
+ * for who looks down, and is drawn back by what is still missing, measured at the muzzle itself. Fed once a frame.
+ */
+class MuzzleRoom
+{
+public:
+	static constexpr double FeelsFrom = 40.0; // this far behind the muzzle, along the aim
+
+	/** UpDeg as WeaponMotion::UpDeg. Elsewhere is 1 with the gun at an edge or over low cover, where others look after it. Free is a line trace along the aim from there, at least Length() long. */
+	void Update(double upDeg, double viewPitchDeg, double elsewhere, double freeCm, double dt)
+	{
+		constexpr double Most = 18.0;
+		Here = 1.0 - elsewhere;
+		const double up = Ramp(upDeg, 8.0, 50.0);
+		Steeper = MoveTowards(Steeper, .7 * Clamp(-viewPitchDeg, 0.0, 40.0) * up, 200.0 * dt);
+		const double need = upDeg > 8.0 ? Clamp(FeelsFrom + BackCm() + Margin - freeCm, 0.0, Most) : 0.0;
+		const double most = PeekTuning::HandCmPerSecond * dt;
+		Back += Clamp((need - Back) * (1.0 - std::exp(-25.0 * dt)), -most, most);
+		Back = need <= 0.0 && Back < .02 ? 0.0 : Back;
+	}
+	double Length() const { return FeelsFrom + BackCm() + Margin + 1.0; }
+
+	double BackCm() const { return Back * Here; }
+	double UpDeg() const { return Steeper * Here; }
+
+private:
+	static constexpr double Margin = 1.5;
+	double Back = 0.0, Steeper = 0.0, Here = 1.0;
+};
+
+/**
  * Behind cover lower than a standing man: how much of the crouch is left when somebody who aims comes up just far
  * enough to shoot over it, also while leaning, which lowers the head. 1 stays down.
  */

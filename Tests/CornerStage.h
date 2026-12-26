@@ -62,6 +62,7 @@ struct Carrier
 	CornerPeek Peek;
 	CornerCarry Way;
 	EdgeWait Waits;
+	MuzzleRoom Tip;
 	WeaponMotion Handling;
 	double Ads = 0.0, Lean = 0.0, Side = 13.0;
 	Vec3 Velocity;
@@ -153,6 +154,8 @@ struct Carrier
 		Way.Update(top.Near() ? top.Settled() : Peek.Settled(), top.Near() || Peek.Near(), top.Near() ? top.RoomFor(1e6) : Peek.RoomFor(1e6), reach, given, closing, spec.MuzzleForwardCm, dt);
 		Waits.Update((eye + aside + canted.Turn(carry)).y, !still || room >= reach, Handling.Fits(), dt);
 		aside.y += Waits.AsideCm();
+		const bool raised = Plays && Handling.UpDeg() > 8.0;
+		Tip.Update(raised ? Handling.UpDeg() : 0.0, View, std::max(Peek.Holding(), top.Share()), raised ? Around(Muzzle - bore * MuzzleRoom::FeelsFrom, bore, Tip.Length()) : 1e6, dt);
 		GunInput now;
 		now.Wanted = Id;
 		now.AimAlpha = Ads;
@@ -165,8 +168,8 @@ struct Carrier
 		now.KickScale = KickHeld();
 		now.Side = hand;
 		const ShapeFrame held = CarriedOver(Handling.Update(now, dt).Gun, Id, Change, Peek.Holding());
-		const ShapeFrame dip = TurnedFrame({}, {Way.DipDeg, 0, Waits.RollDeg(Lean)});
-		Grip = eye + aside + canted.Turn(carry + turned.Turn(held.Origin - Vec3{Way.BackCm, 0, 0} - carry));
+		const ShapeFrame dip = TurnedFrame({}, {Way.DipDeg + Tip.UpDeg(), 0, Waits.RollDeg(Lean)});
+		Grip = eye + aside + canted.Turn(carry + turned.Turn(held.Origin - Vec3{Way.BackCm + Tip.BackCm(), 0, 0} - carry));
 		const auto held3 = [&](const Vec3& axis) { return canted.Turn(turned.Turn(dip.Turn(axis))); };
 		Gun = {Grip, held3(held.X), held3(held.Y), held3(held.Z)};
 		Aside = aside.y;

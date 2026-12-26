@@ -858,6 +858,8 @@ public:
 	double RoomCm() const { return Space.At; }
 	/** It is up, or drawn back, as far as the room that was given last asks for. */
 	bool Fits() const { return Pitch > Meant - 4.0 && Back > MeantBack - 2.0; }
+	/** Raised by so much for want of room. */
+	double UpDeg() const { return Pitch; }
 	/** How far a lean puts the muzzle of a raised gun beside the grip, cm to the right: it must be past an edge as well before it comes down. */
 	double LeansOver(double leanDeg) const { return GetWeapon(Now).MuzzleForwardCm * std::sin(Pitch * DegToRad) * std::sin(leanDeg * DegToRad); }
 	/** How much of the way to the eye it may go: 1 when it is level, 0 when it is raised in front of a wall. */
