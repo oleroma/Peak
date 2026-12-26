@@ -233,6 +233,19 @@ void TestRoutesAreWide(const CityLayout& city)
 	}
 	EXPECT(nodes == 26);
 }
+
+void TestFirstSquad()
+{
+	EXPECT(FirstSquad::Comes(3, 1) == 3 && FirstSquad::Comes(1, 1) == 1); // one death is a lesson
+	int left = 3, deaths = 0;
+	while (left > 0 && deaths < 20)
+	{
+		const int next = FirstSquad::Comes(left, ++deaths);
+		EXPECT(next <= left && FirstSquad::Waits(deaths + 1) >= FirstSquad::Waits(deaths));
+		left = next;
+	}
+	EXPECT(deaths >= 4 && deaths <= 6); // whoever never hits anybody gets past all the same
+}
 }
 
 int main()
@@ -242,5 +255,6 @@ int main()
 	TestGuard(city);
 	TestCover(city);
 	TestRoutesAreWide(city);
+	TestFirstSquad();
 	return Report();
 }
