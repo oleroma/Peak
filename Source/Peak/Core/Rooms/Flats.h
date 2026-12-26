@@ -363,7 +363,7 @@ inline void SecondLivingRoom(RoomKit& r)
 inline void SecondKitchen(RoomKit& r)
 {
 	RoomLook look;
-	look.Walls = "PaintSage";
+	look.Walls = "PaintBlueGrey"; // against the warm lamps
 	look.Floor = "FloorTerracotta";
 	look.SkirtingHigh = 9;
 	look.Cornice = "PaintWhite";
@@ -421,7 +421,7 @@ inline void SecondKitchen(RoomKit& r)
 	r.On(board, "Interior/BooksRowD", 50, 36, 94);
 	r.On(board, "Interior/FruitBowl", 4, 24, 94, 40, {0.8, 0.8, 0.8});
 	r.Hang("Props/PictureRouen", -268, 394, 182, Way::West);
-	r.CeilingLamp("Interior/CeilingLampFlat", -330, 318);
+	r.Below("Interior/CeilingLampFlatOff", -330, 318); // it was evening: only the small lamps are on
 	const Frame trolley = r.Stand("Interior/ServingTrolley", -504, 20, Way::North);
 	r.On(trolley, "Interior/BottlesRow", -8, 0, 88);
 	r.On(trolley, "Interior/GlassWine", 26, 6, 88);
@@ -438,7 +438,7 @@ inline void SecondKitchen(RoomKit& r)
 	r.Hang("Interior/MirrorRound", -6.5, -108, 164, Way::South);
 	r.Put("Props/Plant", -46, 350, Way::West);
 	r.Hang("Interior/SwitchDouble", -6, -176, 106, Way::South);
-	r.CeilingLamp("Interior/CeilingLampFlat", -300, -120);
+	r.Below("Interior/CeilingLampFlatOff", -300, -120);
 
 	// They took nothing with them.
 	r.Put("Interior/ShoesChild", -60, -170, Way::North, 30);
