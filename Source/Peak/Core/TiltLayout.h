@@ -131,18 +131,18 @@ inline void CityLayout::BuildTiltedFlats()
 
 	RoomKit kit = KitFor(Region::Wreck, K);
 	// The living room swung back until it stands almost straight: one looks out of it at a building that leans.
-	LooseShell living{Rolled(Place(g, {0, 1098, 6}, 0.0), -14.5, 0.0), 700, 500, 260, {0, 0, 0, 0}, {250, 250, 190, 250}, 125, false, "WallpaperLeaves", "FloorOak", "PlasterCracked"};
+	LooseShell living{Rolled(Place(g, {0, 1098, 6}, 0.0), -14.5, 0.0), 700, 500, 260, {0, 0, 0, 0}, {250, 250, 190, 250}, 125, false, "WallpaperLeaves", "FloorOak", "BlockworkBare"};
 	living.At.Origin = living.At.ToWorld({0, -living.Deep * 0.5, 0});
 	living.Doors[0] = living.Doors[1] = living.Deep * 0.5 - 66;
 	living.Doors[2] = living.Doors[3] = None;
 	AddLooseShell(living, kit);
 	// The corridor rolled over: the floor and one wall are a gutter now.
-	LooseShell gutter{Rolled(Place(g, {-890, 365, 4}, 0.0), 0.0, 15.0), 230, 520, 236, {None, None, 0, 0}, {236, 236, 236, 236}, 216, true, "PaintSage", "CarpetHotel", "GypsumBroken"};
+	LooseShell gutter{Rolled(Place(g, {-890, 365, 4}, 0.0), 0.0, 15.0), 230, 520, 236, {None, None, 0, 0}, {236, 236, 236, 236}, 216, true, "PaintSage", "CarpetHotel", "BlockworkBare"};
 	gutter.At.Origin = gutter.At.ToWorld({-gutter.Wide * 0.5, 0, 0});
 	gutter.Doors[2] = gutter.Doors[3] = 0.0;
 	AddLooseShell(gutter, kit);
 	// The office twisted and slid on towards the low corner.
-	LooseShell office{Rolled(Place(g, {640, -880, 52}, 20.0 * DegToRad), 14.0, 0.0), 430, 380, 250, {-45, -45, None, None}, {236, 236, 236, 180}, 240, false, "PaintOffice", "CarpetOfficeTiles", "GypsumBroken"};
+	LooseShell office{Rolled(Place(g, {640, -880, 52}, 20.0 * DegToRad), 14.0, 0.0), 430, 380, 250, {-45, -45, None, None}, {236, 236, 236, 180}, 240, false, "PaintOffice", "CarpetOfficeTiles", "PlasterPeeling"};
 	AddLooseShell(office, kit);
 	for (const LooseShell* s : {&living, &gutter, &office})
 	{
