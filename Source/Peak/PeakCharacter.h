@@ -143,6 +143,10 @@ public:
 	bool GunAtShoulder() const { return Across.AtShoulder(); }
 	/** What the hands feel of where a gun round a corner points. Only of the player. */
 	const PeakCore::HandLine& FeltAim() const { return Felt; }
+	/** The gun as it is drawn now, for its outline round a corner. */
+	PeakCore::WeaponId GunShown() const { return ShownGun; }
+	const PeakCore::GunPose& GunPosed() const { return Handling.Pose(); }
+	FTransform GunPlace() const;
 	/** The way a bullet leaves the barrel now, before it spreads. */
 	FVector BoreDirection() const;
 	/** How the body moves: velocity, acceleration, distance walked, phase of the steps, feet that landed this frame, landing. */
