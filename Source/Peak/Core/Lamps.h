@@ -155,7 +155,7 @@ struct SimpleLamp
 inline SimpleLamp SimpleOf(const LampLight& light)
 {
 	const double cone = light.Form == LampLight::Shape::Bulb ? 0.0 : light.DoorLength > 0.0 ? 58.0 : 76.0;
-	return {14.0 * std::sqrt(light.Candela / ShadeCandela), Clamp(light.Reach * 0.5, 90.0, 330.0), cone};
+	return {8.0 * std::sqrt(light.Candela / ShadeCandela), Clamp(light.Reach * 0.5, 90.0, 330.0), cone};
 }
 
 /** The light that a room throws back at people, as a multiple of FillLight in Tactics.h, which is made for the simple lamps. Real ones are that much stronger. */
