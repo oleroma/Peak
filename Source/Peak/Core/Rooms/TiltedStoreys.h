@@ -73,7 +73,21 @@ inline void LayTiltedRooms(RoomKit& r, std::initializer_list<TiltedRoom> rooms)
 		}
 		r.OnCeiling(number % 2 ? "Marks/CrackA" : "Marks/CrackB", x + 60, y - 40, 320, 240, turn, 0.8);
 		r.OnFloor("Marks/DustSpread", x - 40, y + 30, 320, 260, turn, 0.8);
-		r.Put(number % 2 ? "Interior/PlasterChunks" : "Interior/PlasterSheet", x + 70, y - 60, Way::East, turn);
+		// Small things all over the floor, more of them towards the low side: nothing here fell in only one place.
+		for (double u = t.X0 + 95; u < t.X1 - 60; u += 165)
+		{
+			for (double v = t.Y0 + 95; v < t.Y1 - 60; v += 165)
+			{
+				const double across = r.Some(-60.0, 60.0), along = r.Some(-60.0, 60.0), pick = r.Some(0.0, 1.0), way = r.Some(0.0, 360.0);
+				const double low = ((u - t.X0) / (t.X1 - t.X0) + (t.Y1 - v) / (t.Y1 - t.Y0)) * 0.5;
+				if (!r.IsSolid(u + across, v + along, -5) || r.IsSolid(u + across, v + along, 60) || pick > 0.35 + 0.5 * low)
+				{
+					continue;
+				}
+				static constexpr const char* Small[] = {"Interior/PlasterChunks", "Interior/PapersLoose", "Interior/PlasterSheet", "Interior/GlassShards", "Interior/PapersLoose", "Interior/PlasterChunks", "Interior/BookFaceDown", "Interior/CeilingPanelBroken", "Interior/BottleWater"};
+				r.Put(Small[static_cast<size_t>(way * 7.0) % 9], u + across, v + along, Way::East, way);
+			}
+		}
 		++number;
 	}
 }
