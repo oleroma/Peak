@@ -5858,6 +5858,7 @@ private:
 	void BuildTiltedFlats();
 	void BuildTopStoreys(); // in TopStoreys.h, as far as BuildCrossings
 	void ClimbShaft(int k);
+	void WalkSlab(const Frame& slab, double length, Region where, int k);
 	void HangAcross(int k, double y, double foot, double top);
 	void Shut(const Passage& p);
 	void BuildCrossings();

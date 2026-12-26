@@ -16,10 +16,7 @@ inline void CityLayout::HangAcross(int k, double y, double foot, double top)
 	slab.Y = g.Y * way;
 	slab.Z = Cross(slab.X, slab.Y);
 	AddSlab(slab, Exact::Hypot(run, StoreyHeight), Tile * 0.5 - 30.0, Surface::DarkConcrete);
-	for (const double t : {0.06, 0.5, 0.94})
-	{
-		AddNode(g.ToWorld({foot + way * run * t, y, StoreyHeight * t}), Region::Wreck, k);
-	}
+	WalkSlab(slab, Exact::Hypot(run, StoreyHeight), Region::Wreck, k);
 }
 
 inline void CityLayout::BuildTopStoreys()

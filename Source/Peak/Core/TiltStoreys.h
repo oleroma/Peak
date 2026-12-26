@@ -4,6 +4,7 @@
 
 #include "TiltLayout.h"
 #include "Rooms/TiltedStoreys.h"
+#include "WayPoints.h"
 
 namespace PeakCore
 {
@@ -86,6 +87,21 @@ inline void CityLayout::OpenCrack()
 	Hide(made);
 }
 
+/** Points on a slab one walks on and just before its ends, in three rows: where it leans, a body keeps to one side. */
+inline void CityLayout::WalkSlab(const Frame& slab, double length, Region where, int k)
+{
+	const Vec3 up = FrameOf(where, k).Z, along = Normalized(slab.X - up * Dot(slab.X, up));
+	for (const double aside : {-85.0, 0.0, 85.0})
+	{
+		for (const double t : {0.05, 0.28, 0.5, 0.72, 0.95})
+		{
+			AddNode(slab.ToWorld({length * t, aside, 0}), where, k);
+		}
+		AddNode(slab.ToWorld({0, aside, 0}) - along * 70.0, where, k);
+		AddNode(slab.ToWorld({length, aside, 0}) + along * 70.0, where, k + 1);
+	}
+}
+
 /** Hangs two tiles of the storey above down to this one, along y: from its foot upwards. */
 inline void CityLayout::HangTilted(int k, double x, double foot, double top, Region where)
 {
@@ -98,10 +114,7 @@ inline void CityLayout::HangTilted(int k, double x, double foot, double top, Reg
 	slab.Y = g.X * -way;
 	slab.Z = Cross(slab.X, slab.Y);
 	AddSlab(slab, Exact::Hypot(run, StoreyHeight), Tile * 0.5 - 30.0, Surface::DarkConcrete);
-	for (const double t : {0.06, 0.5, 0.94})
-	{
-		AddNode(g.ToWorld({x, foot + way * run * t, StoreyHeight * t}), where, k);
-	}
+	WalkSlab(slab, Exact::Hypot(run, StoreyHeight), where, k);
 }
 
 /** Points to walk on all over a storey. Those nobody gets to drop out when they are joined. */
@@ -337,8 +350,9 @@ inline void CityLayout::BuildLowStorey()
 	const Frame g = FloorOf(Region::Wreck, K);
 	OpenTilted(K, true);
 	DropHangingSlab(K - 1); // it ended in the rubble of the street
-	TakeTiles(K, 400, 800, 0, 800);
-	HangTilted(K - 1, 572, 40, 800);
+	TakeTiles(K, 400, 800, 0, 1200);
+	Add(g, {400, 865, -SlabThickness}, {800, 1200, 0}, Surface::Concrete);
+	HangTilted(K - 1, 572, 185, 865); // clear of the heap in the street, which reaches in here
 	AddCollapse(g, {60, -1170, 0}, {330, -420, 0}, 703);
 	AddFire(g.ToWorld({20, -700, 0}), 60);
 	AddWall(g, true, 380, -1175, -420);
@@ -346,7 +360,7 @@ inline void CityLayout::BuildLowStorey()
 	AddWall(g, false, 40, -1175, -420, {{-960, 240}});
 	AddWall(g, false, 640, -1175, -400, {{-950, 220}, {-590, 210}});
 	AddWall(g, true, -400, 430, 1175, {{615, 210}, {930, 220}});
-	AddWall(g, true, 396, 0, 1175, {{905, 240}});
+	AddWall(g, true, 396, 0, 1175, {{950, 220}});
 	AddWall(g, false, -8, 400, 1175);
 	AddWall(g, true, 812, 0, 1175);
 	BentRoom gutter{Rolled(Place(g, {-930, 340, 8}, 0.0), 0.0, 13.0), 236, 500, 240, {None, None, 0, 0}, {240, 240, 240, 240}, 220, true, "PaintBlueGrey", "FloorTilesGrey", "PlasterPeeling",
@@ -405,6 +419,10 @@ inline void CityLayout::BuildTiltedStoreys()
 	BuildLowStorey();
 	BuildStreetStorey();
 	BuildTiltedShaft();
+	for (const WayPoint& p : WayPoints)
+	{
+		AddNode(FloorOf(Region::Wreck, p.Storey).ToWorld({p.X, p.Y, p.Z}), Region::Wreck, p.Storey);
+	}
 	Stage = Moment::Always;
 }
 }
