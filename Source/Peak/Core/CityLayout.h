@@ -6027,6 +6027,7 @@ private:
 	std::vector<std::pair<PropKind, Frame>> Pictures; // hung so far, and where
 	int SetCount = 0;
 	std::unordered_map<int, int> SetSizes; // boxes in each set when it was made
+	std::vector<int> BentTiles; // storey, i, j: where BentLayout.h lays the floor of Cedar
 	int Unseen = -1; // the set of all boxes behind the models in Outdoor
 	std::unordered_set<int> Furnished; // storeys that a kit dressed, as 100 times the tower plus the storey
 };

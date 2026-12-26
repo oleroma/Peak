@@ -211,7 +211,7 @@ inline void CityLayout::BuildCrackStorey()
 	AddWall(g, false, 420, -1175, -400, {{-800, 220}});
 	AddWall(g, true, 400, 480, 1175, {{960, 230}});
 	BentRoom room{Rolled(Place(g, {-20, 850, 22}, -24.0 * DegToRad), -12.0, 0.0), 520, 460, 250, {0, 0, None, None}, {250, 210, 250, 120}, 214, false, "PaintSage", "FloorOak", "PlasterPeeling",
-		-400, 400, 400, 1200, {false, false, true, false}, "FloorOak"};
+		-800, 400, 800, 1200, {false, false, true, false}, "FloorOak"};
 	TakeBent(K, room);
 	RoomKit kit = KitFor(Region::Wreck, K);
 	AddBentRoom(K, room, kit, 910);
@@ -243,7 +243,7 @@ inline void CityLayout::BuildHeapStorey()
 		-1200, -400, -800, 400, {true, false, false, false}, "FloorOak"};
 	TakeBent(K, side);
 	BentRoom bed{Rolled(Place(g, {10, 850, 26}, 14.0 * DegToRad), -13.0, 0.0), 560, 460, 250, {-20, -20, None, None}, {250, 250, 190, 120}, 214, false, "WallpaperLeaves", "CarpetHotel", "PlasterPeeling",
-		-400, 400, 400, 1200, {false, false, false, true}, "FloorOak"};
+		-800, 400, 800, 1200, {false, false, false, true}, "FloorOak"};
 	TakeBent(K, bed);
 	RoomKit kit = KitFor(Region::Wreck, K);
 	AddBentRoom(K, side, kit, 710);
@@ -272,10 +272,10 @@ inline void CityLayout::BuildCorridorStorey()
 	AddWall(g, true, -400, 430, 1175, {{690, 220}});
 	AddWall(g, true, 390, 800, 1175, {{960, 220}});
 	BentRoom gutter{Rolled(Place(g, {-30, -1012, 6}, 0.0), 12.0, 0.0), 640, 236, 240, {0, 0, None, None}, {240, 240, 240, 240}, 226, true, "PaintSage", "CarpetHotel", "PlasterPeeling",
-		-400, -1200, 400, -800, {false, false, false, true}, "CarpetHotel"};
+		-800, -1200, 800, -400, {false, false, false, true}, "CarpetHotel"};
 	TakeBent(K, gutter);
 	BentRoom room{Rolled(Place(g, {-20, 850, 24}, 34.0 * DegToRad), -10.0, 0.0), 470, 430, 250, {-20, -20, None, None}, {250, 200, 250, 110}, 214, false, "PaintWarm", "FloorOak", "PlasterPeeling",
-		-400, 400, 400, 1200, {false, false, true, false}, "FloorOak"};
+		-800, 400, 800, 1200, {false, false, true, false}, "FloorOak"};
 	TakeBent(K, room);
 	RoomKit kit = KitFor(Region::Wreck, K);
 	AddBentRoom(K, gutter, kit, 510);
@@ -322,8 +322,8 @@ inline void CityLayout::BuildLowStorey()
 	const Frame g = FloorOf(Region::Wreck, K);
 	OpenTilted(K, true);
 	DropHangingSlab(K - 1); // it ended in the rubble of the street
-	TakeTiles(K, 400, 800, 0, 1200);
-	HangTilted(K - 1, 572, 90, 890);
+	TakeTiles(K, 400, 800, 0, 800);
+	HangTilted(K - 1, 572, 40, 800);
 	AddCollapse(g, {60, -1170, 0}, {330, -420, 0}, 703);
 	AddFire(g.ToWorld({20, -700, 0}), 60);
 	AddWall(g, true, 380, -1175, -420);
@@ -331,21 +331,20 @@ inline void CityLayout::BuildLowStorey()
 	AddWall(g, false, 40, -1175, -420, {{-960, 240}});
 	AddWall(g, false, 640, -1175, -400, {{-950, 220}, {-590, 210}});
 	AddWall(g, true, -400, 430, 1175, {{615, 210}, {930, 220}});
-	AddWall(g, true, 396, 0, 1175, {{800, 230}});
+	AddWall(g, true, 396, 0, 1175, {{905, 240}});
 	AddWall(g, false, -8, 400, 1175);
 	AddWall(g, true, 812, 0, 1175);
 	BentRoom gutter{Rolled(Place(g, {-930, 340, 8}, 0.0), 0.0, 13.0), 236, 500, 240, {None, None, 0, 0}, {240, 240, 240, 240}, 220, true, "PaintBlueGrey", "FloorTilesGrey", "PlasterPeeling",
 		-1200, 0, -400, 800, {false, true, false, false}, "FloorTilesGrey"};
 	TakeBent(K, gutter);
 	BentRoom steep{Rolled(Place(g, {-45, 850, 24}, -20.0 * DegToRad), 9.0, 0.0), 520, 440, 250, {-20, -20, None, None}, {250, 220, 250, 120}, 216, false, "PaintWarm", "FloorOak", "PlasterPeeling",
-		-400, 400, 400, 1200, {false, false, true, false}, "FloorOak"};
+		-800, 400, 400, 1200, {false, false, true, false}, "FloorOak"};
 	TakeBent(K, steep);
 	RoomKit kit = KitFor(Region::Wreck, K);
 	AddBentRoom(K, gutter, kit, 310);
 	WalkThrough(gutter, K, true, 45);
 	AddBentRoom(K, steep, kit, 320);
 	WalkThrough(steep, K, false, -40);
-	FillMiddle(K, 83, false, 1);
 	WalkTilted(K);
 }
 
