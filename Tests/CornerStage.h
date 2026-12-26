@@ -12,7 +12,7 @@ namespace PeakCore
 struct Block { Vec3 Low, High; };
 
 /** The boxes seen by who looks past them at an angle: turned about an upright line. */
-struct Turning
+struct TurnedStage
 {
 	double Deg = 0.0;
 	Vec3 About;
@@ -25,7 +25,7 @@ struct World
 {
 	std::vector<Block> Blocks;
 	double Plane = 1e9, SlantDeg = 0.0; // and a long wall this far off, square to the view or turned
-	Turning Turned{};
+	TurnedStage Turned{};
 
 	double Behind(const Vec3& p) const { return p.x * std::cos(SlantDeg * DegToRad) + p.y * std::sin(SlantDeg * DegToRad) - Plane; }
 	double operator()(const Vec3& from, const Vec3& dir, double length) const
