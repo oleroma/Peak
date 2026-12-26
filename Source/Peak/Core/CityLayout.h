@@ -5839,7 +5839,7 @@ private:
 		bandage({-670, 640}, 0);
 
 		stop("living rooms", "Keep going down.", Region::Wreck, TiltedStorey, Tension::Uneasy, {620, 985}, {-300, 960}, {-600, 60});
-		crew(M4A1, {-859, 909}, {-300, 1000}, {-600, 560}, {60, -480});
+		crew(M4A1, {-954, 380}, {10, 700}, {-927, 628}, {60, -480});
 		rounds(M4A1, 10, {700, 1000}, 0);
 
 		stop("heap", "Down through the lift shaft.", Region::Wreck, 7, Tension::Fight, {-600, -900}, {-260, -300}, {640, 110});
