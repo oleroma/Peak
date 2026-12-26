@@ -2,6 +2,7 @@
 
 #include "Components/SpotLightComponent.h"
 #include "Core/CityLayout.h"
+#include "Core/Encounters.h"
 #include "Engine/World.h"
 #include "PeakBot.h"
 #include "PeakCharacter.h"
@@ -18,9 +19,7 @@ namespace PeakOpeningRules
 constexpr double WalkHintAfter = 5.0;    // for whoever has not found out how to walk
 constexpr double AmbushAfter = 7.0;      // seconds with the gun before he comes anyway
 constexpr double AmbushDistance = 430.0; // from the doorway
-constexpr int32 SquadSize = 3;
 constexpr double SquadComes = 4.0;       // after the shot
-constexpr double SquadWaits = 4.0;       // longer after a new life, to find a corner first
 constexpr double SquadSprint = 3000.0;   // the shortest way they have to run, long enough to hear them come
 constexpr double AlarmEnds = 75.0;
 constexpr double StoreyHeight = CityLayout::StoreyHeight;
@@ -227,7 +226,15 @@ void APeakOpening::Restart(APeakCharacter& Player)
 	{
 		NextOrder = NextShout = 0.0;
 		bClose = false;
-		Clock = -PeakOpeningRules::SquadWaits;
+		SquadLeft = FirstSquad::Comes(SquadLeft, ++SquadKills);
+		Clock = -FirstSquad::Waits(SquadKills);
+		if (SquadLeft <= 0)
+		{
+			Stage = EStage::Over;
+			Clock = 0.0;
+			Story->SetGoal(TEXT("Get down to the street."));
+			ClearCheckpoint(Player);
+		}
 		return; // only the others come again
 	}
 	Remove(Guard);
@@ -453,7 +460,7 @@ void APeakOpening::SpawnSquad(const APeakCharacter& Player)
 		}
 	}
 	Starts.Sort([](const FStart& A, const FStart& B) { return A.Length < B.Length; });
-	static constexpr WeaponId Guns[PeakOpeningRules::SquadSize] = {WeaponId::M4A1, WeaponId::MP5A3, WeaponId::M4A1};
+	static constexpr WeaponId Guns[FirstSquad::Size] = {WeaponId::M4A1, WeaponId::MP5A3, WeaponId::M4A1};
 	for (const FStart& Start : Starts)
 	{
 		if (Squad.Num() >= SquadLeft)
