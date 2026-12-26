@@ -1,4 +1,4 @@
-"""Builds the people of the game: the armed guard, the player's own arms and legs, and two guests.
+"""Builds the people of the game: the armed invader, the player's own arms and legs, and two guests.
 
     pip install bpy numpy scipy pillow
     python Tools/assets/build_people.py --sources DIR [--work DIR] [--only GuestMan GuestWoman] [--fresh]

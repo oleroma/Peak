@@ -616,16 +616,16 @@ def plans():
 
     first, heavy, light = suit("Crew", GRAPHITE, GRAPHITE, BROWN, RANGER, OLIVE, BLACK), suit("CrewHeavy", SLATE, SLATE, BLACK, TAN, TAN), suit("CrewBrown", (.105, .082, .056), (.030, .031, .033), BROWN, BLACK, BLACK, BLACK)
     return {
-        "Crew": dict(title="Armed guard with ear protection", use=["tac", "swat"], iris=(.040, .058, .066), plan={**first, "CrewHead": capped(OLIVE, BLACK, (.80, .72, .66)) + [band(OLIVE), ("tac", 6, [7], Dye(1024), (0, 1024))]}),
-        "CrewDark": dict(title="Armed guard with night vision", use=["swat"], iris=(.038, .066, .085), plan={
+        "Crew": dict(title="Armed invader with ear protection", use=["tac", "swat"], iris=(.040, .058, .066), plan={**first, "CrewHead": capped(OLIVE, BLACK, (.80, .72, .66)) + [band(OLIVE), ("tac", 6, [7], Dye(1024), (0, 1024))]}),
+        "CrewDark": dict(title="Armed invader with night vision", use=["swat"], iris=(.038, .066, .085), plan={
             "CrewDarkCloth": [("swat", 6, [6], Dye(2048, [(whole, BLACK, .6, .1)], dust=.2, rough=[(whole, .90), (lambda colour, place, part: (place[..., 2] > 98) & (np.abs(place[..., 1]) < 21), .70)], calm=62), (0, 0))],
             "CrewDarkHead": helmeted(BLACK, BLACK, (.70, .60, .54)) + [("swat", 7, [7], Dye(1024, [(whole, BLACK, 1, 0)], rough=.75), (1024, 1024))],
             "CrewDarkGear": [("swat", 0, [0], Dye(1024, [(whole, BLACK, .8, 0)], weave=.1, dust=.25, rough=.45), (0, 0)), ("swat", 5, [5], Dye(1024), (1024, 0)), eyes]}),
-        "CrewCamo": dict(title="Armed guard in camouflage", use=["forest"], plan={
+        "CrewCamo": dict(title="Armed invader in camouflage", use=["forest"], plan={
             "CrewCamoAll": [("forest", 0, [1, 2], Dye(2048, [(whole, (.056, .058, .052), 1.0, .45)], dust=.3, rough=[(whole, .92), (vest, .70), (low, .50), (hard, .52)]), (0, 0)), ("forest", 1, [0], glass, (4, 4))],
             "CrewCamoGloves": [("gloves", 0, [0], Dye(1024, [(whole, (.070, .066, .046), .8, .25)], weave=0, worn=.5), (0, 0))]}),
-        "CrewHeavy": dict(title="Armed guard with a helmet", use=["tac", "swat"], girth=1.05, iris=(.045, .024, .012), plan={**heavy, "CrewHeavyHead": helmeted(TAN, SLATE, (.50, .37, .29)) + [eyes, band(TAN)]}),
-        "CrewBrown": dict(title="Armed guard with a cap", use=["tac", "swat"], iris=(.048, .042, .020), girth=.96, plan={**light, "CrewBrownHead": capped(BLACK, (.105, .082, .056), (.48, .38, .31)) + [band(BLACK)]}),
+        "CrewHeavy": dict(title="Armed invader with a helmet", use=["tac", "swat"], girth=1.05, iris=(.045, .024, .012), plan={**heavy, "CrewHeavyHead": helmeted(TAN, SLATE, (.50, .37, .29)) + [eyes, band(TAN)]}),
+        "CrewBrown": dict(title="Armed invader with a cap", use=["tac", "swat"], iris=(.048, .042, .020), girth=.96, plan={**light, "CrewBrownHead": capped(BLACK, (.105, .082, .056), (.48, .38, .31)) + [band(BLACK)]}),
     }
 
 
