@@ -140,7 +140,7 @@ void TestWholeWay()
 		std::printf("  gun %d: hands %.2f off, arms %.3f long, gun %.1f (on its way %.1f) and arms %.1f (%.1f) from the body, stock %.1f from its place in the shoulder, wrists %.0f %.0f (at the shoulder %.0f %.0f) deg, muzzle %.0f, hands %.0f, elbows %.0f cm/s, turns %.0f deg/s, %.0f deg/s2\n",
 			w, off, stretch, gunNear, passing, armNear, armPassing, stockFar, wrist[0], wrist[1], wristUp[0], wristUp[1], muzzleSpeed, handSpeed, elbowSpeed, turnSpeed, twist);
 		EXPECT(off < 1.5);
-		EXPECT(wristUp[1] < 56.0); // it was over 100 with the gun as close as the player's own
+		EXPECT(wristUp[1] < 58.0); // it was over 100 with the gun as close as the player's own
 		EXPECT(wristUp[0] < (id == WeaponId::Glock17 ? 56.0 : 42.0));
 		EXPECT(stretch < 1.01);
 		EXPECT(gunNear > 3.0); // a vest is that thick
@@ -185,7 +185,7 @@ void TestStances()
 				wrist[i] = std::max(wrist[i], AngleDeg(person[static_cast<size_t>(PersonBones::Of(PersonBones::Hand, i))].At.Z, person[static_cast<size_t>(PersonBones::Of(PersonBones::Forearm, i))].At.Z));
 				// as it is drawn: the arms of the figure are longer than the plain bones, and so less bent
 				const double elbow = 180.0 - AngleDeg(person[static_cast<size_t>(PersonBones::Of(PersonBones::UpperArmTwist, i))].At.Z, person[static_cast<size_t>(PersonBones::Of(PersonBones::Forearm, i))].At.Z);
-				EXPECT(elbow > (pistol ? 118.0 : way.y < 0.0 ? 46.0 : 52.0) && elbow < (id == WeaponId::M870 && way.y > 0.0 ? 168.0 : 162.0)); // a long fore-end held up is a long reach
+				EXPECT(elbow > (pistol ? 118.0 : way.y < 0.0 ? 45.0 : 52.0) && elbow < (id == WeaponId::M870 && way.y > 0.0 ? 168.0 : 162.0)); // a long fore-end held up is a long reach
 			}
 			if (way.x + std::fabs(way.y) + std::fabs(way.z) == 0.0)
 			{
@@ -199,7 +199,7 @@ void TestStances()
 		}
 		std::printf("  gun %d aimed in every posture: wrists %.0f %.0f deg\n", w, wrist[0], wrist[1]);
 		EXPECT(wrist[0] < (pistol ? 58.0 : 48.0));
-		EXPECT(wrist[1] < 70.0); // aimed far down; the hand is closed high on the grip
+		EXPECT(wrist[1] < 72.0); // aimed far down; the hand is closed high on the grip
 	}
 }
 

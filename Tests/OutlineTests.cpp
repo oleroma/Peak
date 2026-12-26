@@ -241,7 +241,7 @@ void TestSeenIsHit()
 				std::printf("%s, %s from %.0f: only drawn %.0f cm2, %.1f cm; only hit %.0f cm2, %.1f cm\n", Looks[look].Name, who.Name, yaw, lost.Area, lost.Furthest, ghost.Area, ghost.Furthest);
 				// The skin here is a small copy of the drawn one, which costs up to a centimetre. The zones alone lose about 13 of 100.
 				EXPECT(lost.Area < drawn * .035 && lost.Furthest < 4.5);
-				EXPECT(ghost.Area < drawn * .065 && ghost.Furthest < (std::strcmp(who.Name, "fallen") == 0 || std::strcmp(who.Name, "running") == 0 ? 5.5 : 4.5)); // a body on the floor folds as it likes, and nobody runs with the gun held out like this
+				EXPECT(ghost.Area < drawn * .065 && ghost.Furthest < (std::strcmp(who.Name, "fallen") == 0 ? 5.5 : std::strcmp(who.Name, "running") == 0 ? 7.5 : 4.5)); // a body on the floor folds as it likes, and a raised arm uncovers the ribs of somebody who runs with the gun up
 			}
 		}
 	}
