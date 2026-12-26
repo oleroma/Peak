@@ -203,4 +203,53 @@ inline void FurnishCedar2(RoomKit& r)
 	HangOnNail(r, "Interior/PosterGym", -406, 540, 175, Way::South, 40);
 	r.Put("Interior/PaperStack", -560, 820, Way::East, 30);
 }
+
+/** The language school: three classrooms in the middle of a lesson, and the room where the teachers sat. */
+inline void FurnishCedar16(RoomKit& r)
+{
+	const Vec3 sand{0.62, 0.55, 0.40};
+	LayTiltedRooms(r, {
+		{0, -1200, 800, -420, "PaintSage", "FloorVinyl", "CeilingPanelsStained", "PanelOak", Glow::Cold, {School, Papers}, {30, 780}, {0, 0}, sand},
+		{-390, 120, 386, 800, "PaintClay", "FloorVinyl", "CeilingPanelsClean", "PanelOak", Glow::Cold, {School, Books}, {30, 370}, {130, 780}, sand},
+		{-1200, 240, -390, 800, "PaintBlueGrey", "FloorVinyl", "CeilingPanelsStained", "PanelOak", Glow::Dead, {School, Papers}, {-800, -400}, {250, 780}, sand},
+		{820, 0, 1200, 700, "PaintWarm", "CarpetOfficeTiles", "CeilingPanelsClean", nullptr, Glow::Warm, {Papers, Books}, {0, 0}, {440, 690}, sand},
+		{-1200, 800, 1200, 1200, "PaintWhite", "FloorTerrazzo", "CeilingPanelsStained", nullptr, Glow::Cold, {Papers, School}, {60, 700}, {0, 0}, NoCurtains},
+		{-1200, -1200, 0, 120, "PaintWhite", "FloorTerrazzo", "CeilingPanelsStained", nullptr, Glow::Dead, {Papers, School}, {-700, -180}, {0, 0}, NoCurtains},
+		{0, -420, 1200, 800, "PaintWhite", "FloorTerrazzo", "CeilingPanelsStained", nullptr, Glow::Cold, {Papers, School}, {0, 0}, {0, 0}, NoCurtains}});
+	LayTumbled(r, Cedar16());
+	r.Hang("Interior/BoardGreen", 6, -800, 150, Way::North);
+	r.Hang("Interior/BoardGreen", -384, 520, 150, Way::North);
+	r.Hang("Interior/BoardGreen", -396, 520, 150, Way::South);
+	HangOnNail(r, "Interior/PosterVerbs", 180, -426, 170, Way::West, 38);
+	HangOnNail(r, "Interior/PosterHello", 560, -426, 170, Way::West, 38);
+	HangOnNail(r, "Interior/PosterHello", 200, 126, 170, Way::East, 38);
+	HangOnNail(r, "Interior/PosterVerbs", -620, 246, 170, Way::East, 38);
+	HangOnNail(r, "Interior/PinboardWall", 300, 806, 155, Way::East, 30);
+	HangOnNail(r, "Interior/WallClockOffice", 500, 794, 220, Way::West, 12);
+}
+
+/** The gym: everything that was not screwed down rolled through it. */
+inline void FurnishCedar15(RoomKit& r)
+{
+	const char* const mats = "Interior/MatsDrift";
+	LayTiltedRooms(r, {
+		{-1200, 50, -350, 800, "PaintCharcoal", "FloorRaised", "CeilingConcrete", nullptr, Glow::Cold, {Papers, Bottles}, {0, 0}, {60, 440}, NoCurtains},
+		{-350, 300, 386, 800, "PaintGrey", "FloorOak", "CeilingConcrete", nullptr, Glow::Warm, {mats, Bottles}, {-320, -20}, {0, 0}, NoCurtains},
+		{-300, -1200, 200, -775, "PaintWhite", "FloorTilesGrey", "CeilingPanelsStained", "TilesMetro", Glow::Cold, {Papers, Bottles}, {0, 0}, {0, 0}, NoCurtains},
+		{200, -1200, 600, -775, "PaintWhite", "FloorMosaicOld", "CeilingPanelsStained", "TilesMosaic", Glow::Dead, {Bottles, Papers}, {0, 0}, {0, 0}, NoCurtains},
+		{600, -1200, 1200, 0, "PaintCharcoal", "FloorScreed", "CeilingConcrete", nullptr, Glow::Warm, {Bottles, Papers}, {620, 1130}, {0, 0}, NoCurtains},
+		{-1200, 800, 1200, 1200, "BrickCharcoal", "FloorScreed", "CeilingConcrete", nullptr, Glow::Cold, {Papers, Bottles}, {0, 0}, {0, 0}, NoCurtains},
+		{-1200, -1200, -300, 50, "BrickCharcoal", "FloorScreed", "CeilingConcrete", nullptr, Glow::Cold, {Papers, Bottles}, {0, 0}, {0, 0}, NoCurtains},
+		{-300, -775, 600, 300, "BrickCharcoal", "FloorScreed", "CeilingConcrete", nullptr, Glow::None, {Papers, Bottles}, {0, 0}, {0, 0}, NoCurtains},
+		{386, 0, 1200, 800, "BrickCharcoal", "FloorScreed", "CeilingConcrete", nullptr, Glow::Cold, {Papers, Bottles}, {0, 0}, {0, 0}, NoCurtains}});
+	LayTumbled(r, Cedar15());
+	HangPlumb(r, "Interior/PunchBag", -900, 220);
+	HangPlumb(r, "Interior/PunchBag", -900, 380, 30);
+	HangPlumb(r, "Interior/PunchBag", 180, 640, 60);
+	HangOnNail(r, "Interior/PosterGym", 120, 794, 170, Way::West, 40);
+	HangOnNail(r, "Interior/PosterGym", 1175, -640, 175, Way::South, 40);
+	HangOnNail(r, "Interior/MirrorHall", -344, 380, 160, Way::North, 40);
+	HangOnNail(r, "Interior/MirrorHall", 60, 794, 160, Way::West, 40);
+	r.Hang("Interior/TowelRail", 206, -860, 130, Way::North);
+}
 }
