@@ -75,6 +75,9 @@ constexpr double SoundMps = 343.0;
  */
 inline double ShotLevel(double metres) { return metres < 1.5 ? 1.0 : std::max(0.66 * std::pow(3.0 / std::max(metres, 3.0), 0.42), 0.14); }
 
+/** How loud a call is played, before what the engine takes off. In a recording of the game twice this was louder than a rifle at the same place. */
+constexpr double CallLevel = 0.25;
+
 /** From here on a shot in the open is the boom and the answer of the towers, no longer a crack. */
 constexpr double FarShotMetres = 38.0;
 
@@ -231,7 +234,7 @@ inline double SafeGain(double sumOfPeaks) { return sumOfPeaks > 0.95 ? 0.95 / su
  */
 struct MasterBus
 {
-	static constexpr double ThresholdDb = -8.0, Ratio = 2.0, KneeDb = 6.0, ReleaseMs = 180.0;
+	static constexpr double ThresholdDb = -4.0, Ratio = 2.0, KneeDb = 6.0, ReleaseMs = 180.0;
 	static constexpr double AttackMs = 0.2; // a shot is at its top in less than a millisecond: with 3 ms it was through before anything pressed
 	static constexpr double GainDb = 0.0; // calm stays as it is: every dB here lifts voices and steps towards the guns, which are at the top already
 	static constexpr double CeilingDb = -3.0, CeilingAttackMs = 0.05, LookAheadMs = 3.0, CeilingReleaseMs = 60.0;
