@@ -284,6 +284,17 @@ struct HeldBody
 	double Change = 0.0;
 };
 
+/** Both sides of the sleeves, which may meet a wall, for NearDrawing. */
+inline std::vector<Vec3> ArmsOf(const BodyBones& bones)
+{
+	std::vector<Vec3> out;
+	for (int i = 0; i < 2; ++i)
+	{
+		for (const double t : {0.0, .5, .8, 1.0}) for (const double side : {-5.0, 5.0}) { out.push_back(bones.Elbow[i] + (bones.Wrist[i] - bones.Elbow[i]) * t + Vec3{0, side, 0}); }
+	}
+	return out;
+}
+
 /** HoldGun and PlaceBody for hands that may be changing. The gun is where it really is, and hold.Left is the hand in front as somebody right-handed has it. */
 inline HeldBody HoldEitherWay(BodyPose& pose, const GunHold& hold, double change)
 {

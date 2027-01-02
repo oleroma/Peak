@@ -66,7 +66,7 @@ void HandsCarryTheGun()
 	// The worst of these come from a lean at 400 degrees a second, faster than anybody rolls a controller.
 	EXPECT(fastest < 1100.0);
 	EXPECT(swing < 1700.0); // it was 3,500 when the gun was drawn back in one frame
-	EXPECT(deepest < 4.5); // for one frame of thirty in a second
+	EXPECT(deepest < .5);
 	EXPECT(slowest < 0.35);
 }
 
@@ -189,7 +189,7 @@ void PlaysRoundACorner()
 			ready, moved, headFast, gunFast, turnFast, deepest, back);
 		EXPECT(moved < .001);
 		EXPECT(gunFast < 850.0 && headFast < 420.0); // the gun comes up in haste for who aims
-		EXPECT(deepest < 6.5); // for a moment, when somebody who aims past the edge lets go of that with the button held
+		EXPECT(deepest < 2.0); // for one frame, when a gun that hung in the wall comes out past the edge
 		EXPECT(ready < .6);
 	}
 	// Without a turn of the wrist the gun is tilted, its top towards the shooter.
@@ -297,7 +297,7 @@ void PlaysOverLowCover()
 		ready, moved, headFast, gunFast, turnFast, deepest, lowest, highest, back);
 	EXPECT(ready < .9 && back < .9 && moved < .03);
 	EXPECT(headFast < 200.0 && gunFast < 1000.0 && turnFast < 1400.0); // the muzzle has to come up from below first, across the chest
-	EXPECT(deepest < 6.5); // the muzzle brushes the top when somebody who looks steeply down gets up to aim
+	EXPECT(deepest < 2.0); // the muzzle brushes the top when a long gun is levelled again
 	EXPECT(highest < 32.0); // from there on the forearms would have to grow
 
 	// What hides nobody is no cover, and neither is a wall without an end. Nothing happens there.
@@ -713,6 +713,61 @@ void ReadyFromTheOpenSide()
 	}
 	std::printf("  to a block from either side: %d frames, in %.1f %% the gun is not as on the way from the other\n", cases, 100.0 * wrong / cases);
 	EXPECT(cases > 1000 && wrong / cases < .01);
+}
+
+/** With a wall close beside the body, before it or at an edge: no sleeve that the player sees is in it. */
+void ArmsStayOutOfTheWall()
+{
+	double deepest = 0.0, asHeld = 0.0;
+	for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::Glock17, WeaponId::M870}) for (const bool aiming : {false, true}) for (const bool left : {false, true})
+	{
+		const World places[] = {{{{{-300, 36, 0}, {300, 60, 300}}}}, {{{{-300, -60, 0}, {300, -36, 300}}}}, {{{{20, 24, 0}, {300, 60, 300}}}}, {{{{20, -60, 0}, {300, -24, 300}}}}, Wall(6, 1), Wall(-6, -1), World{{}, 38.0}};
+		for (const World& around : places) for (const double lean : {-22.0, 0.0, 22.0})
+		{
+			Carrier c;
+			c.Id = id;
+			c.Around = around;
+			c.Aiming = aiming;
+			c.Change = left ? 1.0 : 0.0;
+			Gait gait;
+			BodyPose pose;
+			const double dt = 1.0 / 60.0;
+			for (double t = 0.0; t < 1.6; t += dt)
+			{
+				c.Lean = MoveTowards(c.Lean, t > .6 ? lean : 0.0, 120.0 * dt);
+				c.Step(dt);
+				pose.Lean.AngleDeg = c.Lean;
+				pose.Lean.Posture = c.Posture();
+				pose.HandsAside = c.Aside;
+				GaitInput in;
+				in.Hold = 1.0;
+				in.Aim = c.Ads;
+				in.Side = left ? -1.0 : 1.0;
+				gait.Update(pose, in, dt, [](double, double, double) { return GroundPoint{0.0, {0, 0, 1}}; });
+				BodyPose held = pose;
+				GunHold hold;
+				const HandHold front = c.Handling.Pose().Left;
+				hold.Id = id;
+				hold.Firmness = 1.0;
+				hold.Gun = c.Gun;
+				hold.Left = &front;
+				hold.Arms = &c.Handling.Pose().Arms;
+				HoldEitherWay(held, hold, c.Change);
+				c.Arms = ArmsOf(held.Bones);
+				const ShapeFrame tilt = TurnedFrame({}, {0, 0, c.Lean});
+				for (int i = 0; i < 2; ++i) for (int step = 0; step <= 8; ++step) for (const Vec3& flesh : {Vec3{0, 4, 0}, Vec3{0, -4, 0}, Vec3{0, 0, 4}, Vec3{0, 0, -4}})
+				{
+					const Vec3 p = held.Bones.Elbow[i] + (held.Bones.Wrist[i] - held.Bones.Elbow[i]) * (step / 8.0) + flesh, from = p - c.Eye;
+					const double ahead = Dot(from, tilt.X);
+					if (t < .5 || ahead < 2.0 || std::fabs(Dot(from, tilt.Y)) > ahead || std::fabs(Dot(from, tilt.Z)) > ahead * .5625) { continue; } // not in the picture
+					deepest = std::max(deepest, c.Within(c.Near.Place(c.Eye, p)));
+					asHeld = std::max(asHeld, c.Within(p));
+				}
+			}
+		}
+	}
+	std::printf("  arms beside a wall: %.1f cm into it as drawn, %.1f as they are held\n", deepest, asHeld);
+	EXPECT(deepest < 1.0);
 }
 
 /** From one side of a post to the other with the aim held: the gun goes down behind it, and is up again on the other side. */
@@ -1469,6 +1524,7 @@ int main()
 	TheAimHoldsBesideABlock();
 	TurnsAtTheEdgeItself();
 	ReadyFromTheOpenSide();
+	ArmsStayOutOfTheWall();
 	WhipsRoundAPost();
 	LoweredGunIsSeen();
 	TheStockStaysOutOfTheView();

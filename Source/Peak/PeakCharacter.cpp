@@ -1489,12 +1489,18 @@ void APeakCharacter::DrawNear(const FVector& Eye, double Elsewhere, double Delta
 	}
 	const FTransform Gun = WeaponRoot->GetComponentTransform();
 	const ShapeFrame InWorld{Peak::ToCore(Gun.GetLocation()), Peak::ToCore(Gun.GetUnitAxis(EAxis::X)), Peak::ToCore(Gun.GetUnitAxis(EAxis::Y)), Peak::ToCore(Gun.GetUnitAxis(EAxis::Z))};
+	std::vector<Vec3> Arms;
+	Arms.reserve(Sleeves.size());
+	for (const Vec3& At : Sleeves)
+	{
+		Arms.push_back(Peak::ToCore(BodyFrame().TransformPosition(Peak::ToUnreal(At))));
+	}
 	Nearer.Update(Peak::ToCore(Eye), InWorld, GetWeapon(ShownGun).MuzzleForwardCm, Elsewhere, DeltaSeconds, [this](const Vec3& From, const Vec3& Way, double Length)
 	{
 		FHitResult Wall;
 		const FVector Start = Peak::ToUnreal(From);
 		return GetWorld()->LineTraceSingleByChannel(Wall, Start, Start + Peak::ToUnreal(Way) * Length, ECC_Visibility) ? static_cast<double>(Wall.Distance) : Length;
-	});
+	}, Arms);
 	WeaponRoot->SetWorldTransform(FTransform(Gun.GetRotation(), Peak::ToUnreal(Nearer.Place(Peak::ToCore(Eye), InWorld.Origin)), FVector(Nearer.Share())));
 }
 
@@ -1756,6 +1762,10 @@ void APeakCharacter::UpdateBodyMeshes()
 		const GunHold Grip = HoldNow();
 		const GunPose& Gunwork = Handling.Pose();
 		const HeldBody Both = HoldEitherWay(Pose, Grip, Swap.Change());
+		if (IsPlayerControlled())
+		{
+			Sleeves = ArmsOf(Pose.Bones);
+		}
 		bool bTurned[2] = {false, false};
 		for (int32 Side = 0; Side < 2; ++Side)
 		{

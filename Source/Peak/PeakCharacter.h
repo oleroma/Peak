@@ -340,6 +340,7 @@ private:
 	double GunSide = 13.0;                         // of the eye, without a corner, cm to the right, negative in the left hand
 	PeakCore::LowReady Ready;                      // the gun near a wall, without a button
 	PeakCore::MuzzleTip Tip;                       // and how steeply it points down there for who looks up or down
+	std::vector<PeakCore::Vec3> Sleeves;           // both arms in the last frame, in the body's frame
 	PeakCore::NearDrawing Nearer;                  // draws it and the arms in front of whatever they would be in
 	FTransform GunHeld = FTransform::Identity;     // where the hands have it, in the body's frame and in its true size
 	FVector SeenFrom = FVector::ZeroVector;        // and the eye that it is drawn for
