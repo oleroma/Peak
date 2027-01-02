@@ -1170,7 +1170,7 @@ private:
 	}
 
 	/** Between the two ways of placing his feet they turn over softly. */
-	static void Untwist(Sole& foot, Turning& sole, double yawDeg, double dt)
+	void Untwist(Sole& foot, Turning& sole, double yawDeg, double dt)
 	{
 		const Turning body = Turning::About({0, 0, 1}, yawDeg), lies = body * sole;
 		if (foot.Fades)
@@ -1179,7 +1179,17 @@ private:
 			foot.Twists = 1.0;
 		}
 		foot.Twists *= std::exp(-dt / .07);
+		const Turning was = foot.Lies;
 		foot.Lies = (foot.Twist.Share(foot.Twists) * lies).Unit();
+		const Turning turns = foot.Lies * was.Back();
+		const double far = 2.0 * std::acos(std::min(std::fabs(turns.W), 1.0)) * RadToDeg, most = 1100.0 * dt;
+		if (Started && !foot.Fades && far > most)
+		{
+			// The heel of a boot that hangs or stands nearly upright can point anywhere in the next moment. The boot goes there, but not at once.
+			foot.Lies = (turns.Share(most / far) * was).Unit();
+			foot.Twist = foot.Lies * lies.Back();
+			foot.Twists = 1.0;
+		}
 		sole = body.Back() * foot.Lies;
 	}
 
