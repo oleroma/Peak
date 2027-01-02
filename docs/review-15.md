@@ -46,3 +46,18 @@ Aimed steps are good: slip 1 to 2 cm in the middle. Peeking in place is good: fe
 | coming back behind a post while aiming | barrel 8 to 12 cm in the post, 19 at its side | 1 cm |
 | sights beside the eye with a free view | 8 to 20 cm in up to 22 of 395 places | 2 cm |
 | gun turns | 1081 degrees a second going down, 18 a frame | under 700, and no frame over 10 |
+
+
+## Second look: the player's legs in 593ef07 (claude/project-thread-r93a8m)
+Measured with `legs.cpp` at 60, 144 and 240 fps, without Unreal.
+
+| | before | 593ef07 | pass |
+|---|---|---|---|
+| sprint steps | 2.3 g at 60, 7.3 g at 144 | 1.1 g at every rate | yes |
+| crouch, tapped | 5.5 to 7.1 g | 1.35 g | yes |
+| sprint to aim, to crouch | 165 to 177 cm | 112 to 118 cm, 318 ms | yes |
+| stairs, ground only | 3 to 5 g at a sprint | .4 slow, 1.0 jog, 2.1 to 2.2 sprint | yes, just |
+| stairs at a sprint with the steps | not measured | 3.6 up, 4.2 down | no, under 2.5 |
+| stairs below world height -44 | | 3.6 g, `GroundRide::Look` compares a height with itself | no; the map's lowest node is at -14 |
+| links of the city at a jog, ground only | | 45 of 2,372 over 2 g | no, none |
+| door frames | caught the shoulder | pass, pushed 4 to 11 cm too far | 4 cm |

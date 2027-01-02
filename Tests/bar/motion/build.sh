@@ -7,3 +7,7 @@ for name in inv wall player corner strip; do
 	g++ -std=c++20 -O2 -march=native -DPEAK_ROOT="\"$root\"" -DPEAK_MODEL="\"$2\"" -I "$root/Source/Peak/Core" -I "$root/Tools/preview" -I "$root/Tests" -I "$here" -I "$3/include" \
 		"$here/$name.cpp" -o "$4/$name" -L "$3/lib" -lonnxruntime -Wl,-rpath,"$3/lib" -pthread || exit 1
 done
+# The player's legs, where the branch has them: OUT/legs
+if [ -f "$root/Tests/PlayerStage.h" ]; then
+	g++ -std=c++20 -O2 -I "$root/Source/Peak/Core" -I "$root/Tests" "$here/legs.cpp" -o "$4/legs" || exit 1
+fi
