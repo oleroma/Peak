@@ -178,8 +178,8 @@ public:
 				{
 					const Vec3 there = he.Position + he.Way * pace.Gone(later);
 					const Flat ankle = Ankle(along, stands.z, tip * RadToDeg);
-					const double ahead = ankle.X - Hangs[side].X - pace.Gone(later);
-					return Hangs[side].Z + Level(there, he.Way, high) + bobs(Phase + later / lasts) - ankle.Z - std::sqrt(std::max(Straight * Straight - ahead * ahead, 100.0));
+					const double gone = ankle.X - Hangs[side].X - pace.Gone(later);
+					return Hangs[side].Z + Level(there, he.Way, high) + bobs(Phase + later / lasts) - ankle.Z - std::sqrt(std::max(Straight * Straight - gone * gone, 100.0));
 				};
 				lacks = std::max(lacks, needs(leaves, turns));
 				lacks = std::max(lacks, flies ? needs(lands, TipLands * std::max(-up, 0.0) * DegToRad) : needs(0.0, foot.TipDeg * DegToRad));
