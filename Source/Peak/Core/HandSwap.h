@@ -256,7 +256,7 @@ private:
 	double Since = 10.0;
 };
 
-/** A gun held by a right-handed person, in any frame whose y is to the right, on its way to the other shoulder. Quiet 1 is for one that lies on an edge. */
+/** A gun held by a right-handed person, in any frame whose y is to the right, on its way to the other shoulder. Quiet 1 is for one that lies on an edge, or that somebody is aiming with. */
 inline ShapeFrame CarriedOver(const ShapeFrame& right, WeaponId id, double change, double quiet = 0.0)
 {
 	const double c = HandSwap::Crossed(change);

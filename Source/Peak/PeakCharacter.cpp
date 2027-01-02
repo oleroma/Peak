@@ -1407,7 +1407,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	else
 	{
 		bGunDropped = false;
-		FTransform InView = PeakBody::ToTransform(CarriedOver(Held3D.Gun, ShownGun, Swap.Change(), Corner.Holding()));
+		FTransform InView = PeakBody::ToTransform(CarriedOver(Held3D.Gun, ShownGun, Swap.Change(), IsPlayerControlled() ? FMath::Max(Corner.Holding(), Ads) : Corner.Holding()));
 		FVector Offset = InView.GetLocation() + Peak::ToUnreal(Outside * HeldOut(ShownGun, Held3D)) - FVector(CornerWay.BackCm, 0.0, 0.0);
 		FRotator Carried(CornerWay.DipDeg + Tip.UpDeg(), 0.0, MuzzleTip::HangDeg(Lean.AngleDeg, Handling.UpDeg()));
 		if (IsPlayerControlled())
