@@ -1,7 +1,7 @@
 import sys,collections
 S=collections.OrderedDict()
 for l in open(sys.argv[1]):
-    c=l.rstrip().split(","); c=c[:2]+[0]*4+c[-25:]; S.setdefault(c[0],[]).append([float(c[1])]+[float(v) for v in c[6:30]])
+    c=l.rstrip().split(","); c=[",".join(c[:-30])]+[c[-30]]+[0]*4+c[-25:]; S.setdefault(c[0],[]).append([float(c[1])]+[float(v) for v in c[6:30]])
 N=["hips","neck","kneeL","kneeR","ankleL","ankleR","ballL","ballR"]
 for s,R in S.items():
     ev=[];vm=(0,"",0)

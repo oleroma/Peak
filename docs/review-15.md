@@ -118,3 +118,22 @@ The price, measured with `pop.cpp` (new): more than a quarter of the barrel come
 
 Aimed on the way down the ball of the foot is up to 16 cm inside a step for a few frames when he stops at an edge. In the one case looked at it was less than 2 cm behind that edge, so small to the eye.
 Picture: /mnt/project-files/quality/r15/stairs-56b55b4.jpg, above the run onto the stair, below the aimed step.
+
+## Invaders, running and stairs joined, in 25a89db7
+Flat ground from cb67b4c6, stairs from claude/project-thread-hhboxk. `inv` at delay 5, and 3 on the flat; 3, 4, 6 and 9 on stairs.
+
+| | 7afab3b2 | 25a89db7 | pass |
+|---|---|---|---|
+| run, slip of a step, middle | 9 cm | 1.5 to 2.2 cm | yes (3) |
+| the same, worst tenth | 12.5 | 10.5 | no (7); the worst are the first steps of a run |
+| slide while down, running | 16 cm/m | 7 to 8 | |
+| turn 180 standing | both feet hover and glide 64 cm | one foot stays, the other steps, but its last 30 cm are flat along the floor | nearly |
+| run back 180 | 15 cm jolt | 20 to 26; in two moments of .15 s both boots are 10 to 25 cm up while he speeds up | no, visible |
+| walk to run | 6.4 | 15.5 at 3.68 s: the swinging boot goes back at once | no |
+| calm walk, stop | 57 cm glide at the end; 4.0 jolt | 11 to 20 cm; knee 8 to 10 at 5.45 s | nearly |
+| stairs, aimed, first step | up to 26 | 5 or less in the runs looked at | yes |
+| stairs, aimed, stop near the top | | 6 to 15 by start, at 7.12 s | nearly (8) |
+| stairs, running | 36, 22 | 11 to 15, knee 11.6 to 14.9 m/s | yes, by eye |
+| low wall | 60, 11 inside | 14.6, 4.3 inside | no (10, 2), was passed in 56b55b4 |
+
+Picture: /mnt/project-files/quality/r15/invaders-25a89db7.jpg
