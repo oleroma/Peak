@@ -1745,7 +1745,7 @@ private:
 				// Too far off where his movement has it, he takes a step. Who doesn't run keeps one boot on the ground meanwhile.
 				// Who leans round a corner leaves both where they are: his hips go out between them.
 				const bool slow = speed < 60.0, leans = speed < 15.0 && std::fabs(pose.Lean.AngleDeg) > 1.0 && std::fabs(foot.OffYaw) < 75.0, goes = !lands && (!leans || foot.Late) && ((!stands && (!slow || far > 12.0 || std::fabs(foot.OffYaw) > 25.0)) || foot.Late || foot.Steps || falls || far > much + (slow ? 0.0 : 15.0) || std::fabs(foot.OffYaw) > (stays ? 75.0 : 50.0));
-				foot.Holds = Sprints ? i == LastDown && (SinceDown < StandsFor() * StepTime || (speed < 250.0 && !Feet[1 - i].Holds && apart < 62.0)) && !foot.Late : !goes || (!Feet[1 - i].Holds && !foot.Late && (speed < 60.0 ? far < 90.0 : apart < 62.0)); // as long as his leg reaches it
+				foot.Holds = Sprints ? i == LastDown && (SinceDown < StandsFor() * StepTime || ((speed < 250.0 || Brakes > .5) && !Feet[1 - i].Holds && apart < Lerp(62.0, 50.0, Brakes))) && !foot.Late : !goes || (!Feet[1 - i].Holds && !foot.Late && (speed < 60.0 ? far < 90.0 : apart < 62.0)); // as long as his leg reaches it
 				foot.Waits = goes && foot.Holds && !Sprints;
 			}
 			if (foot.Holds)
@@ -1777,7 +1777,7 @@ private:
 				else if (!Sprints)
 				{
 					// Who walks is never in the air. So the boot that has been up longer comes down now, and none stays up for longer than a step lasts.
-					const double lasts = Lerp(.75, .55, Ramp(speed, 60, 200)), most = !Feet[1 - i].Holds && foot.Air > Feet[1 - i].Air && (Feet[1 - i].Air > .08 || (Model && Feet[1 - i].Air > 0.0)) ? foot.Next - dt : lasts - foot.Air;
+					const double lasts = Lerp(Lerp(.75, .55, Ramp(speed, 60, 200)), .3, Pushes), most = !Feet[1 - i].Holds && foot.Air > Feet[1 - i].Air && (Feet[1 - i].Air > .08 || (Model && Feet[1 - i].Air > 0.0)) ? foot.Next - dt : lasts - foot.Air;
 					// Nor does he come further over the other leg than it reaches: before that he catches himself with this one.
 					const Vec3 gone = Flat(in.Position - Feet[1 - i].Shown);
 					const double reaches = Feet[1 - i].Holds && speed > 60.0 ? std::max((48.0 - Dot(gone, in.Velocity) / speed) / speed, .06) : 1e9;
@@ -1929,7 +1929,7 @@ private:
 			}
 			const double lack = lacks(goal[i]);
 			foot.Late = foot.Holds && lack > 7.0 + 25.0 * std::fabs(Slope) * (1.0 - springs); // too far behind: it goes
-			sinks = std::max(sinks, lack * Lerp(.35, 1.0, Now.Stands[i]));
+			sinks = std::max(sinks, lack * Lerp(Lerp(.35, 1.0, Now.Stands[i]), foot.Holds ? 1.0 : .1, Brakes)); // a leg that he only draws after him doesn't pull him down
 		}
 		sinks = std::min(sinks, Lerp(14.0 + .5 * std::fabs(Feet[0].Rise - Feet[1].Rise), 5.0, springs));
 		if (Started)
