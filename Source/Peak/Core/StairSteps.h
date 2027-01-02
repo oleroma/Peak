@@ -605,6 +605,9 @@ private:
 					sunk += lacks > 0.0 ? lacks * lacks : 0.0;
 				}
 			}
+			// He must not start into it with a jolt either.
+			const double bent = bends[1] - bends[0] - knee[1] * time / Parts, thrown = turns[1] - turns[0] - hip[1] * time / Parts;
+			cost += hard * (bent * bent + thrown * thrown);
 			for (int i = 1; i < Parts; ++i)
 			{
 				const double jolt = bends[i + 1] - 2.0 * bends[i] + bends[i - 1], swings = turns[i + 1] - 2.0 * turns[i] + turns[i - 1];
@@ -689,7 +692,8 @@ private:
 				else
 				{
 					// It has to get there in time, and no leg is thrown ahead faster than this.
-					const double remains = (1.0 - part) * lasts, far = (1.0 - part) * 2.0 * length + lead - is, needs = std::max(far / Throws, Least);
+					const double remains = (1.0 - part) * lasts, far = (1.0 - part) * 2.0 * length + lead - is, rises = high(he.Position + he.Way * ((1.0 - part) * 2.0 * length + lead)) - he.Balls[side].z + Sole,
+						needs = std::max(far / Throws, Least + .007 * std::max(rises, 0.0)); // onto a step it takes longer
 					const double t = (part - stays) / (1.0 - stays), off = is - Lerp(lead - stays * 2.0 * length, lead, Soft(t));
 					slows[side][i] = std::max(1.0 - remains / needs, 0.0);
 					cost = .3 * off * off + (he.Stands[side] ? 4000.0 * t : 0.0) + 9000.0 * slows[side][i] * slows[side][i];
