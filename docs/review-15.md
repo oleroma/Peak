@@ -99,3 +99,8 @@ The link at (465, -69, 594) is only there when the tool is built with -march=nat
 
 The last one: the gun is out as far as the arm goes, the edge overtakes it, and while it counts as held at the edge it is drawn in its true size.
 Low cover gave 0 cm in 30 cases a gun, but the tool does not check that the gun really went over it.
+
+## Fourth look: the gun at corners in a8868db1
+`round.cpp` at 60 and 144 fps: 0.0 cm in the wall in every case, walking back too. `corner.cpp` is unchanged. Passed.
+
+The price, measured with `pop.cpp` (new): more than a quarter of the barrel comes or goes in one frame in about 0 to 60 of 100 tries, by gun and way. The largest is 59 % (M4) and 73 % (870) going out, and 76 to 98 % when walking back. Usually once each way, at most three times in one try. It does not flicker while the button is held, also with a trembling hand or small steps. Whether the eye minds can only be seen in the game.
