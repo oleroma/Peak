@@ -246,7 +246,8 @@ private:
 		bool Fades = false;   // since this frame
 		bool Plans = false;
 		double Air = 0.0, Next = 0.0, Lifts = 0.0, Phase = 0.0; // seconds since it left the ground and until it comes down, and how high it goes
-		double Tips = 0.0, Tipped = 0.0, Lifted = 0.0, Heads = 0.0; // how far its heel is up on the run, and how fast that and its height grow
+		double Tips = 0.0, Tipped = 0.0, Lifted = 0.0; // how far its heel is up on the run, and how fast that and its height grow
+		double Points = 0.0; // the way that its toes point on the run
 		double Rests = 0.0; // so long it stands at least
 		bool Aimed = false; // it is nearly down and goes to this place
 		Vec3 Spot;
@@ -1289,6 +1290,7 @@ private:
 			}
 			for (Sole& foot : Feet)
 			{
+				foot.Aimed = foot.Aimed && sprints == Sprints;
 				if (!sprints && Sprints && !foot.Holds && foot.Phase > .85)
 				{
 					// The run is over, and the boot that is nearly down comes down there.
@@ -1674,8 +1676,8 @@ private:
 				SinceDown = i != LastDown ? 0.0 : SinceDown;
 				Due = i != LastDown ? StepTime : Due;
 				LastDown = i;
-				// Just where it is: his movement may have it elsewhere, and on its way.
-				foot.At = foot.Shown;
+				// Where it is: his movement may have it elsewhere, and on its way.
+				foot.At = Started ? foot.Shown : at;
 				foot.YawDeg = Sprints ? Turned + (i == 0 ? -5.0 : 5.0) : yaw + foot.OffYaw;
 			}
 			if (foot.Holds)
@@ -1739,10 +1741,19 @@ private:
 					next.At = next.At + Flat(in.Velocity) * (soon2 - next.In);
 					next.In = soon2;
 				}
-				if (!Sprints && !foot.Steps)
+				if (!Sprints)
+				{
+					// Who gets faster is further by then than his movement has him. The boot has to come down ahead of him, or it is torn away again at once.
+					const Root lands = After(next.In);
+					const Vec3 goes = Yawed(After(next.In + .06).At - lands.At, Turned) * (1.0 / .06), way = Normalized(Flat(goes)), body = in.Position + Yawed(lands.At, Turned);
+					const double fast = Length(Flat(goes));
+					const double ahead = Dot(Flat(next.At - body), way);
+					next.At = next.At + way * (Clamp(ahead, .08 * fast, 52.0) - ahead) * Ramp(fast, 130, 190); // nor further than his leg reaches
+				}
+				if (!foot.Steps)
 				{
 					// The last moment of a step is not changed any more, or it would go after a place that runs away. It is down soon, and the next one is better.
-					if (!foot.Aimed && next.In < .12)
+					if (!foot.Aimed && next.In < (Sprints ? .07 : .12))
 					{
 						foot.Aimed = true;
 						foot.Spot = next.At;
@@ -1750,7 +1761,7 @@ private:
 					else if (foot.Aimed)
 					{
 						next.At = foot.Spot;
-						next.In = std::max(foot.Next - dt, 0.0);
+						next.In = Sprints ? next.In : std::max(foot.Next - dt, 0.0);
 					}
 				}
 				// A foot goes through the air so that it jerks as little as it can: softly off, and softly down just where and when it shall stand.
@@ -1771,7 +1782,10 @@ private:
 				next.In = std::max(next.In, flat - dt);
 				const double within = std::max(next.In, .05);
 				Nears(foot.Off.z, foot.Drifts.z, next.Down, -next.Falls, within, dt);
+				const double turned = foot.OffYaw;
 				Nears(foot.OffYaw, foot.YawDrifts, next.OffYaw, 0.0, within, dt);
+				foot.OffYaw = turned + Clamp(foot.OffYaw - turned, -480.0 * dt, 480.0 * dt);
+				foot.YawDrifts = Clamp(foot.YawDrifts, -480.0, 480.0);
 				if (foot.Phase > .8 && next.In > .1 && !Sprints && Feet[1 - i].Holds)
 				{
 					// It was nearly down and has to go on: that is another step.
@@ -1797,7 +1811,7 @@ private:
 			foot.Lifted = std::min(wants, std::max(foot.Lifted, 0.0) + 9000.0 * dt);
 			foot.Clear += foot.Lifted * dt;
 			const double over = goal[i].z - lifts - Stood - foot.Clear, soft = .6 * foot.Clear;
-			foot.Heads = Bounds > .001 ? foot.Heads : foot.Holds ? foot.YawDeg : Turned;
+			foot.Points = Bounds > .001 ? foot.Points : foot.Holds ? foot.YawDeg : yaw + foot.OffYaw;
 			if (Bounds > .001)
 			{
 				// The sole goes with that: toes down behind him, up a little before they come down.
@@ -1807,8 +1821,8 @@ private:
 				foot.Tipped = std::min(tip, most); // the heel doesn't fly up at once either
 				foot.Tips += foot.Tipped * dt;
 				// As it leaves the ground it turns to where he runs, and not in one frame.
-				foot.Heads = foot.Holds ? foot.YawDeg : foot.Heads + Wrap(Turned + (i == 0 ? -5.0 : 5.0) - foot.Heads) * (1.0 - std::exp(-dt / .05));
-				const Turning runs = Turning::About({0, 0, 1}, Wrap(foot.Heads - in.YawDeg)) * Turning::About({0, 1, 0}, foot.Tips);
+				foot.Points += Clamp(Wrap((foot.Holds ? foot.YawDeg : Turned + (i == 0 ? -5.0 : 5.0)) - foot.Points) * (1.0 - std::exp(-dt / .05)), -600.0 * dt, 600.0 * dt);
+				const Turning runs = Turning::About({0, 0, 1}, Wrap(foot.Points - in.YawDeg)) * Turning::About({0, 1, 0}, foot.Tips);
 				sole[i] = (runs * sole[i].Back()).Share(Bounds) * sole[i];
 			}
 			goal[i].z = Stood + foot.Clear + .5 * (over + std::sqrt(over * over + soft * soft)) + foot.Rise;
