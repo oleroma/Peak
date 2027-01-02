@@ -220,3 +220,8 @@ Real: CMU captures, 12 jogs at 2.5 to 3.6 m/s and 8 runs at 3.6 to 4.7 m/s (medi
 | step length, legs | 1.5 to 1.6 | 1.5 (1.4 to 1.6) | 1.3 | | 1.3 to 1.65 |
 
 The Kimodo takes of a run with a rifle that ours starts from have thighs at 40 to 50 and knees at 91 to 98 degrees at 3.7 to 4.5 m/s. The knees are lifted by what is laid on top, not by the model: with the height of the swing at the run halved (Mover.h line 1823, `.5 * kicks`, tried only here) and nothing else changed, the thigh goes to 60, the knee to 113 degrees, the ankle from 51 to 34 cm and the knee at landing to 35. At 4.2 m/s instead of 5.0 the rhythm is 3.16 steps a second and the landing 23 cm ahead. Still off then: landing, knee bend in the stance, time in the air.
+
+### 37e089d7: much better, not passed yet
+Delays 3, 5 and 6 at 4.96 m/s. Passed now: swing knee 106 to 110, ankle lift 38 to 40 cm (.47 of the leg, accepted), landing 17 to 19 cm ahead, knee at landing 39 to 49, trunk sway 3. Thigh forward 64 to 68 accepted at this speed.
+New fault: the back leg. Thigh back 52 to 55 degrees (fa9ce967 35, real 20 to 35, pass 40); the boot leaves 57 to 58 cm behind the hips, .70 of the leg (fa9ce967 44 cm, real .37 to .50, pass 46 cm); stands .20 to .22 s (fastest real run, 4.6 m/s: .15); hips up and down 4.7 to 5.7 cm (pass 6).
+Turning back at a run: 1 of 42 over .2 s (.23), one jolt of 15.8 (delay 6, 4.53 s). Stops, corner, stairs, low wall pass.
