@@ -110,7 +110,7 @@ public:
 
 private:
 	static double Smooth(double t) { return t * t * (3.0 - 2.0 * t); }
-	static constexpr double Made = 78.0, Middle = 266.0; // height of the wall in the take, and how far into it that stands
+	static constexpr double Made = 73.0, Middle = 266.0; // height of the wall in the take, a little less so that his knees clear it, and how far into it that stands
 	static constexpr double Latest = 12.4, Ends = 43.0;
 
 	double Risen() const { return Wall.Rise * Smooth(Ramp(At, 17.0, 37.0)); }
