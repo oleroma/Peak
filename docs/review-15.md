@@ -250,3 +250,10 @@ Olex, 2 January, 08:42 UTC: "Not bad after first second, but first second is com
 
 Cause of the start: GuardLegs::At in Core/Motion.h gives up to 1500 cm/s2, more than legs can. With 900 falling to 250 and brakes of 620 (tried only here) the start takes .65 s and 170 cm, the first full step is 91 cm with the knee at 65, thigh 68. The stop takes .70 s and 173 cm then, but the feet still land under or behind him, so the places of the braking steps are wrong as well.
 Picture: /mnt/project-files/quality/run/start-stop-50bee120.jpg
+
+### 0342428c: the start passes, the stop not yet
+Start (delays 3, 5, 6): .58 to .60 s, 151 to 159 cm, first full step 92 to 93 cm. Accepted, though the thigh goes forward to 74 to 76 (pass 68). The frames look like a man who leans and sets off.
+Stop, 16 stops (delays 3 and 5, told at 8 moments): .60 to .62 s, 161 to 170 cm, accepted. First braking foot up to 20 cm ahead, but behind or under him in 4 of 16; the second one -10 to 15. Hips under .8 leg in 3 of 16 (.71, .78, .79, pass .83): at delay 3, told at 4.0 s, he nearly kneels at 4.53 to 4.62 s, the back thigh at 64 degrees.
+Steady run against 50bee120: 3.5 steps a second (3.2), knee at landing 32 to 35 (35 to 44), in the stance 45 to 48 (47 to 51): a little stiffer and quicker.
+Turning back: 6 of 42 over .2 s in the air, up to .27 (delay 7), lower boot 13 cm up. Low wall 11.5 and .5 cm (was 9.3). Start on the way to stairs 12.8 to 13.3 (ball, 1.53 s).
+Picture: /mnt/project-files/quality/run/stop-squat-0342428c.jpg
