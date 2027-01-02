@@ -548,14 +548,16 @@ private:
 		{
 			return Real() && !ends;
 		}
-		if (Steps.Behind(.0) && !Steps.Behind(.7))
+		if (Steps.Behind(.0) && !Steps.Behind(1.5))
 		{
 			// Behind a stair he goes on by his own steps until the boot that stands also stands in what was captured.
 			for (int i = 0; i < 2; ++i)
 			{
 				const int next = std::min(best + 2, Caught->Size() - 1);
-				const double high = Caught->Ball(next, i).z - feet[i].z;
-				if ((Feet[i].Holds && Caught->Raw(next).Pose.Stands[i] < .5) || high > 6.0 || high < -9.0)
+				const Vec3 off = Caught->Ball(next, i) - feet[i];
+				const double along = Dot(Flat(off), Normalized(Yawed(Flat(in.Velocity), -Turned)));
+				// The one that stands is about where theirs stood, and the other one need not come back.
+				if (Feet[i].Holds ? Caught->Raw(next).Pose.Stands[i] < .5 || std::fabs(along) > 24.0 : off.z > 6.0 || off.z < -9.0 || along < -12.0)
 				{
 					return false;
 				}
@@ -1471,6 +1473,7 @@ private:
 				he.Ankles[i] = Feet[i].Ankle;
 				he.Tips[i] = Feet[i].Tip;
 			}
+			he.Waits = Caught && in.Aim < .3 && he.Wants > 230.0; // for a moment of a captured run that fits, see SearchCaptures
 			// On the run a boot that is nearly down comes down first, or it would stop in the air.
 			for (const Sole& foot : Feet)
 			{
@@ -1719,6 +1722,26 @@ private:
 			}
 		}
 
+		// Whoever was recorded looked at the floor in front of him and nodded with each step. Real heads stay level within three degrees: the eyes
+		// are on what may come, and behind the gun he looks along the barrel, only bowed a little to the sights.
+		{
+			const Vec3 faces = out.Turns[Head] * Vec3{1, 0, 0};
+			const double level = std::hypot(faces.x, faces.y), is = std::atan2(faces.z, level) * RadToDeg;
+			const double goes = Clamp(in.PitchDeg, -40.0, 45.0);
+			Gazes = Started ? Gazes + (goes - Gazes) * (1.0 - std::exp(-dt / .08)) : goes;
+			const double holds = std::max(Aims * in.Stock, .85 * posture), sees = Lerp(Gazes - 4.0, in.PitchDeg - HeadBows, Aims * in.Stock);
+			const double bowed = Clamp(sees - is, -25.0, 55.0) * holds;
+			if (level > .2)
+			{
+				const Vec3 across{-faces.y / level, faces.x / level, 0};
+				for (const auto& [joint, share] : {std::pair{static_cast<int>(Neck1), .2}, {static_cast<int>(Neck2), .55}, {static_cast<int>(Head), 1.0}})
+				{
+					out.Turns[joint] = Turning::About(across, -bowed * share) * out.Turns[joint];
+				}
+				All->Joints(out, joints);
+			}
+		}
+
 		// The takes know nothing of a stock and stand square behind the gun, which would end in his throat. He turns side on, his
 		// shoulder goes behind the butt, and the neck brings the head over to the cheek piece. The eye stays where it is.
 		const double stock = Aims * in.Stock;
@@ -1726,13 +1749,6 @@ private:
 		{
 			const Vec3 looks{8, 0, 165}, sees{looks - All->Place(Head)};
 			Vec3 eye = joints[Head] + out.Turns[Head] * sees;
-			// Whoever was recorded looked at the floor in front of him. A shooter holds his head up and looks along the barrel, only bowed a little to the sights.
-			const Vec3 faces = out.Turns[Head] * Vec3{1, 0, 0};
-			const double bowed = Clamp(in.PitchDeg - HeadBows - std::atan2(faces.z, std::hypot(faces.x, faces.y)) * RadToDeg, -15.0, 50.0) * stock;
-			for (const auto& [joint, share] : {std::pair{static_cast<int>(Neck1), .2}, {static_cast<int>(Neck2), .55}, {static_cast<int>(Head), 1.0}})
-			{
-				out.Turns[joint] = Turning::About({0, 1, 0}, -bowed * share) * out.Turns[joint];
-			}
 			const double already = Clamp(-out.Turns[Spine2].YawDeg(), -60.0, 60.0);
 			const double turns = std::max(SideOnDeg + already, 0.0) * stock;
 			const auto side = [&](int joint, double share) { out.Turns[joint] = Turning::About({0, 0, 1}, turns * share) * out.Turns[joint]; };
@@ -2384,6 +2400,7 @@ private:
 	static constexpr double Sprinted = 385.0, Strolled = 130.0; // cm/s, as fast as they ran and walked in the captures
 	const Takes *All = nullptr, *Caught = nullptr;
 	bool Halts = false, Halted = false;
+	double Gazes = 0.0; // how far up he looks
 	double StoodFor = 0.0, Sets = 0.0; // so long he has stood still, in seconds
 	bool WasReal = false;
 	bool Started = false, Left = false, Changed = true;

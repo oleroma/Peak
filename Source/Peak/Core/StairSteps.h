@@ -28,6 +28,7 @@ struct StairWalk
 	Vec3 Likes[2];          // where the movement that was made for him has them, and whether they stand there
 	bool LikesToStand[2] = {};
 	bool Stays = false;     // he is not to go by this now, whatever is under him
+	bool Waits = false;     // behind a stair he goes on by his own steps until somebody else takes him
 };
 
 class StairSteps
@@ -130,7 +131,7 @@ public:
 			// Behind the last step he goes on like this until his feet are where the other movement has them too.
 			Past += dt;
 			Came = std::max(Came, he.Speed);
-			bool fits = true;
+			bool fits = !he.Waits;
 			for (int side = 0; side < 2; ++side)
 			{
 				fits = fits && he.Stands[side] == he.LikesToStand[side] && std::hypot(he.Likes[side].x - he.Balls[side].x, he.Likes[side].y - he.Balls[side].y) < FitCm + FitMore * Past;
@@ -164,12 +165,12 @@ public:
 		const double run = Ramp(he.Speed, 150.0, 290.0), up = Clamp(rises / 25.0, -1.0, 1.0);
 		Measure(he, high);
 		// Whole steps, or every foot would land somewhere else on its step. He does not change his mind for a little.
-		const double likes = Clamp(.27 * he.Speed, 20.0, 76.0) / Tread;
+		const double longest = Past > 0.0 ? 118.0 : 76.0, likes = Clamp(.27 * he.Speed, 20.0, longest) / Tread; // behind the stair his steps get as long as he gets fast
 		if (!was || std::fabs(likes - Count) > .62)
 		{
-			Count = std::clamp(static_cast<int>(std::lround(likes)), 1, std::max(static_cast<int>(76.0 / Tread), 1));
+			Count = std::clamp(static_cast<int>(std::lround(likes)), 1, std::max(static_cast<int>(longest / Tread), 1));
 		}
-		const double wanted = Count * Tread;
+		const double wanted = Past > 0.0 ? likes * Tread : Count * Tread;
 		Long = was ? Long + (wanted - Long) * (1.0 - std::exp(-dt / .09)) : wanted;
 		// A leg reaches only so far. Who takes longer steps than that flies in between.
 		// Going up it leaves sooner and lands further up. Or his hips would have to come down between them, as if he squatted.
@@ -300,11 +301,11 @@ public:
 			Vec3 comes = he.Position + he.Way * (left + lead) + Aside(he.FaceDeg, side == 0 ? -9.0 : 9.0, 0.0);
 			comes = comes + he.Way * std::max(swing.Least - Dot(comes, he.Way), 0.0); // a boot that was on its way already does not come back
 			bool news = leaves;
-			if (!foot.Fixed || std::hypot(comes.x - foot.Spot.x, comes.y - foot.Spot.y) > .62 * Tread + 12.0)
+			if (!foot.Fixed || std::hypot(comes.x - foot.Spot.x, comes.y - foot.Spot.y) > (Count > 1 ? 1.2 : .62) * Tread + 12.0)
 			{
-				const Vec3 spot = Place(comes, he.Way, face, up, high);
+				const Vec3 spot = Whole(comes, Feet[1 - side], he.Way, face, up, high);
 				// Once it is on its way another step is only for him who would miss this one by far.
-				const bool other = std::fabs(spot.z - foot.Spot.z) > 5.0 && t > .12 && std::hypot(comes.x - foot.Spot.x, comes.y - foot.Spot.y) < .62 * Tread + 12.0;
+				const bool other = std::fabs(spot.z - foot.Spot.z) > 5.0 && t > (Count > 1 ? .22 : .12) && std::hypot(comes.x - foot.Spot.x, comes.y - foot.Spot.y) < .62 * Tread + 12.0;
 				if (leaves || (Length(spot - foot.Spot) > 5.0 && !other))
 				{
 					foot.Spot = spot;
@@ -405,7 +406,7 @@ private:
 	static constexpr double Hurry = .16;    // and every later one sooner or later by this
 	static constexpr double Stay = 42.0;    // so far he comes over a foot that stands
 	static constexpr double Again = .06;    // he looks again after this time whether a swing still goes as he meant
-	static constexpr double FitCm = 8.0, FitMore = 50.0, PastMost = 1.0; // behind the last step: so near to the other movement his feet have to be, more loosely every second
+	static constexpr double FitCm = 8.0, FitMore = 50.0, PastMost = 1.6; // behind the last step: so near to the other movement his feet have to be, more loosely every second
 	static constexpr double Limp = .35;    // the toes hang by so much of what the heel is up
 	static constexpr double Settled = .25; // the last share of a swing, in which the sole lies already as it lands
 
@@ -582,18 +583,29 @@ private:
 	{
 		double first = 0.0, last = 0.0, before = high(he.Position - he.Way * 60.0);
 		int edges = 0;
+		double rises = 0.0, sign = Climbs > .6 ? 1.0 : Climbs < .4 ? -1.0 : 0.0;
 		for (double at = -57.0; at <= 180.0; at += Cell)
 		{
-			const double here = high(he.Position + he.Way * at), jump = (here - before) * (Climbs > .5 ? 1.0 : -1.0);
+			const double here = high(he.Position + he.Way * at), step = here - before, jump = step * (sign == 0.0 ? 1.0 : sign);
 			before = here;
+			if (sign == 0.0 && std::fabs(step) >= 5.0 && std::fabs(step) <= 45.0)
+			{
+				sign = step > 0.0 ? 1.0 : -1.0; // still on the flat he knows by the first one
+				first = last = at;
+				rises = std::fabs(step);
+				edges = 1;
+				continue;
+			}
 			if (jump < 5.0 || jump > 45.0 || (edges > 0 && at - last > 60.0))
 			{
 				continue;
 			}
 			first = edges == 0 ? at : first;
 			last = at;
+			rises += jump;
 			++edges;
 		}
+		Rise = edges > 0 ? rises / edges : Rise;
 		if (edges > 2)
 		{
 			const double deep = (last - first) / (edges - 1);
@@ -619,6 +631,31 @@ private:
 			{
 				least = cost;
 				best = {at.x, at.y, here + Sole};
+			}
+		}
+		return best;
+	}
+	/** Who takes two stairs at a time does so from the first to the last, and never one or three: so many more than the other foot, or still none of them. */
+	template <typename High>
+	Vec3 Whole(const Vec3& comes, const Foot& other, const Vec3& way, const Vec3& face, double up, const High& high) const
+	{
+		const Vec3 near = Place(comes, way, face, up, high);
+		const double from = other.Stands || Length(other.Spot - other.Ball) < 130.0 ? other.Spot.z : std::min(other.Ball.z, high(other.Ball) + Sole);
+		const auto stairs = [&](const Vec3& at) { return std::lround(std::fabs(at.z - from) / Rise); };
+		if (Count < 2 || Rise < 8.0 || stairs(near) == Count || stairs(near) == 0)
+		{
+			return near;
+		}
+		Vec3 best = near;
+		double least = 1.8 * Tread;
+		for (const double by : {-1.0, -.5, .5, 1.0})
+		{
+			const Vec3 at = Place(comes + way * (by * Tread), way, face, up, high);
+			const double off = std::fabs(Dot(at - comes, way)) * (by > 0.0 ? 1.4 : 1.0); // a shorter step is always possible
+			if (off < least && (stairs(at) == Count || (stairs(at) == 0 && by < 0.0)))
+			{
+				least = off;
+				best = at;
 			}
 		}
 		return best;
@@ -838,6 +875,7 @@ private:
 	double Height = 0.0, Climbs = 0.0, Seen = 0.0, Drifts = 0.0;
 	double Tread = 28.0, Long = 56.0, Early = 0.0, Hurries = 0.0;
 	int Count = 2;
+	double Rise = 0.0; // how high one stair is
 	double Nears = 1e9; // so far ahead a stair begins
 	bool NearsUp = false;
 	Foot Feet[2];

@@ -526,7 +526,8 @@ FVector APeakCharacter::EyeLocation() const
 
 FVector APeakCharacter::ViewPoint() const
 {
-	return EyeLocation() + BodyFrame().TransformVectorNoScale(Peak::ToUnreal(Motion.HeadShift));
+	// Where the whole body moves like a person the eye is in its head already, and the gun must not swing against it on a stair.
+	return bMoves ? EyeLocation() : EyeLocation() + BodyFrame().TransformVectorNoScale(Peak::ToUnreal(Motion.HeadShift));
 }
 
 FVector APeakCharacter::EyeLocationAtLean(double AngleDeg) const
