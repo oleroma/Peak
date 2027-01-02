@@ -456,7 +456,7 @@ private:
 			const double side = static_cast<int>(std::floor(after / Pi)) % 2 != 0 ? 1.0 : -1.0;
 			const double strength = Clamp(Speed / Pace::Sprint, 0.1, 1.0);
 			AddPlant(side, strength);
-			const double drops = in.Rides ? 1.0 + 1.1 * Clamp(-in.Rise / 0.64, 0.0, 1.2) : 1.0; // downstairs the body falls onto every foot
+			const double drops = in.Rides ? 1.0 + 0.25 * Clamp(-in.Rise / 0.64, 0.0, 1.2) : 1.0; // downstairs the body falls onto every foot
 			Thumps += MassSpring::KickFor(Lerp(0.25, 0.9, strength) * drops, JoltOmega);
 			Open = true;
 		}
@@ -555,7 +555,7 @@ private:
 		// A walker's head is lowest as the foot lands, a runner's when the knee has given way.
 		const double bob = -std::cos(2.0 * sinceRight - Lerp(0.35, 1.1, pace)) * stepping;
 		const double side = -std::cos(StridePhase) * stepping; // over the foot that carries
-		const double works = in.Rides ? 1.0 + 0.5 * Clamp(std::fabs(in.Rise) / 0.64, 0.0, 1.2) : 1.0; // each step of a stair is a push
+		const double works = in.Rides ? 1.0 - 0.5 * Clamp(std::fabs(in.Rise) / 0.64, 0.0, 1.0) : 1.0; // the short steps of a stair come faster, so each moves the head less
 
 		const double still = 1.0 - 0.7 * Clamp(Amount.X, 0.0, 1.0);
 		const double breath = std::sin(Breath) * Lerp(0.2, 1.0, Clamp(Tired.X, 0.0, 1.0)) * still;
