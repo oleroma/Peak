@@ -1352,7 +1352,11 @@ private:
 			foot.Closes = foot.Joins ? foot.Goes - (there - foot.There) * (1.0 / dt) : foot.Closes;
 			foot.Joins = false;
 			Rest rest{foot.Gap, foot.Closes};
-			rest.Step(16.0, dt);
+			Rest up{{0, 0, foot.Gap.z}, {0, 0, foot.Closes.z}};
+			rest.Step(11.0, dt);
+			up.Step(35.0, dt); // up sooner than along
+			rest.X.z = up.X.z;
+			rest.V.z = up.V.z;
 			foot.Gap = rest.X;
 			foot.Closes = rest.V;
 		}
