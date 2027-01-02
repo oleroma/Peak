@@ -87,4 +87,4 @@ The 17 or 18 standing places with the barrel in the post put the eye itself in i
 | links of the city at a jog | 45 over 2 g | 0 of 2,377, worst 1.9 | yes |
 | door frames, too far | 4 to 11 cm | 3 to 5 cm | yes, near enough |
 
-The link at (465, -69, 594) named before was this tool's fault: built with -march=native the city comes out a little different, and the straight line there drops off something.
+The link at (465, -69, 594) is only there when the tool is built with -march=native, which lays the city out a little differently. What it shows is real but rare: two drops of 27 and 37 cm within 7 cm of way put the eye past the 65 cm limit, and it falls 5 cm in one frame. A point for the capsule's round foot in Unreal to soften, or for the limit to give way slowly.
