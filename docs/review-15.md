@@ -276,3 +276,11 @@ Turning back: the skim is gone; 42 turns at most .23 s in the air but one, .28 s
 Stairs: hips over the slope running down 81 in the median, least 63. Jolts on the stairs at most 10.6. NEW in all three delays, just before the stairs, still on the flat: aiming, the swinging right boot is put back 4 cm in one frame (3.317 s, x 221, jolt 10.9); running, the left ankle goes 8 cm and the right 5 cm sideways in one frame (1.600 s, x 151, jolt 12.4 to 13.0). The take stays the same there, so it is not a change of take. Run ending above the stairs 9.6 at most (was 12.9).
 Low walls: 0 cm in the wall, jolt at most 7.7 in the twelve runs looked at: pass.
 Picture: /mnt/project-files/quality/run/before-stairs-and-turn-982c33b5.jpg
+
+## ebc8736a: stairs pass; flat ground as good or better
+Stairs, seven runs of six gaits: one tread a step walking and aiming, two running; hips over the slope 89 to 94 cm in the median (was 81 to 86), least 77; jolts at most 10.7 (was 13.0), and only running; walking and aiming 8.1. The jump of the feet just before the stairs is gone. A ball is 3 to 5 cm in a step for 1 to 4 frames in some steps; one stop half way up (aim, delay 3, start 1, 7.90 s) put the left toes 13 cm into the next step for 6 frames. Running down, the shin behind him comes up level at every second step: seen, looks like a man running, left as it is.
+Aim on the stairs: gun within .1 degree of the order from -32 to 32; eyes a few cm over the sights. The head is bowed 22 to 37 degrees further down than the gun in every aim (joint and picture agree); on flat ground walking 37, standing 28.
+Flat: run, 6 stops (jolts at most 5.7), 42 turns (most .28 s in the air, the same one as before), standing balls 4.4 to 5.5 all as in 982c33b5. Low walls 0 cm, jolt at most 8.5 in 30 runs.
+CORRECTION: my "slides" of a first step (13 to 19 cm) and of turning on the spot (19 to 30 cm) in this review were mostly a boot carried along too low, not one dragged while it stood. They are 2.4 to 3.6 cm now that the boots lift; with a stricter height (ball under 5.6 cm) no boot moves more than 4 cm when turning. Aimed stop ahead: 1.2 to 2.9 (was 12 to 14).
+Still open: sidestep left on the model drops the hips to 72.6 cm.
+Pictures: /mnt/project-files/quality/run/stairs-down-ebc8736a.jpg, stairs-aim-head-ebc8736a.jpg
