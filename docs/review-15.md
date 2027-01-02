@@ -268,3 +268,11 @@ Standing ball 4.6 cm in the median, 5 to 95 % between 4.3 and 5.1 over 12 runs a
 Aimed walk, captured against the model: 2.0 steps a second ahead (2.7), a boot moves 1 cm while it stands (.2, worst 1.9), not to be seen: better form, accepted.
 Wrong: (1) sideways at 99 cm/s the hips go up and down 12 cm (84 to 96), both balls are over 6 cm for 14 to 17 % of the time: he hops. (2) After an aimed walk he stands .6 s with the front boot on its toes (ankle 14.7 cm, flat 8), and then shuffles twice before he is still. (3) Run ending above the stairs still 12.9, running down the hips least 61 cm over the slope.
 Pictures: /mnt/project-files/quality/run/captured-8b62bd6c.jpg, aimed-stop-tiptoe-8b62bd6c.jpg
+
+## 982c33b5: feet roll from heel to toe; flat ground passes, the moment before stairs does not
+Seen close up (run, aimed walk ahead and right, run stop, aimed stop): heel, flat, over bent toes; nothing tips stiffly. Run: 3.5 steps/s, thigh 44 ahead and 40 behind, swing knee 110, lean 25, hips bounce 4.4 cm. 12 stops: .75 to .82 s, 177 to 195 cm, hips at least .94 leg, jolts at most 5.7, pass. Standing ball 4.6 in the median; one dip to 2.0 is left (delay 3, stop 4.14).
+Sideways right: hips 85.9 to 88.4, never both boots up, pass. Left (model): inv's runs are within limits; in runs.cpp the hips go 72 to 87. After an aimed walk both boots are flat .13 to .55 s after he stands, 1 or 2 lifts, no tiptoe left: accepted. Aimed stop ahead: one boot still slides 12 to 14 cm at 5.22 s.
+Turning back: the skim is gone; 42 turns at most .23 s in the air but one, .28 s (delay 7, turn 3.45, both knees tucked at 4.4 s: a small hop).
+Stairs: hips over the slope running down 81 in the median, least 63. Jolts on the stairs at most 10.6. NEW in all three delays, just before the stairs, still on the flat: aiming, the swinging right boot is put back 4 cm in one frame (3.317 s, x 221, jolt 10.9); running, the left ankle goes 8 cm and the right 5 cm sideways in one frame (1.600 s, x 151, jolt 12.4 to 13.0). The take stays the same there, so it is not a change of take. Run ending above the stairs 9.6 at most (was 12.9).
+Low walls: 0 cm in the wall, jolt at most 7.7 in the twelve runs looked at: pass.
+Picture: /mnt/project-files/quality/run/before-stairs-and-turn-982c33b5.jpg
