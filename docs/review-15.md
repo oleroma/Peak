@@ -157,3 +157,18 @@ The squat was already in 56b55b4 (hips 70 cm over the slope, 74 at a walk agains
 | run round a corner | 11.5 | 13.7 to 14.2 at 3.5 s, as he sets off the new way | no (10) |
 
 The squat on the way up the stairs is still in this version, and running down a stair the boot is 11 to 12 cm in a step in one start.
+
+## Invaders on flat ground in c01eadba
+Three starts each at delays 3, 5 and 6, and `turns.sh` (new): a run turned back at 14 moments of the stride, at delays 3, 5 and 7.
+
+| | 927df3af | c01eadba | pass |
+|---|---|---|---|
+| run back 180: jolt | 15.8 to 19.0 | 10.4 to 11.7 | yes, near enough |
+| the same, both boots in the air | | over .2 s in 5 of 42 tries, the longest .35 s with the lower boot 33 cm up | no: .2 s, in none |
+| run round a corner | 13.7 to 14.2 | 10.4 to 10.7 | yes, near enough |
+| walk to run | 8.9 to 10.3 | 7.4, 7.4, 9.6 | yes |
+| run, slip, worst tenth | 8.6 to 10.5 | 7.5 to 8.8 | yes, near enough |
+| low wall | 14.6, 4.3 inside | 12.7, 4.2 inside | no (10, 2) |
+| running up stairs, hips over the slope | 69 | 70 to 72 | no (80) |
+
+Picture of the jump: /mnt/project-files/quality/r15/turn-back-c01eadba.jpg
