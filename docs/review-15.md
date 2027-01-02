@@ -61,3 +61,17 @@ Measured with `legs.cpp` at 60, 144 and 240 fps, without Unreal.
 | stairs below world height -44 | | 3.6 g, `GroundRide::Look` compares a height with itself | no; the map's lowest node is at -14 |
 | links of the city at a jog, ground only | | 45 of 2,372 over 2 g | no, none |
 | door frames | caught the shoulder | pass, pushed 4 to 11 cm too far | 4 cm |
+
+## Second look: the gun at corners in 5840debb (claude/project-thread-xkf277)
+`corner.cpp` at 60 and 144 fps, without Unreal. The gun is now drawn smaller about the eye, so that it looks the same and ends before the wall.
+
+| | before | 5840debb | pass |
+|---|---|---|---|
+| barrel in the post, moving | 9 to 19 cm | 0 | yes |
+| gun not up at a free view, standing places | up to 8 of 395 | 0 | yes |
+| sights off at a free view, standing places | up to 22 of 395, 20 cm | 0 | yes |
+| gun ready after the eye is free | 17 to 117 ms | 42 to 83 ms | yes |
+| gun turns, degrees a second | 1081 | 675 to 726; 786 from post side to side | nearly, under 700 |
+| sights off while the shoulder changes | 2.7 cm | up to 4.5 cm for a moment | nearly, 2 cm |
+
+The 17 or 18 standing places with the barrel in the post put the eye itself in it or within 6 cm. That is this tool's fault and not the game's, if the body's collision keeps the head out. Only the game can show that, and the look of the smaller gun: its shadow, the flash, elbows in the wall.
