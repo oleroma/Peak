@@ -246,8 +246,11 @@ private:
 		bool Fades = false;   // since this frame
 		bool Plans = false;
 		double Air = 0.0, Next = 0.0, Lifts = 0.0, Phase = 0.0; // seconds since it left the ground and until it comes down, and how high it goes
-		bool Runs = false;
 		double Tips = 0.0;
+		double Rests = 0.0; // so long it stands at least
+		bool Aimed = false; // it is nearly down and goes to this place
+		Vec3 Spot;
+		bool Waits = false; // it would go, but the other one is in the air
 		Vec3 From, Flies, Pulls; // where it stood, and how fast it goes and is pulled now
 		double Rise = 0.0;   // of the ground there against the floor he is on
 		Vec3 Normal{0, 0, 1};
@@ -1251,20 +1254,37 @@ private:
 			StepTime = 1.0 / Lerp(2.9, 4.3, Ramp(speed, 300, 620));
 			SinceDown += dt;
 			Strides = Clamp(SinceDown / std::max(StepTime, .1), 0.0, 1.3);
-			const double runs = Ramp(speed, 260, 400) * (1.0 - Evens) * (in.Low || in.Over || plans || !in.Polish.Feet || !Model ? 0.0 : 1.0) * (1.0 - Ramp(std::fabs(Slope), .04, .14));
+			const double runs = Ramp(speed, 220, 330) * (1.0 - Evens) * (in.Low || in.Over || plans || !in.Polish.Feet || !Model ? 0.0 : 1.0) * (1.0 - Ramp(std::fabs(Slope), .04, .14));
 			Bounds += (runs - Bounds) * (1.0 - std::exp(-dt / .12));
-			const bool sprints = Sprints ? Bounds > .3 : Bounds > .5;
-			// The beat begins with the step that he is in, and a boot that is late for it gets the time to come down.
-			SinceDown = sprints && !Sprints ? std::min(SinceDown, .45 * StepTime) : SinceDown;
+			// He begins to run with a boot that just came down. Only if none does for too long he begins in the middle of a step.
+			const bool fits = Feet[LastDown].Holds && SinceDown < .35 * StepTime;
+			const bool sprints = Sprints ? Bounds > .3 : Bounds > (fits ? .4 : .9);
 			Due = Sprints ? Due : StepTime;
-			if (sprints && !Sprints)
+			if (sprints && !Sprints && !fits)
 			{
-				// A boot that is down already, or as good as, stands now. Torn ahead for a whole step it would only jerk.
+				// The beat begins with the step that he is in: one leg carries him, and the other gets as long as it needs to come ahead of him.
+				const Vec3 way = Normalized(in.Velocity);
+				const auto ahead = [&](int i) { return Dot(Vec3{Feet[i].Shown.x - in.Position.x, Feet[i].Shown.y - in.Position.y, 0}, way); };
+				LastDown = Feet[0].Holds != Feet[1].Holds ? (Feet[0].Holds ? 0 : 1) : Feet[0].Holds ? (ahead(0) > ahead(1) ? 0 : 1) : Feet[0].Air < Feet[1].Air ? 0 : 1;
 				Sole& other = Feet[1 - LastDown];
-				if (!other.Holds && other.Clear < 2.0 && other.Phase > .5 && Dot(Vec3{other.Shown.x - in.Position.x, other.Shown.y - in.Position.y, 0}, Normalized(in.Velocity)) > -12.0)
+				if (!other.Holds && other.Clear < 2.0 && other.Phase > .5 && ahead(1 - LastDown) > -12.0)
 				{
+					// That one is down already, or as good as.
 					SinceDown = .51 * StepTime;
 					other.Next = 0.0;
+				}
+				else
+				{
+					SinceDown = StepTime - Clamp((37.0 - ahead(1 - LastDown)) / (1100.0 - speed), .3 * StepTime, StepTime);
+				}
+			}
+			for (Sole& foot : Feet)
+			{
+				if (!sprints && Sprints && !foot.Holds && foot.Phase > .85)
+				{
+					// The run is over, and the boot that is nearly down comes down there.
+					foot.Aimed = true;
+					foot.Spot = Flat(foot.Shown + foot.Flies * (.5 * foot.Next));
 				}
 			}
 			Sprints = sprints;
@@ -1578,7 +1598,7 @@ private:
 				foot.Pulls = {};
 				foot.From = foot.Shown;
 				foot.Air = foot.Phase = foot.Lifts = 0.0;
-				foot.Runs = false;
+				foot.Aimed = foot.Waits = false;
 				foot.Next = .15;
 				const Vec3 drifts = foot.Goes - foot.Liked;
 				foot.Off = Vec3{foot.Shown.x - at.x, foot.Shown.y - at.y, 0} + Vec3{foot.Liked.x, foot.Liked.y, 0} * dt; // so that it goes on as fast as it went
@@ -1625,12 +1645,14 @@ private:
 			}
 			foot.Steps = foot.Steps && stays && std::hypot(foot.Off.x, foot.Off.y) > 1.5;
 			// Who turns where he stands puts a boot down when it is as good as there, and takes another step when that wasn't enough.
-			const bool settles = speed < 60.0 && foot.Phase > .5 && foot.Clear < .6;
+			const bool settles = speed < 60.0 && foot.Phase > .5 && foot.Clear < .6 && Length(foot.Flies) < 120.0;
 			const bool held = foot.Holds;
-			if ((Sprints ? i != LastDown && SinceDown > .5 * StepTime : (stands || settles || (speed < 230.0 && !stays && !Feet[1 - i].Holds && Feet[1 - i].Air > .08)) && !foot.Late) && !foot.Holds && (foot.Next <= .5 * dt || settles))
+			if ((Sprints ? i != LastDown && SinceDown > .5 * StepTime : (stands || settles || (!Sprints && !stays && (foot.Aimed || (!Feet[1 - i].Holds && Feet[1 - i].Air > .08)))) && !foot.Late) && !foot.Holds && (foot.Next <= .5 * dt || settles))
 			{
 				foot.Holds = foot.Fresh = true;
-				foot.Steps = false;
+				foot.Steps = foot.Aimed = false;
+				foot.Air = foot.Phase = 0.0;
+				foot.Next = .22;
 				SinceDown = i != LastDown ? 0.0 : SinceDown;
 				Due = i != LastDown ? StepTime : Due;
 				LastDown = i;
@@ -1651,28 +1673,29 @@ private:
 				foot.YawDrifts = foot.Fresh ? 0.0 : Wrap(turned - foot.OffYaw) / dt;
 				foot.Fresh = false;
 				foot.OffYaw = Sprints ? Clamp(turned, -30.0, 30.0) : turned; // a foot that hangs straight down has no direction
-				const bool lands = !held && speed < 60.0; // it stands for a moment at least, and the next step is a whole one
+				foot.Rests = held ? foot.Rests - dt : .1;
+				const bool lands = foot.Rests > 0.0 && (speed < 60.0 ? !held : !foot.Late && std::hypot(foot.Off.x, foot.Off.y) < 90.0); // it stands for a moment at least, and the next step is a whole one
 				const double far = std::hypot(foot.Off.x, foot.Off.y);
 				// Too far off where his movement has it, he takes a step. Who doesn't run keeps one boot on the ground meanwhile.
 				// Who leans round a corner leaves both where they are: his hips go out between them.
 				const bool slow = speed < 60.0, leans = speed < 15.0 && std::fabs(pose.Lean.AngleDeg) > 1.0 && std::fabs(foot.OffYaw) < 75.0, goes = !lands && (!leans || foot.Late) && ((!stands && (!slow || far > 12.0 || std::fabs(foot.OffYaw) > 25.0)) || foot.Late || foot.Steps || far > much + (slow ? 0.0 : 15.0) || std::fabs(foot.OffYaw) > (stays ? 75.0 : 50.0));
-				foot.Holds = Sprints ? i == LastDown && SinceDown < StandsFor() * StepTime : !goes || (speed < 230.0 && !Feet[1 - i].Holds && far < Lerp(70.0, 30.0, Ramp(speed, 60, 130)));
+				foot.Holds = Sprints ? i == LastDown && SinceDown < StandsFor() * StepTime && !foot.Late : !goes || (!Feet[1 - i].Holds && !foot.Late && far < Lerp(90.0, 45.0, Ramp(speed, 60, 250)));
+				foot.Waits = goes && foot.Holds && !Sprints;
 			}
 			if (foot.Holds)
 			{
 				foot.From = foot.Shown;
 				foot.Air = foot.Lifts = 0.0;
+				foot.Aimed = false;
 				foot.Next = foot.Steps ? .3 : .22;
 				// Running it is thrown off at once, or his leg would be torn.
-				foot.Runs = speed > 260.0 && !Sprints;
-				foot.Flies = Sprints ? Flat(in.Velocity) * .08 : foot.Runs ? Flat(foot.Drifts) : Vec3{};
+				foot.Flies = Sprints ? Flat(in.Velocity) * .08 : Vec3{};
 				foot.Pulls = Sprints ? Flat(in.Velocity) * (1.2 / StepTime) : Vec3{};
 			}
 			else
 			{
 				foot.Air += dt;
 				const double tall = ball[i].z - lifts;
-				foot.Runs = foot.Runs && !Sprints;
 				const Vec3 more = round.Back() * ball[i] - simply[i];
 				Landing next = Sprints ? Treads(i, more, in, dt) : Foresees(i, more, in);
 				if (stands && !Sprints)
@@ -1680,36 +1703,49 @@ private:
 					// It should be down already. That is a step too, and no gliding.
 					next.In = std::max(foot.Next - dt, 0.0);
 					next.At = foot.Steps ? at : next.At;
-					next.At = foot.Runs ? Flat(at) + Flat(next.At - next.Simply) : next.At;
 					next.Simply = Flat(at);
 					next.Goes = {};
 					next.Down = Stood - tall;
 					next.Falls = 0.0;
 				}
-				else if (speed < 230.0 && !foot.Runs)
+				else if (!Sprints)
 				{
 					// Who walks is never in the air. So the boot that has been up longer comes down now, and none stays up for longer than a step lasts.
 					const double lasts = Lerp(.75, .55, Ramp(speed, 60, 200)), most = !Feet[1 - i].Holds && foot.Air > Feet[1 - i].Air && Feet[1 - i].Air > .08 ? foot.Next - dt : lasts - foot.Air;
-					const double soon2 = std::min(next.In, std::max(most, 0.0));
+					// Nor does he come further over the other leg than it reaches: before that he catches himself with this one.
+					const Vec3 gone = Flat(in.Position - Feet[1 - i].Shown);
+					const double reaches = Feet[1 - i].Holds && speed > 60.0 ? std::max((48.0 - Dot(gone, in.Velocity) / speed) / speed, .06) : 1e9;
+					// Wants the other one to go already, it waits for this one, so this one is quick.
+					const double waits = Feet[1 - i].Waits && Feet[1 - i].Holds ? std::max(std::min(foot.Next, .13) - dt, 0.0) : 1e9;
+					const double soon2 = std::min({next.In, std::max(most, 0.0), reaches, waits});
 					next.At = next.At + Flat(in.Velocity) * (soon2 - next.In);
 					next.In = soon2;
 				}
-				else if (foot.Runs && !next.Known)
+				if (!Sprints && !foot.Steps)
 				{
-					next.At = next.Simply;
+					// The last moment of a step is not changed any more, or it would go after a place that runs away. It is down soon, and the next one is better.
+					if (!foot.Aimed && next.In < .12)
+					{
+						foot.Aimed = true;
+						foot.Spot = next.At;
+					}
+					else if (foot.Aimed)
+					{
+						next.At = foot.Spot;
+						next.In = std::max(foot.Next - dt, 0.0);
+					}
 				}
 				// A foot goes through the air so that it jerks as little as it can: softly off, and softly down just where and when it shall stand.
-				// On the run it hangs on his leg and goes as the movement has it, with what is missing added on the way.
-				const Vec3 shown{foot.Shown.x, foot.Shown.y, 0}, base = foot.Runs ? Vec3{at.x, at.y, 0} : shown, left = Vec3{next.At.x, next.At.y, 0} - (foot.Runs ? next.Simply + Vec3{foot.Off.x, foot.Off.y, 0} : shown), ends = Sprints ? next.Goes : foot.Runs ? next.Goes * -1.0 : Vec3{};
-				if (!Sprints && !foot.Runs)
+				const Vec3 shown{foot.Shown.x, foot.Shown.y, 0}, left = Vec3{next.At.x, next.At.y, 0} - shown, ends = Sprints ? next.Goes : Vec3{};
+				if (!Sprints)
 				{
 					// A boot that is fast and nearly there has no time left, whatever he had in mind: it would swing far over the place and back.
 					next.In = std::min(next.In, std::max(3.2 * Length(left) / std::max(Length(foot.Flies), 1.0), .1));
 				}
 				// On the run the beat does not wait.
-				const double flat = Sprints ? std::max(next.In, dt) : Lasts(left, foot.Flies, foot.Pulls, ends, std::max(next.In - (foot.Runs ? 0.0 : .02), dt)), u = std::min(dt / flat, 1.0);
+				const double flat = Sprints ? std::max(next.In, dt) : Lasts(left, foot.Flies, foot.Pulls, ends, std::max(next.In - .02, dt)), u = std::min(dt / flat, 1.0);
 				const Swing swing(left, foot.Flies, foot.Pulls, ends, flat);
-				const Vec3 put = base + swing.Place(u) + (foot.Runs ? Vec3{foot.Off.x, foot.Off.y, 0} : Vec3{});
+				const Vec3 put = shown + swing.Place(u);
 				foot.Flies = Short(swing.Speed(u), 1800.0);
 				foot.Pulls = Short(swing.Pull(u), 25000.0);
 				foot.Off.x = put.x - at.x;
@@ -1718,10 +1754,10 @@ private:
 				const double within = std::max(next.In, .05);
 				Nears(foot.Off.z, foot.Drifts.z, next.Down, -next.Falls, within, dt);
 				Nears(foot.OffYaw, foot.YawDrifts, next.OffYaw, 0.0, within, dt);
-				if (foot.Phase > .8 && next.In > .1 && !Sprints)
+				if (foot.Phase > .8 && next.In > .1 && !Sprints && Feet[1 - i].Holds)
 				{
 					// It was nearly down and has to go on: that is another step.
-					foot.Air = foot.Phase = 0.0;
+					foot.Phase = 0.0;
 					foot.From = foot.Shown;
 				}
 				foot.Next = next.In;
