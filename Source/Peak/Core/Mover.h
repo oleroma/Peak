@@ -1614,7 +1614,10 @@ private:
 				foot.OffYaw = 0.0;
 			}
 			foot.Steps = foot.Steps && stays && std::hypot(foot.Off.x, foot.Off.y) > 1.5;
-			if ((Sprints ? i != LastDown && SinceDown > .5 * StepTime : (stands || (speed < 230.0 && !stays && !Feet[1 - i].Holds && Feet[1 - i].Air > .08)) && !foot.Late) && !foot.Holds && foot.Next <= .5 * dt)
+			// Who turns where he stands puts a boot down when it is as good as there, and takes another step when that wasn't enough.
+			const bool settles = speed < 60.0 && foot.Phase > .5 && foot.Clear < .6;
+			const bool held = foot.Holds;
+			if ((Sprints ? i != LastDown && SinceDown > .5 * StepTime : (stands || settles || (speed < 230.0 && !stays && !Feet[1 - i].Holds && Feet[1 - i].Air > .08)) && !foot.Late) && !foot.Holds && (foot.Next <= .5 * dt || settles))
 			{
 				foot.Holds = foot.Fresh = true;
 				foot.Steps = false;
@@ -1638,10 +1641,11 @@ private:
 				foot.YawDrifts = foot.Fresh ? 0.0 : Wrap(turned - foot.OffYaw) / dt;
 				foot.Fresh = false;
 				foot.OffYaw = Sprints ? Clamp(turned, -30.0, 30.0) : turned; // a foot that hangs straight down has no direction
+				const bool lands = !held && speed < 60.0; // it stands for a moment at least, and the next step is a whole one
 				const double far = std::hypot(foot.Off.x, foot.Off.y);
 				// Too far off where his movement has it, he takes a step. Who doesn't run keeps one boot on the ground meanwhile.
 				// Who leans round a corner leaves both where they are: his hips go out between them.
-				const bool slow = speed < 60.0, leans = speed < 15.0 && std::fabs(pose.Lean.AngleDeg) > 1.0 && std::fabs(foot.OffYaw) < 75.0, goes = (!leans || foot.Late) && (!stands || foot.Late || foot.Steps || far > much + (slow ? 0.0 : 15.0) || std::fabs(foot.OffYaw) > (stays ? 75.0 : 50.0));
+				const bool slow = speed < 60.0, leans = speed < 15.0 && std::fabs(pose.Lean.AngleDeg) > 1.0 && std::fabs(foot.OffYaw) < 75.0, goes = !lands && (!leans || foot.Late) && ((!stands && (!slow || far > 12.0 || std::fabs(foot.OffYaw) > 25.0)) || foot.Late || foot.Steps || far > much + (slow ? 0.0 : 15.0) || std::fabs(foot.OffYaw) > (stays ? 75.0 : 50.0));
 				foot.Holds = Sprints ? i == LastDown && SinceDown < StandsFor() * StepTime : !goes || (speed < 230.0 && !Feet[1 - i].Holds && far < Lerp(70.0, 30.0, Ramp(speed, 60, 130)));
 			}
 			if (foot.Holds)
