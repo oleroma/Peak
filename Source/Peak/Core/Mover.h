@@ -1726,6 +1726,13 @@ private:
 		{
 			const Vec3 looks{8, 0, 165}, sees{looks - All->Place(Head)};
 			Vec3 eye = joints[Head] + out.Turns[Head] * sees;
+			// Whoever was recorded looked at the floor in front of him. A shooter holds his head up and looks along the barrel, only bowed a little to the sights.
+			const Vec3 faces = out.Turns[Head] * Vec3{1, 0, 0};
+			const double bowed = Clamp(in.PitchDeg - HeadBows - std::atan2(faces.z, std::hypot(faces.x, faces.y)) * RadToDeg, -15.0, 50.0) * stock;
+			for (const auto& [joint, share] : {std::pair{static_cast<int>(Neck1), .2}, {static_cast<int>(Neck2), .55}, {static_cast<int>(Head), 1.0}})
+			{
+				out.Turns[joint] = Turning::About({0, 1, 0}, -bowed * share) * out.Turns[joint];
+			}
 			const double already = Clamp(-out.Turns[Spine2].YawDeg(), -60.0, 60.0);
 			const double turns = std::max(SideOnDeg + already, 0.0) * stock;
 			const auto side = [&](int joint, double share) { out.Turns[joint] = Turning::About({0, 0, 1}, turns * share) * out.Turns[joint]; };
@@ -2051,6 +2058,18 @@ private:
 					// Nor further than his leg reaches, on any side.
 					next.At = body + Short(Flat(next.At - body), 58.0) + Vec3{0, 0, next.At.z - body.z};
 				}
+				if (!Sprints && !foot.Steps && !foot.Aimed && speed > 20.0 && foot.Goes.z < -15.0 && foot.Shown.z - in.Position.z - foot.Rise < Stood + 6.0)
+				{
+					// He stops sooner than this step thought. A boot that is nearly down and past its place comes down where it is, and never goes back for it.
+					const Vec3 way = Normalized(Flat(in.Velocity)), where = Flat(foot.Shown + foot.Flies * .03);
+					if (Dot(Flat(next.At) - Flat(foot.Shown), way) < -3.0 && Dot(where - Flat(in.Position), way) > 0.0 && Length(where - Flat(in.Position)) < 58.0)
+					{
+						foot.Aimed = true;
+						foot.Spot = {where.x, where.y, next.At.z};
+						next.In = std::min(next.In, .1);
+						foot.Next = next.In + dt;
+					}
+				}
 				if (!foot.Steps)
 				{
 					// The last moment of a step is not changed any more, or it would go after a place that runs away. It is down soon, and the next one is better.
@@ -2361,6 +2380,7 @@ private:
 	static constexpr double SideOnDeg = 32.0;
 	static constexpr Vec3 Pocket{12.5, 13.5, 140};
 	enum { HipPlace = TakeJoints::Count, GunPlace, GunTurns, RestCount };
+	static constexpr double HeadBows = 9.0; // degrees, a shooter's head below his barrel
 	static constexpr double Sprinted = 385.0, Strolled = 130.0; // cm/s, as fast as they ran and walked in the captures
 	const Takes *All = nullptr, *Caught = nullptr;
 	bool Halts = false, Halted = false;

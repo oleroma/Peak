@@ -251,7 +251,7 @@ public:
 			{
 				// He may have put it down too early. He takes it along before his leg is stretched.
 				const Flat ankle = Ankle(Dot(foot.Ball - he.Position, he.Way), foot.Ball.z, foot.TipDeg), later{hip.X + pace.Gone(.05), hip.Z + climbs * .05};
-				foot.Torn = foot.Torn || std::hypot(ankle.X - later.X, ankle.Z - later.Z) > Straight - 1.0;
+				foot.Torn = foot.Torn || (ankle.X < later.X - (swing.Joins ? 14.0 : 0.0) && std::hypot(ankle.X - later.X, ankle.Z - later.Z) > Straight - 1.0); // over one in front of him he only comes nearer
 			}
 			foot.Torn = foot.Torn && part >= .2 * stays && part < stays;
 			if (part < stays && !foot.Torn)
@@ -787,12 +787,13 @@ private:
 				}
 				else
 				{
+					// One that just came down in front of him stays down.
 					// It has to get there in time, and no leg is thrown ahead faster than this.
 					const double remains = (1.0 - part) * lasts, far = (1.0 - part) * 2.0 * length + lead - is, rises = high(he.Position + he.Way * ((1.0 - part) * 2.0 * length + lead)) - he.Balls[side].z + Sole,
 						needs = std::max(far / Throws, Least + .007 * std::max(rises, 0.0)); // onto a step it takes longer
 					const double t = (part - stays) / (1.0 - stays), off = is - Lerp(lead - stays * 2.0 * length, lead, Soft(t));
 					slows[side][i] = std::max(1.0 - remains / needs, 0.0);
-					cost = .3 * off * off + (he.Stands[side] ? 4000.0 * t : 0.0) + 9000.0 * slows[side][i] * slows[side][i];
+					cost = .3 * off * off + (he.Stands[side] ? 4000.0 * t + 3000.0 * Ramp(is, 5.0, 20.0) : 0.0) + 9000.0 * slows[side][i] * slows[side][i];
 				}
 			}
 		}
