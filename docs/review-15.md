@@ -75,3 +75,16 @@ Measured with `legs.cpp` at 60, 144 and 240 fps, without Unreal.
 | sights off while the shoulder changes | 2.7 cm | up to 4.5 cm for a moment | nearly, 2 cm |
 
 The 17 or 18 standing places with the barrel in the post put the eye itself in it or within 6 cm. That is this tool's fault and not the game's, if the body's collision keeps the head out. Only the game can show that, and the look of the smaller gun: its shadow, the flash, elbows in the wall.
+
+## Third look: the player's legs in dbc306d
+`legs.cpp` at 60, 144 and 240 fps. Everything that passed in 593ef07 is the same.
+
+| | 593ef07 | dbc306d | pass |
+|---|---|---|---|
+| stairs at a sprint with the steps | 3.6 up, 4.2 down | 2.49 up, 2.45 down at most | yes, just |
+| stairs at a sprint, ground only | 2.2 g | 1.7 g | yes |
+| stairs below world height -44 | 3.6 g | the same as above it | yes |
+| links of the city at a jog | 45 over 2 g | 0 of 2,377, worst 1.9 | yes |
+| door frames, too far | 4 to 11 cm | 3 to 5 cm | yes, near enough |
+
+The link at (465, -69, 594) named before was this tool's fault: built with -march=native the city comes out a little different, and the straight line there drops off something.
