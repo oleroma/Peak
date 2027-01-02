@@ -1826,7 +1826,7 @@ private:
 				// As it leaves the ground it turns to where he runs, and not in one frame.
 				foot.Points += Clamp(Wrap((foot.Holds ? foot.YawDeg : Turned + (i == 0 ? -5.0 : 5.0)) - foot.Points) * (1.0 - std::exp(-dt / .05)), -600.0 * dt, 600.0 * dt);
 				const Turning runs = Turning::About({0, 0, 1}, Wrap(foot.Points - in.YawDeg)) * Turning::About({0, 1, 0}, foot.Tips);
-				sole[i] = (runs * sole[i].Back()).Share(Ramp(Bounds, 0.0, .5)) * sole[i]; // soon all of it: between two ways that point apart there is no steady middle
+				sole[i] = (runs * sole[i].Back()).Share(Bounds) * sole[i];
 			}
 			goal[i].z = Stood + foot.Clear + .5 * (over + std::sqrt(over * over + soft * soft)) + foot.Rise;
 			if (foot.Gap.z > 1e8)
