@@ -479,7 +479,7 @@ private:
 		const double speed = std::hypot(in.Velocity.x, in.Velocity.y), wants = std::hypot(in.Wants.x, in.Wants.y);
 		// Nobody turned right round in the middle of a run: there the model has him.
 		const bool back = speed > 60.0 && wants > 1.0 && Dot(in.Velocity, in.Wants) < -.1 * speed * wants;
-		const bool can = !in.Low && in.Limps == 0 && !OnStair && (!Steps.On() || Steps.Behind()) && std::fabs(Slope) < .1 && in.Polish.Feet;
+		const bool can = !in.Low && in.Limps == 0 && !OnStair && (!Steps.On() || Steps.Behind()) && (Real() || speed > 80.0 || !Steps.Near()) && std::fabs(Slope) < .1 && in.Polish.Feet;
 		const bool walked = Real() && (Caught->Of(At).Is & Takes::Aimed) != 0, ran = Real() && !walked;
 		const double run = ran ? 150.0 : 230.0;
 		const bool runs = !back && in.Aim < .3 && (wants > run || (speed > run && (ran || wants < 1.0)));
@@ -1462,7 +1462,9 @@ private:
 			he.Position = in.Position;
 			he.Speed = std::hypot(in.Velocity.x, in.Velocity.y);
 			he.Way = Normalized(Vec3{in.Velocity.x, in.Velocity.y, 0}, {1, 0, 0});
-			he.Speed = Started && in.Limps == 0 && !in.Over && in.Polish.Steps && in.Polish.Feet ? he.Speed : 0.0;
+			const bool may = Started && in.Limps == 0 && !in.Over && in.Polish.Steps && in.Polish.Feet;
+			he.Speed = may ? he.Speed : 0.0;
+			he.Stays = !may || (in.Low && he.Speed <= 25.0);
 			he.Wants = std::hypot(in.Wants.x, in.Wants.y);
 			he.FaceDeg = Turned;
 			he.Heads = he.Wants > 20.0 ? Flat(in.Wants) * (1.0 / he.Wants) : Vec3{};

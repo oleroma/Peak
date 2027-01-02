@@ -53,6 +53,8 @@ public:
 	/** From 0 to 1 while he comes to the first step of a stair that goes up. */
 	double Begins() const { return NearsUp ? 1.0 - Ramp(Nears, 40.0, 150.0) : 0.0; }
 	double Next() const { return Nears; }
+	/** There is a stair under him or right ahead. */
+	bool Near() const { return About; }
 	void Stop() { Goes = false; }
 	const Foot& Of(int side) const { return Feet[side]; }
 	/** So fast in cm/s he goes there who would go that fast on the flat: people walk up step by step, and run up two at a time. */
@@ -81,8 +83,14 @@ public:
 
 	/** Each frame. The ground gives the height under a place near a height, and finds nothing that is much higher or lower than that. */
 	template <typename High>
-	void Update(const StairWalk& he, double dt, const High& ground)
+	void Update(const StairWalk& walk, double dt, const High& ground)
 	{
+		StairWalk he = walk;
+		// Who stops on a stair brings down the boot that is in the air, and then both stay where they are until he goes on.
+		const bool slow = he.Speed <= 25.0, turned = Goes && Halts && !slow && Dot(he.Way, LastWay) < .5;
+		he.Way = Goes && slow ? LastWay : he.Way;
+		LastWay = he.Way;
+		Halts = Goes && slow && Past <= 0.0 && !he.Stays;
 		// Several steps ahead the ground is further down or up than anybody looks from here, so he looks along the stair, step by step.
 		Passes += dt;
 		const auto look = [&](const Vec3& p, double near) { return Seek(p, near, ground); };
@@ -166,8 +174,9 @@ public:
 		}
 		top = first > 8.0 ? top : low + first;
 		const Vec3 face = Aside(he.FaceDeg, 0.0, 1.0);
-		const bool was = Goes;
-		Goes = !he.Stays && he.Speed > (was ? 25.0 : 45.0) && std::fabs(Dot(face, he.Way)) > .6;
+		const bool was = Goes && !turned;
+		About = top - low > 8.0;
+		Goes = !he.Stays && (Halts || he.Speed > (was ? 25.0 : 45.0)) && std::fabs(Dot(face, he.Way)) > .6;
 		if (top - low > (was ? 8.0 : 24.0))
 		{
 			Past = 0.0;
@@ -228,9 +237,11 @@ public:
 			Begin(he, Long, stays, lead, high);
 		}
 		// He takes a step a little sooner or later when that brings his foot to a better place.
-		const double lasts = 2.0 * Long / std::max(he.Speed, 30.0);
-		Early += (Hurries - Early) * (1.0 - std::exp(-dt / .08));
-		Phase += dt / lasts * (1.0 + Early);
+		const double lasts = Halts ? std::min(2.0 * Long / std::max(he.Speed, 30.0), 1.0) : 2.0 * Long / std::max(he.Speed, 30.0);
+		Early += ((Halts ? 0.0 : Hurries) - Early) * (1.0 - std::exp(-dt / .08));
+		const bool rests = Halts && Feet[0].Stands && Feet[1].Stands;
+		Rolls += ((rests ? 0.0 : 1.0) - Rolls) * (1.0 - std::exp(-dt / .12));
+		Phase += rests ? 0.0 : dt / lasts * (1.0 + Early);
 		Phase -= std::floor(Phase);
 		Shifts *= std::exp(-dt / .2);
 
@@ -286,7 +297,7 @@ public:
 		{
 			Foot& foot = Feet[side];
 			Swing& swing = Swings[side];
-			const double part = PartOf(side);
+			const double part = Halts && foot.Stands ? std::min(PartOf(side), stays - .001) : PartOf(side);
 			// Where the upper end of the leg is against the middle of him.
 			const Vec3 thigh = he.Thighs[side] - LastAt;
 			const Flat hangs{Dot(thigh, he.Way), he.Thighs[side].z - (was ? LastHeight : Height)};
@@ -322,7 +333,7 @@ public:
 				// The heel comes up ever faster, and is still on its way when the foot leaves.
 				const double done = part / stays, rolls = Ramp(done, .42, 1.0);
 				foot.ToesDeg *= std::exp(-dt / .03);
-				const double heel = Leaves(run, up) * rolls * rolls * Lerp(rolls, 1.0, run); // and is thrown up behind him
+				const double heel = Rolls * Leaves(run, up) * rolls * rolls * Lerp(rolls, 1.0, run); // and is thrown up behind him
 				if (swing.Joins)
 				{
 					// A heel that is up already when he begins with this doesn't come down for it.
@@ -344,9 +355,9 @@ public:
 				swing.Least = foot.Ball;
 				swing.Joins = false;
 			}
-			const double remains = 1.0 - part, left = remains * 2.0 * Long, time = pace.Takes(left) / (1.0 + Early);
+			const double remains = 1.0 - part, left = remains * 2.0 * Long, time = Halts ? remains * lasts : pace.Takes(left) / (1.0 + Early);
 			const double t = Clamp((part - swing.Began) / (1.0 - swing.Began), 0.0, 1.0), whole = std::max((1.0 - swing.Began) * lasts / (1.0 + Early), .05);
-			Vec3 comes = he.Position + he.Way * (left + lead) + Aside(he.FaceDeg, side == 0 ? -9.0 : 9.0, 0.0);
+			Vec3 comes = he.Position + he.Way * ((Halts ? 0.0 : left) + lead) + Aside(he.FaceDeg, side == 0 ? -9.0 : 9.0, 0.0);
 			comes = swing.Keeps ? comes + he.Way * Clamp(Dot(swing.Least - comes, he.Way) + 3.0, 0.0, 40.0) : comes; // a boot that was on its way already does not come back
 			bool news = leaves;
 			if (!foot.Fixed || std::hypot(comes.x - foot.Spot.x, comes.y - foot.Spot.y) > (Count > 1 ? 1.2 : .62) * Tread + 12.0)
@@ -918,7 +929,9 @@ private:
 		}
 	}
 
-	bool Goes = false;
+	bool Goes = false, Halts = false, About = false;
+	double Rolls = 1.0; // the heel comes up as he goes on
+	Vec3 LastWay{1, 0, 0};
 	double Phase = 0.0; // of the left foot: 0 when it lands
 	double Came = 0.0;   // how fast he was on the last step
 	double Since = 9.0;  // and since he was among its steps at all
