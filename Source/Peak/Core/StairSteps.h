@@ -19,6 +19,7 @@ struct StairWalk
 	Vec3 Position;          // he, on whatever step he is
 	Vec3 Way{1, 0, 0};      // where he goes, level
 	double Speed = 0.0;     // cm/s
+	double Wants = 0.0;     // and how fast he is about to go
 	double FaceDeg = 0.0;   // where his hips face
 	Vec3 Balls[2];          // of his feet, the left one first, as they are shown now
 	bool Stands[2] = {};
@@ -45,10 +46,30 @@ public:
 	};
 
 	bool On() const { return Goes; }
+	/** The last step is behind him, and another movement may have him. */
+	bool Behind(double since = .03) const { return Goes && Past > since; }
+	/** From 0 to 1 while he comes to the first step of a stair that goes up. */
+	double Begins() const { return NearsUp ? 1.0 - Ramp(Nears, 40.0, 150.0) : 0.0; }
+	double Next() const { return Nears; }
 	void Stop() { Goes = false; }
 	const Foot& Of(int side) const { return Feet[side]; }
-	/** The most in cm/s that he runs there. Who takes two or three steps at a time all the way up is not faster than this. */
-	double Fastest() const { return Goes && Past <= 0.0 ? Lerp(FastDown, FastUp, Climbs) : 1e9; }
+	/** So fast in cm/s he goes there who would go that fast on the flat: people walk up step by step, and run up two at a time. */
+	double Fastest(double flat) const
+	{
+		const bool on = Goes && Past < .8;
+		if (!on && Nears > 1e8)
+		{
+			return 1e9;
+		}
+		const double walks = Ramp(flat, 100.0, GuardWalks), runs = Ramp(flat, GuardWalks, 480.0);
+		const double there = std::min(flat, Lerp(Lerp(Lerp(66.0, 122.0, walks), FastDown, runs), Lerp(Lerp(60.0, 112.0, walks), FastUp, runs), on ? Climbs : NearsUp ? 1.0 : 0.0));
+		// He slows down before the first step, so that the steps that he plans for it are not too long for it.
+		if (on)
+		{
+			return std::min(flat, there + 300.0 * Past); // behind it he gets faster with his next steps, not at once
+		}
+		return std::min(flat, std::sqrt(there * there + 2.0 * Lerp(200.0, Braking, runs) * std::max(Nears - Lerp(90.0, 65.0, runs), 0.0)));
+	}
 	/** Of the ground seen past single steps, with the up and down of his own steps in it. */
 	double Hips() const { return Height; }
 	/** How many steps he takes at a time. */
@@ -69,6 +90,16 @@ public:
 		for (int i = Here - 1; i >= 0; --i)
 		{
 			Line[i] = look(he.Position + he.Way * ((i - Here) * Apart), Line[i + 1]);
+		}
+		Nears = 1e9;
+		for (int i = Here + 1; i < Along - 7 && Nears > 1e8; ++i)
+		{
+			const double rises = Line[i + 7] - Line[i - 1];
+			if (std::fabs(Line[i] - Line[i - 1]) > 5.0 && std::fabs(rises) > 24.0)
+			{
+				Nears = (i - Here) * Apart;
+				NearsUp = rises > 0.0;
+			}
 		}
 		const auto high = [&](const Vec3& p)
 		{
@@ -126,24 +157,24 @@ public:
 		// Who comes running brakes before he goes up or down, and his steps get shorter in time with that.
 		Brakes = was && dt > 0.0 ? Brakes + ((he.Speed - Was) / dt - Brakes) * (1.0 - std::exp(-dt / .04)) : 0.0;
 		Was = he.Speed;
-		const double fast = Past <= 0.0 && he.Speed > Fastest() + 10.0 ? Fastest() : he.Speed * .6, brakes = he.Speed > fast && fast > he.Speed * .6 ? std::min(Brakes, -500.0) : std::min(Brakes + 60.0, 0.0);
+		const double slows = std::max(he.Wants, 60.0), fast = Past <= 0.0 && he.Speed > slows + 10.0 ? slows : he.Speed * .6, brakes = he.Speed > fast && fast > he.Speed * .6 ? std::min(Brakes, -500.0) : std::min(Brakes + 60.0, 0.0);
 		const Pace pace{he.Speed, fast, brakes};
 		const double rises = Level(he.Position + he.Way * 25.0, he.Way, high) - Level(he.Position - he.Way * 25.0, he.Way, high);
 		Climbs = Ramp(rises, -15.0, 15.0);
 		const double run = Ramp(he.Speed, 150.0, 290.0), up = Clamp(rises / 25.0, -1.0, 1.0);
 		Measure(he, high);
 		// Whole steps, or every foot would land somewhere else on its step. He does not change his mind for a little.
-		const double likes = Clamp(24.0 + .195 * he.Speed, 30.0, 120.0) / Tread;
+		const double likes = Clamp(.27 * he.Speed, 20.0, 76.0) / Tread;
 		if (!was || std::fabs(likes - Count) > .62)
 		{
-			Count = std::clamp(static_cast<int>(std::lround(likes)), 1, std::max(static_cast<int>((he.Speed > 330.0 ? 115.0 : 88.0) / Tread), 1));
+			Count = std::clamp(static_cast<int>(std::lround(likes)), 1, std::max(static_cast<int>(76.0 / Tread), 1));
 		}
 		const double wanted = Count * Tread;
 		Long = was ? Long + (wanted - Long) * (1.0 - std::exp(-dt / .09)) : wanted;
 		// A leg reaches only so far. Who takes longer steps than that flies in between.
 		// Going up it leaves sooner and lands further up. Or his hips would have to come down between them, as if he squatted.
 		const double ups = std::max(up, 0.0);
-		const double stays = std::min(Lerp(.6, .5, run), (Stay - ups * Lerp(10.0, 22.0, run)) / Long), lead = stays * Long + (up > 0.0 ? Lerp(20.0, 22.0, run) : -13.0) * std::fabs(up); // down he puts it nearly under him, or he would fall onto it
+		const double stays = std::min(Lerp(.6, .5, run), (Stay - ups * Lerp(10.0, 22.0, run)) / Long), lead = stays * Long + (up > 0.0 ? Lerp(20.0, 22.0, run) : Lerp(-3.0, -13.0, run)) * std::fabs(up); // down he puts it nearly under him, or he would fall onto it
 		if (!was)
 		{
 			Begin(he, Long, stays, lead, high);
@@ -216,13 +247,13 @@ public:
 			const double yaw = he.FaceDeg + (side == 0 ? -6.0 : 6.0);
 			swing.Moves = (foot.Ball - swing.Was) * (1.0 / dt); // it begins where it is
 			swing.Was = foot.Ball;
-			if (up > 0.0 && foot.Stands && part > (run > .3 ? .5 * stays : .45) && part < stays)
+			if ((up > 0.0 || swing.Joins) && foot.Stands && part > (swing.Joins ? .2 * stays : run > .3 ? .5 * stays : .45) && part < stays)
 			{
 				// He may have put it down too early. He takes it along before his leg is stretched.
 				const Flat ankle = Ankle(Dot(foot.Ball - he.Position, he.Way), foot.Ball.z, foot.TipDeg), later{hip.X + pace.Gone(.05), hip.Z + climbs * .05};
 				foot.Torn = foot.Torn || std::hypot(ankle.X - later.X, ankle.Z - later.Z) > Straight - 1.0;
 			}
-			foot.Torn = foot.Torn && part >= .5 * stays && part < stays;
+			foot.Torn = foot.Torn && part >= .2 * stays && part < stays;
 			if (part < stays && !foot.Torn)
 			{
 				if (!foot.Stands)
@@ -243,7 +274,7 @@ public:
 				// The heel comes up ever faster, and is still on its way when the foot leaves.
 				const double done = part / stays, rolls = Ramp(done, .42, 1.0);
 				foot.ToesDeg *= std::exp(-dt / .03);
-				const double heel = Leaves(run, up) * rolls * rolls;
+				const double heel = Leaves(run, up) * rolls * rolls * Lerp(rolls, 1.0, run); // and is thrown up behind him
 				if (swing.Joins)
 				{
 					// A heel that is up already when he begins with this doesn't come down for it.
@@ -261,11 +292,13 @@ public:
 				foot.From = foot.Ball;
 				swing.Fold = swing.Throw = 0.0;
 				swing.Began = part;
+				swing.Least = swing.Joins ? Dot(foot.Ball, he.Way) + 3.0 : -1e9;
 				swing.Joins = false;
 			}
 			const double remains = 1.0 - part, left = remains * 2.0 * Long, time = pace.Takes(left) / (1.0 + Early);
 			const double t = Clamp((part - swing.Began) / (1.0 - swing.Began), 0.0, 1.0), whole = std::max((1.0 - swing.Began) * lasts / (1.0 + Early), .05);
-			const Vec3 comes = he.Position + he.Way * (left + lead) + Aside(he.FaceDeg, side == 0 ? -9.0 : 9.0, 0.0);
+			Vec3 comes = he.Position + he.Way * (left + lead) + Aside(he.FaceDeg, side == 0 ? -9.0 : 9.0, 0.0);
+			comes = comes + he.Way * std::max(swing.Least - Dot(comes, he.Way), 0.0); // a boot that was on its way already does not come back
 			bool news = leaves;
 			if (!foot.Fixed || std::hypot(comes.x - foot.Spot.x, comes.y - foot.Spot.y) > .62 * Tread + 12.0)
 			{
@@ -279,7 +312,7 @@ public:
 				}
 				foot.Fixed = t > .3;
 			}
-			if (foot.Fixed && left > 20.0)
+			if (foot.Fixed && left > .2 * Long)
 			{
 				Hurries = Clamp(-Dot(foot.Spot - comes, he.Way) / left, -Hurry, Hurry);
 			}
@@ -358,9 +391,10 @@ public:
 	static constexpr double Sole = 4.7; // the ball of the foot over the ground
 
 private:
-	static constexpr double FastUp = 300.0, FastDown = 340.0;
+	static constexpr double FastUp = 215.0, FastDown = 235.0, GuardWalks = 330.0;
 	static constexpr double Apart = 9.0, Cell = 3.0, Keeps = 1.5;
-	static constexpr int Here = 12, Along = 36, Cells = 1024;
+	static constexpr double Braking = 430.0; // in cm/s²
+	static constexpr int Here = 12, Along = 48, Cells = 1024;
 	// Of his boot, from under the ball: to the tip of the toes, to the end of the heel, and to the ankle. And his legs.
 	static constexpr double Toes = 9.0, Heel = 22.5, AnkleBack = 17.5, AnkleUp = 3.0, Thigh = 43.0, Shin = 41.6, Straight = 83.6;
 	static constexpr double TipLands = 18.0; // going down he lands on the ball of the foot
@@ -451,6 +485,7 @@ private:
 		Reaching Knee, Hip, Tip;
 		double Fold = 0.0, Throw = 0.0, Skew = 1.0; // the knee is bent more and the leg thrown ahead on the way, to clear the edges
 		int Shape = 2;      // which skew
+		double Least = -1e9; // so far along his way it lands at least
 		double Lands = 0.0; // the heel was up by this when it landed
 		Vec3 Off, Slides;   // from where it should have landed, and how fast it still goes there
 		Vec3 Moves, Was;    // how fast it goes in the air, and where it was a moment ago
@@ -524,7 +559,7 @@ private:
 		b[2] = t < by ? 0.0 : (top - 2.0 * mid + low) / (by * by * whole * whole);
 	}
 	/** How far the heel is up when the foot leaves. */
-	static double Leaves(double run, double up) { return Lerp(30.0, up > 0.0 ? 38.0 : 36.0, run); }
+	static double Leaves(double run, double up) { return Lerp(33.0, up > 0.0 ? 40.0 : 37.0, run); }
 	/** Turned by a yaw: so far to the side and so far ahead. */
 	static Vec3 Aside(double yawDeg, double side, double ahead)
 	{
@@ -639,6 +674,7 @@ private:
 			sins[i] = std::sin(tips[i] * DegToRad);
 			clears[i] = 2.0 * std::min(1.0, 5.0 * std::min(static_cast<double>(i), static_cast<double>(Parts - i)) / Parts);
 		}
+		const double goal = Dot(foot.Spot - he.Position, he.Way);
 		const double hard = std::pow(Clamp(.33 / time, 1.0, 5.0), 4.0); // the same in less time is a harder jolt
 		const auto costs = [&](int skew, double throws, double fold)
 		{
@@ -653,6 +689,9 @@ private:
 					continue;
 				}
 				const Flat ball = Ball(Foots(hips[i], {bends[i], turns[i]}), tips[i]);
+				// Nobody reaches over his step to come back to it, nor lifts his boot much higher than he has to.
+				const double over = std::max(ball.X - goal - 2.5, 0.0), lifts = std::max(ball.Z - Sole - top - 6.0, 0.0);
+				cost += 1.5 * over * over + .15 * lifts * lifts;
 				for (const double reach : {Toes, 0.0, -Heel * .5, -Heel})
 				{
 					const double ground = grounds[std::clamp(static_cast<int>((ball.X + reach * coss[i] * along - starts) / Apiece + .5), 0, Most - 1)];
@@ -730,6 +769,8 @@ private:
 		constexpr int Parts = 48;
 		const double lasts = 2.0 * length / std::max(he.Speed, 30.0);
 		double costs[2][Parts], slows[2][Parts];
+		// A boot in the air must not be taken for one that stands, it would be torn to the floor. Going down even less.
+		const double air = high(he.Position + he.Way * 120.0) < high(he.Position) - 5.0 ? 2500.0 : 1500.0;
 		for (int side = 0; side < 2; ++side)
 		{
 			const double over = he.Balls[side].z - Sole - high(he.Balls[side]), is = Dot(he.Balls[side] - LastAt, he.Way);
@@ -741,7 +782,7 @@ private:
 				{
 					// It has to be down, and about where it would be.
 					const double off = is - (lead - part * 2.0 * length);
-					cost = .6 * off * off + (he.Stands[side] ? 0.0 : 900.0 + 60.0 * over * over);
+					cost = .6 * off * off + (he.Stands[side] ? 0.0 : air + .07 * air * over * over);
 					slows[side][i] = 0.0;
 				}
 				else
@@ -796,6 +837,8 @@ private:
 	double Height = 0.0, Climbs = 0.0, Seen = 0.0, Drifts = 0.0;
 	double Tread = 28.0, Long = 56.0, Early = 0.0, Hurries = 0.0;
 	int Count = 2;
+	double Nears = 1e9; // so far ahead a stair begins
+	bool NearsUp = false;
 	Foot Feet[2];
 	Swing Swings[2];
 	Flat Hangs[2];

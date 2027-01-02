@@ -335,7 +335,7 @@ static void TestEveryStep()
 				LegDrive drive;
 				for (int i = 0; i < (pace > 200.0 ? 200 : 360); ++i)
 				{
-					he.Go(he.Dt * 1.01, {std::min(pace, he.Moves.Fastest()), 0, 0}, 0, stairs, drive);
+					he.Go(he.Dt * 1.01, {std::min(pace, he.Moves.Fastest(pace)), 0, 0}, 0, stairs, drive);
 					for (int side = 0; side < 2; ++side)
 					{
 						const Vec3 knee = he.World(he.Moves.PlaceOf(side == 0 ? TakeJoints::LeftCalf : TakeJoints::RightCalf));
