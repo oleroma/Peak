@@ -48,6 +48,12 @@ struct Walk
 	void Go(double seconds, const Vec3& wants, double turnTo, const Ground& ground)
 	{
 		LegDrive drive;
+		Go(seconds, wants, turnTo, ground, drive);
+	}
+	/** With legs that go on from the last time. */
+	template <typename Ground>
+	void Go(double seconds, const Vec3& wants, double turnTo, const Ground& ground, LegDrive& drive)
+	{
 		drive.Guard = true;
 		for (int i = 0; i < static_cast<int>(seconds / Dt); ++i)
 		{
@@ -326,9 +332,10 @@ static void TestEveryStep()
 				he.In.Position.x = start * 17.0;
 				he.Go(.5, {}, 0, stairs);
 				Vec3 was[2][2];
+				LegDrive drive;
 				for (int i = 0; i < (pace > 200.0 ? 200 : 360); ++i)
 				{
-					he.Go(he.Dt * 1.01, {std::min(pace, he.Moves.Fastest()), 0, 0}, 0, stairs);
+					he.Go(he.Dt * 1.01, {std::min(pace, he.Moves.Fastest()), 0, 0}, 0, stairs, drive);
 					for (int side = 0; side < 2; ++side)
 					{
 						const Vec3 knee = he.World(he.Moves.PlaceOf(side == 0 ? TakeJoints::LeftCalf : TakeJoints::RightCalf));
