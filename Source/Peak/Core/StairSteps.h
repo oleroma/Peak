@@ -314,7 +314,8 @@ public:
 				swing.Tip.X = lands;
 			}
 			const double now = Clamp(t + dt / whole, 0.0, 1.0), bump = Bump(now, swing.Skew);
-			const Flat ankle = Foots(hip, {swing.Knee.X + swing.Fold * bump, swing.Hip.X + swing.Throw * bump});
+			const double folds = swing.Knee.X + swing.Fold * bump;
+			const Flat ankle = Foots(hip, {folds > 130.0 ? 130.0 + 18.0 * (1.0 - std::exp((130.0 - folds) / 18.0)) : folds, swing.Hip.X + swing.Throw * bump}); // no knee bends further than that
 			foot.TipDeg = swing.Tip.X;
 			foot.ToesDeg += (foot.TipDeg * Limp - foot.ToesDeg) * (1.0 - std::exp(-dt / .06));
 			const Flat ball = Ball(ankle, foot.TipDeg);
