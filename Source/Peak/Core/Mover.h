@@ -1110,7 +1110,9 @@ private:
 		{
 			// A new answer of the model may have it at another time. A boot that is nearly down can't wait or hurry any more.
 			const double due2 = model.Known ? Clamp(model.In + SinceDown, .88 * StepTime, 1.12 * StepTime) : StepTime;
-			Due += Clamp(due2 - Due, -.3 * dt, .3 * dt);
+			// Whoever brakes puts it down as soon as the other one leaves, instead of flying on.
+			const double early = std::max(StandsFor() * StepTime, SinceDown + .05), rate = .3 + 1.2 * Brakes;
+			Due += Clamp(Lerp(due2, std::min(early, due2), Brakes) - Due, -rate * dt, .3 * dt);
 		}
 		const double due = side == LastDown ? Due + StepTime : Due;
 		Landing out;
@@ -1118,7 +1120,7 @@ private:
 		out.In = std::max(due - SinceDown, 0.0);
 		const Root root = After(out.In), then = After(out.In + StepTime * StandsFor());
 		// Something may hold him back, and then he does not get as far as he means to.
-		const Vec3 comes = Short(root.At, std::hypot(in.Velocity.x, in.Velocity.y) * out.In * 1.25 + 8.0), over = Short((then.At - root.At) * .4, 42.0);
+		const Vec3 comes = Short(root.At, std::hypot(in.Velocity.x, in.Velocity.y) * out.In * 1.25 + 8.0), over = Short((then.At - root.At) * .5, 42.0);
 		out.At = in.Position + Yawed(comes + Yawed({0, side == 0 ? -7.5 : 7.5, 0}, root.YawDeg) + over, Turned);
 		out.Simply = out.At;
 		// It still goes ahead when it meets the ground. Would it stop in the air, his leg would stick out in front of him.
@@ -1128,7 +1130,7 @@ private:
 		return out;
 	}
 	/** The share of a step that his boot stands. */
-	double StandsFor() const { return Lerp(.66, .48, Ramp(StepTime, .36, .28)); }
+	double StandsFor() const { return Lerp(.66, .38, Ramp(StepTime, .36, .28)); }
 
 	// How a boot goes through the air while running, at every tenth of its way: how high (1 is the highest) and how far the heel is up. Measured on natural runs with a rifle.
 	static constexpr double RunLifts[11] = {.0, .34, .74, 1.0, .84, .52, .3, .3, .36, .26, .0}, RunTips[11] = {40, 56, 64, 64, 60, 48, 28, 8, -8, -13, -8};
@@ -1274,13 +1276,17 @@ private:
 		// Whoever runs falls onto each leg, sinks into it, and is thrown up again into the next step. The model only bobs, and often the wrong way.
 		{
 			StepTime = 1.0 / Lerp(2.75, 3.75, Ramp(speed, 300, 620));
+			Brakes += (Ramp((SpeedWas - speed) / dt, 250, 600) - Brakes) * (Started ? 1.0 - std::exp(-dt / .04) : 1.0);
+			SpeedWas = speed;
 			SinceDown += dt;
 			Strides = Clamp(SinceDown / std::max(StepTime, .1), 0.0, 1.3);
 			const double runs = Ramp(speed, 220, 330) * (1.0 - Evens) * (in.Low || in.Over || plans || !in.Polish.Feet || !Model ? 0.0 : 1.0) * (1.0 - Ramp(std::fabs(Slope), .04, .14));
 			Bounds += (runs - Bounds) * (1.0 - std::exp(-dt / .12));
 			// He begins to run with a boot that just came down. Only if none does for too long he begins in the middle of a step.
 			const bool fits = Feet[LastDown].Holds && SinceDown < .35 * StepTime;
-			const bool sprints = Sprints ? Bounds > .3 : Bounds > (fits ? .4 : .8);
+			// One that is about to land may finish its step first.
+			const auto soon = [](const Sole& foot) { return !foot.Holds && foot.Phase > .7 && foot.Next < .12; };
+			const bool sprints = Sprints ? Bounds > .3 : Bounds > (fits ? .4 : soon(Feet[0]) || soon(Feet[1]) ? .96 : .8);
 			Due = Sprints ? Due : StepTime;
 			if (sprints && !Sprints && !fits)
 			{
@@ -1322,7 +1328,7 @@ private:
 				}
 			}
 			Sprints = sprints;
-			const double bounce = -3.2 * std::cos(2.0 * Pi * (Strides - .27));
+			const double bounce = -4.2 * std::cos(2.0 * Pi * (Strides - .27));
 			Bounce.X.x = Bounce.X.x - bounce;
 			Bounce.Step(40.0, dt);
 			Bounce.X.x = Bounce.X.x + bounce;
@@ -1720,7 +1726,8 @@ private:
 				foot.OffYaw = turned;
 				const double apart = Length(Flat(foot.Shown - in.Position));
 				foot.Rests = held ? foot.Rests - dt : .1;
-				const bool lands = foot.Rests > 0.0 && (speed < 60.0 ? !held : !foot.Late && apart < 75.0); // it stands for a moment at least, and the next step is a whole one
+				const bool nears = apart < 90.0 && Dot(Flat(foot.Shown - in.Position), in.Velocity) > 0.0; // he turned round and comes back to it
+				const bool lands = foot.Rests > 0.0 && (speed < 60.0 ? !held || nears : (!foot.Late && apart < 75.0) || nears); // it stands for a moment at least, and the next step is a whole one
 				const double far = std::hypot(foot.Off.x, foot.Off.y);
 				// Too far off where his movement has it, he takes a step. Who doesn't run keeps one boot on the ground meanwhile.
 				// Who leans round a corner leaves both where they are: his hips go out between them.
@@ -2103,7 +2110,7 @@ private:
 	bool Sprints = false; // one boot after the other comes down in the beat of his run
 	int LastDown = 0;     // which did last
 	double Beside = 0.0; // how far his hips go aside behind the stock when he doesn't lean
-	double Strides = 0.0, Bounds = 0.0, StepTime = .3, SinceDown = 0.0, Due = .3;
+	double Strides = 0.0, Bounds = 0.0, StepTime = .3, SinceDown = 0.0, Due = .3, Brakes = 0.0, SpeedWas = 0.0;
 	double HipsWere = 0.0, HipsRise = 0.0;
 	std::shared_ptr<const BrickAnswer> Answer;
 	double Waits = 0.0, Waited = .08; // for answers, in seconds
