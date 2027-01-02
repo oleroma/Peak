@@ -820,7 +820,6 @@ struct GunInput
 	double KickScale = 1.0;   // less for a gun that rests on something
 	double FreeCm = 1e6;      // clear distance ahead of the eye along the aim
 	bool Calm = false;        // nothing but a lean takes it to a wall, so it is raised and levelled at the pace of a carried weight
-	double AsideCm = 0.0;     // EdgeWait: held out of the wall until it is up, and the farther it is held, the more haste
 	bool AtEdge = false;      // beside a corner the gun is raised without haste
 	bool Low = false;         // the muzzle goes down before a wall and not up
 	double OpenSide = 0.0;    // CornerEdge::Side
@@ -901,8 +900,6 @@ public:
 	double UpDeg() const { return Down ? -Pitch : Pitch; }
 	/** The hands hold it lower by so much then. That is along the body, so a lean would take the gun aside with it: whoever places it holds it plumb. */
 	double LoweredCm() const { return std::max(-Lowered.z, 0.0); }
-	/** How far a lean puts the muzzle of a raised gun beside the grip, cm to the right: it must be past an edge as well before it comes down. */
-	double LeansOver(double leanDeg) const { return GetWeapon(Now).MuzzleForwardCm * std::sin(UpDeg() * DegToRad) * std::sin(leanDeg * DegToRad); }
 	/** How much of the way to the eye it may go: 1 when it is level, 0 when it is raised in front of a wall. */
 	double Level() const { return LevelShare; }
 	/** Raised so far in front of a wall that the sights say nothing about where a bullet goes. */
@@ -1247,7 +1244,7 @@ private:
 		// for the way back.
 		const double haste = in.AtEdge ? 1.0 : 2.0;
 		const bool weighs = in.Calm && in.Haste <= 1.0;
-		const double calm = weighs ? Lerp(CalmDegPerSec, 300.0, Ramp(std::fabs(in.AsideCm), 14.0, 32.0)) : (level.PitchDeg < Pitch ? in.Haste : std::max(haste, in.Haste)) * 450.0;
+		const double calm = weighs ? CalmDegPerSec : (level.PitchDeg < Pitch ? in.Haste : std::max(haste, in.Haste)) * 450.0;
 		// It sets off and arrives with its weight.
 		const double left = level.PitchDeg - Pitch, brakes = std::sqrt(2.0 * PitchBrake * std::fabs(left)), wanted = Clamp(left / dt, -std::min(calm, brakes), std::min(calm, brakes));
 		if (weighs && !Weighed)

@@ -408,7 +408,7 @@ void CarriedLowBesideAnEdge()
 		}
 	}
 	std::printf("  carried low beside an edge: %.1f cm into the wall at rest, %.1f on the way, gun %.0f cm/s and %.0f deg/s, up %.2f s after the aim button beyond the usual, first shot after %.2f s, nods %.1f deg\n", deepest, passing, fastest, turning, aimed, fired, nods);
-	EXPECT(deepest < .3 && passing < 4.5);
+	EXPECT(deepest <= 0.0 && passing <= 0.0);
 	EXPECT(fastest < 600.0);
 	EXPECT(aimed < .25 && fired < .25);
 	// In the open nothing lowers it, and walking through a door neither.
@@ -464,7 +464,7 @@ void ComesUpInTimeAtTheEdge()
 	}
 	std::printf("  aim held on the way out: sights up at most %.2f s after the view is past the edge, %.1f cm into the wall\n", longest, deepest);
 	EXPECT(longest < .19);
-	EXPECT(deepest < 2.0); // running past at 330 cm/s
+	EXPECT(deepest <= 0.0);
 }
 
 /** Past the edge of the closest wall the gun is up, whatever is behind that: the block's own side running away, or a wall farther off. */
@@ -538,13 +538,21 @@ void OnlyTheClosestWallCounts()
 	}
 	std::printf("  past the closest wall with another or its own side behind: sights up at most %.2f s after the edge, %.1f cm into anything\n", longest, deepest);
 	EXPECT(longest < .25);
-	EXPECT(deepest < 6.5); // for a moment, on a fast way out or back
+	EXPECT(deepest <= 0.0);
+}
+
+/** How far the front sight is beside the middle of the picture to the left or right, degrees. */
+double SightsAstray(const Carrier& c)
+{
+	const ShapeFrame look = TurnedFrame({}, {c.View, 0, c.Lean});
+	const Vec3 to = c.Muzzle + c.Gun.Z * GetWeapon(c.Id).SightHeightCm - LeanPose{c.Lean, c.Posture()}.Eye();
+	return std::fabs(std::atan2(Dot(to, look.Y), Dot(to, look.X))) * RadToDeg;
 }
 
 /** Right of the near edge of a block the gun is ready, and a held aim stays up, however far one turns towards the block's side. Left of the edge it is down. */
 void TheAimHoldsBesideABlock()
 {
-	double deepest = 0.0, longest = 0.0;
+	double deepest = 0.0, longest = 0.0, astray = 0.0;
 	for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::Glock17, WeaponId::M870}) for (const int side : {1, -1})
 	{
 		for (const double ahead : {25.0, 35.0, 45.0, 60.0}) for (const double aside : {15.0, 25.0, 40.0}) for (const double deep : {20.0, 40.0, 100.0}) for (const double right : {6.0, 11.0, 16.0})
@@ -558,7 +566,7 @@ void TheAimHoldsBesideABlock()
 			Carrier c;
 			c.Id = id;
 			c.Plays = true;
-			c.Roll = 8.0 * side;
+			c.Roll = c.Lean = 8.0 * side;
 			const Vec3 eye = LeanPose{8.0 * side, {}}.Eye();
 			const double near = eye.y - side * aside, far = near - side * 75.0;
 			c.Around.Blocks.push_back({{eye.x + ahead, std::min(near, far), 0}, {eye.x + ahead + deep, std::max(near, far), 230}});
@@ -582,23 +590,25 @@ void TheAimHoldsBesideABlock()
 				c.Step(dt);
 				EXPECT(ready() && c.Ready.Free());
 				deepest = std::max(deepest, c.Inside());
+				astray = t > .5 ? std::max(astray, SightsAstray(c)) : astray;
 			}
 			if (ahead / std::cos((edge + 15.0) * DegToRad) < 50.0) // or the front is that far off along the view
 			{
-				look(-15.0);
-				for (double t = 0.0; t < 1.0; t += dt) { c.Step(dt); }
+				for (double past = edge + c.Around.Turned.Deg * side; past > -15.0; past -= 90.0 * dt) { look(past); c.Step(dt); }
+				for (double t = 0.0; t < .5; t += dt) { c.Step(dt); }
 				EXPECT(!c.Ready.Free());
 			}
 		}
 	}
-	std::printf("  aiming past the near edge of a block: up after %.2f s at most, stays up while turning, %.1f cm into it\n", longest, deepest);
-	EXPECT(longest < .45 && deepest < 4.0);
+	std::printf("  aiming past the near edge of a block: up after %.2f s at most, stays up while turning, %.1f cm into it, sights at most %.2f degrees beside the crosshair\n", longest, deepest, astray);
+	EXPECT(longest < .45 && deepest <= 0.0);
+	EXPECT(astray < .05);
 }
 
 /** The gun turns up and down at the edge itself, from any place, angle, lean and view: right of it a held aim never leaves level, left of it the gun is down. */
 void TurnsAtTheEdgeItself()
 {
-	double deepest = 0.0, off = 0.0;
+	double deepest = 0.0, off = 0.0, astray = 0.0;
 	int drops = 0, stays = 0, cases = 0;
 	for (const WeaponId id : {WeaponId::M4A1, WeaponId::MP5A3, WeaponId::Glock17, WeaponId::M870}) for (const int side : {1, -1})
 	{
@@ -638,7 +648,8 @@ void TurnsAtTheEdgeItself()
 				c.Step(dt);
 				dropped |= !c.Ready.Free() || std::fabs(c.Handling.UpDeg()) > 1.0 || c.Ads * c.Handling.Level() < .98;
 				off = along < 60.0 && c.Peek.Closest().Side == side ? std::max(off, std::fabs(past() - at)) : off;
-				deepest = ahead < 30.0 && id == WeaponId::M870 ? deepest : std::max(deepest, c.Inside()); // so near, the shotgun is too long for the arms
+				deepest = std::max(deepest, c.Inside());
+				astray = std::max(astray, SightsAstray(c));
 			}
 			if (along < 48.0)
 			{
@@ -655,9 +666,53 @@ void TurnsAtTheEdgeItself()
 			stays += held;
 		}
 	}
-	std::printf("  at the edge itself: %d cases, %d drop right of it, %d stay up left of it, edge found to %.2f cm, %.1f cm into the block\n", cases, drops, stays, off, deepest);
+	std::printf("  at the edge itself: %d cases, %d drop right of it, %d stay up left of it, edge found to %.2f cm, %.1f cm into the block, sights at most %.2f degrees beside the crosshair\n", cases, drops, stays, off, deepest, astray);
 	EXPECT(drops == 0 && stays == 0);
-	EXPECT(off < .2 && deepest < 4.0);
+	EXPECT(off < .2 && deepest <= 0.0);
+	EXPECT(astray < .05); // it was 20 close beside a post
+}
+
+/** Whoever comes to a block from its open side finds the same: ready on the side of it, down on the front. Walking along it, and turning on the spot. */
+void ReadyFromTheOpenSide()
+{
+	int cases = 0;
+	double wrong = 0.0;
+	for (const int side : {1, -1}) for (const bool opens : {true, false}) for (const double deep : {20.0, 40.0, 100.0}) for (const double lean : {-15.0, 0.0, 15.0}) for (const double ahead : {25.0, 40.0}) for (const double turn : {5.0, 20.0, 35.0})
+	{
+		for (const bool walks : {true, false})
+		{
+			if (!walks && !opens && turn > 30.0) { continue; } // that begins with a look along the front, so steep that either may be it
+			Carrier c;
+			c.Plays = c.Aiming = true;
+			c.Roll = c.Lean = lean * side;
+			const Vec3 eye = LeanPose{c.Lean, {}}.Eye();
+			const double slope = std::tan(turn * DegToRad), dt = 1.0 / 120.0;
+			const auto stand = [&](double aside, double turned)
+			{
+				const double near = eye.y - side * aside, far = near - side * 90.0;
+				c.Around.Turned = {-side * turned, {eye.x, eye.y, 0}};
+				c.Around.Blocks = {{{eye.x + ahead, std::min(near, far), 0}, {eye.x + ahead + deep, std::max(near, far), 330}}};
+			};
+			// From 0, beyond the block, to 1, 20 cm or degrees into its front.
+			const double beyond = walks ? (ahead + deep) * slope + 15.0 : std::atan2(ahead * slope, ahead + deep) * RadToDeg - 20.0, into = walks ? ahead * slope - 20.0 : turn + 20.0;
+			const double steps = std::fabs(into - beyond) * 2.0;
+			for (double step = -100.0; step <= steps; step += 1.0)
+			{
+				const double at = Clamp(step / steps, 0.0, 1.0), now = Lerp(beyond, into, opens ? at : 1.0 - at);
+				stand(walks ? now : ahead * slope, walks ? turn : now);
+				c.Step(dt);
+				const double angle = (walks ? turn : now) * DegToRad, aside = walks ? now : ahead * slope, past = (aside * std::cos(angle) - ahead * std::sin(angle));
+				const double front = ahead / std::cos(angle), face = aside / std::max(std::sin(angle), 1e-6);
+				if (step > 30.0 && std::fabs(past) > 1.0 && (past > 0.0 ? face < ahead + deep : front < 55.0))
+				{
+					++cases;
+					wrong += c.Ready.Free() != (past > 0.0);
+				}
+			}
+		}
+	}
+	std::printf("  to a block from either side: %d frames, in %.1f %% the gun is not as on the way from the other\n", cases, 100.0 * wrong / cases);
+	EXPECT(cases > 1000 && wrong / cases < .01);
 }
 
 /** From one side of a post to the other with the aim held: the gun goes down behind it, and is up again on the other side. */
@@ -691,7 +746,7 @@ void WhipsRoundAPost()
 		}
 	}
 	std::printf("  whipped from side to side of a post: %.1f cm into it, sights up at most %.2f s after the view is past the other edge, %.2f up to 200 degrees a second\n", deepest, longest, calmest);
-	EXPECT(deepest < 4.0); // it was 20
+	EXPECT(deepest <= 0.0); // it was 20
 	EXPECT(longest < .3 && calmest < .22);
 }
 
@@ -743,7 +798,7 @@ void LeansTowardsTheWall()
 {
 	for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::Glock17, WeaponId::M870})
 	{
-		double fastest = 0.0, deepest = 0.0, farthest = 0.0;
+		double fastest = 0.0, deepest = 0.0;
 		for (const double hz : {30.0, 120.0}) for (const double lean : {40.0, 90.0, 160.0, 320.0}) for (const double edge : {-3.0, -6.0, -10.0})
 		{
 			Carrier c;
@@ -761,21 +816,19 @@ void LeansTowardsTheWall()
 				c.Step(dt);
 				fastest = std::max(fastest, std::fabs(up() - was) / dt);
 				deepest = std::max(deepest, c.Inside());
-				farthest = std::max(farthest, std::fabs(c.Waits.AsideCm()));
 			}
-			EXPECT(std::fabs(up()) < 1.0 && c.Waits.AsideCm() == 0.0); // level again, and where it was
+			EXPECT(std::fabs(up()) < 1.0); // level again
 		}
-		std::printf("  leaning towards the wall, %-14s: gun turns at most %.0f deg/s, %.1f cm into it, held out by up to %.0f cm\n", GetWeapon(id).Name, fastest, deepest, farthest);
+		std::printf("  leaning towards the wall, %-14s: gun turns at most %.0f deg/s, %.1f cm into it\n", GetWeapon(id).Name, fastest, deepest);
 		EXPECT(fastest < 1200.0); // who whips back with the finger on the trigger; without that at most 300
-		EXPECT(deepest < 2.5);
-		EXPECT(farthest < 35.0);
+		EXPECT(deepest <= 0.0);
 	}
 }
 
 /** Before a wall that is too close, square or at a slant, wherever one looks and however one leans: the raised muzzle stays out of it. */
 void MuzzleStaysOut()
 {
-	double steady = 0.0, passing = 0.0, back = 0.0;
+	double steady = 0.0, passing = 0.0;
 	for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::Glock17, WeaponId::M870})
 	{
 		for (const double wall : {34.0, 45.0, 60.0}) for (const double slant : {0.0, 15.0, -15.0}) for (const double view : {-25.0, -10.0, 0.0, 10.0}) for (const double lean : {-30.0, 30.0})
@@ -792,14 +845,11 @@ void MuzzleStaysOut()
 				c.Step(1.0 / 60);
 				passing = i > 80 ? std::max(passing, c.Inside()) : passing;
 				steady = i == 80 || i == 199 ? std::max(steady, c.Inside()) : steady;
-				back = std::max(back, c.Tip.BackCm());
 			}
 		}
 	}
-	std::printf("  raised before a wall: %.1f cm into it at rest, %.1f while leaning, drawn back by up to %.0f cm more\n", steady, passing, back);
-	EXPECT(steady < .1);
-	EXPECT(passing < 8.0); // it was 25: only for a moment, in a quick lean along a slanted wall while looking steeply down
-	EXPECT(back < 18.0);
+	std::printf("  raised before a wall: %.1f cm into it at rest, %.1f while leaning\n", steady, passing);
+	EXPECT(steady <= 0.0 && passing <= 0.0); // it was 25
 }
 
 /** Walking and running into walls, square and at a slant: the gun is up in time, and no faster than arms are. */
@@ -1361,6 +1411,7 @@ int main()
 	OnlyTheClosestWallCounts();
 	TheAimHoldsBesideABlock();
 	TurnsAtTheEdgeItself();
+	ReadyFromTheOpenSide();
 	WhipsRoundAPost();
 	LoweredGunIsSeen();
 	LeansTowardsTheWall();

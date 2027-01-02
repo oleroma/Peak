@@ -36,7 +36,7 @@ public:
 	/** What a bullet throws out of a surface: dust, splinters, shards or sparks, whichever the surface there is made of. */
 	void Dust(const FVector& At, const FVector& Normal);
 	/** Fire at the muzzle that lights the room for a frame, then a thread of smoke. Joules is the energy of the shot. */
-	void MuzzleFlash(const FVector& At, const FVector& Direction, double Joules, bool bOwnGun);
+	void MuzzleFlash(const FVector& At, const FVector& Direction, double Joules, bool bOwnGun, double Nearer = 1.0);
 	/** A thread of smoke from a hot barrel or an open breech. */
 	void GunSmoke(const FVector& At, const FVector& Velocity, double Size);
 	/** A fire that burns for the rest of the game. Its smoke fills the room above it, or rises into the open. */

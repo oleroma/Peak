@@ -72,15 +72,15 @@ struct Carrier
 	WeaponId Id = WeaponId::M4A1;
 	CornerPeek Peek;
 	CornerCarry Way;
-	EdgeWait Waits;
-	MuzzleRoom Tip;
+	MuzzleTip Tip;
+	NearDrawing Near;
 	LowReady Ready;
 	WeaponMotion Handling;
 	double Ads = 0.0, Lean = 0.0, Side = 13.0;
 	Vec3 Velocity;
 	bool Aiming = false;
 	double Change = 0.0; // 1 with the gun in the left hand
-	Vec3 Grip, Muzzle;
+	Vec3 Grip, Muzzle, Eye; // in the hands. What is drawn is NearDrawing's
 	ShapeFrame Gun;      // all of it, in the body frame
 	double Aside = 0.0;  // BodyPose::HandsAside
 	int Shots = 0;       // in this step
@@ -126,7 +126,7 @@ struct Carrier
 			hands.Blind = Peek.Blind();
 			hands.Round = Shot.Steers();
 			hands.Aiming = Aiming;
-			const FrontEdge& front = Peek.Closest();
+			const CornerEdge& front = Peek.Closest();
 			hands.Peek = Looks.Update(front.Side, front.Y, LeanPose{Lean, Posture()}.Eye().y, Lean, Length(Velocity), dt);
 			Hands.Update(hands, dt);
 			Change = Hands.Change();
@@ -163,7 +163,6 @@ struct Carrier
 		low.Edge = Peek.Closest();
 		low.EyeY = eye.y;
 		low.HipY = eye.y + natural(0.0);
-		low.DrawnY = Grip.y;
 		low.ReachCm = carry.x + spec.MuzzleForwardCm + 4.0;
 		low.EyeFreeCm = Around(eye + Vec3{0, 0, canted.Turn(carry).z}, canted.X, low.ReachCm + CornerCarry::SeesCm);
 		low.OverFreeCm = Around(eye + Vec3{0, 0, LowReady::Over}, canted.X, low.ReachCm);
@@ -176,7 +175,7 @@ struct Carrier
 		low.Able = carried;
 		low.Down = Handling.Fits() && Handling.UpDeg() < -30.0;
 		Ready.Update(low, dt);
-		const double under = Ready.UnderEye() * (share * natural(1.0) - natural(share)), out = under + Ready.OutCm(eye.y + natural(share) + under);
+		const double under = Ready.UnderEye() * (share * natural(1.0) - natural(share)), out = under;
 		Vec3 aside{0, out + Peek.GunSlide((eye + canted.Turn({0, carry.y, carry.z + spec.SightHeightCm})).y + out) + Shot.PastCm() * Peek.Holding(), 0};
 		aside += Shot.Raised(Posture());
 		aside += Shot.Top().Lifted(eye + aside + canted.Turn(carry), Id);
@@ -187,18 +186,11 @@ struct Carrier
 		const bool plane = ahead < far && Around.Plane < 1e8;
 		const double hip = HipHold(Id).y * hand, atEye = hip * (1.0 - AimPathAt(Id, Ads).Share), atHip = Handling.Level() < 1.0 ? hip : carry.y;
 		const double room = plane ? CornerCarry::Narrowest(ahead, atEye - carry.y, atHip - carry.y, canted.Y, {1, 0, 0}, normal) : ahead < far ? ahead : 1e6;
-		const bool past = carried && Ready.Past(line.y);
-		const double lags = Grip.y - line.y; // held beside the edge on the way back, it is still where the farther wall is
-		const bool beyond = carried && Ready.Beyond(Grip.y) && (Ready.Wants() || Handling.UpDeg() > -30.0);
-		const double over = still && !Waits.Waiting() && room >= reach ? Handling.LeansOver(Lean + Waits.RollDeg(Lean, Handling.UpDeg())) : 0.0;
-		const double beside = std::fabs(over) > 1.0 ? std::min(room, Around(line + Vec3{0, over, 0}, bore, reach)) : room;
-		const double given = carried ? std::min(beside, Ready.RoomCm()) : beside;
-		const double closing = plane ? CornerCarry::Closing(Velocity, {1, 0, 0}, normal) : 0.0;
-		Way.Update(top.Near() ? top.Settled() : Peek.Settled() || past, top.Near() || Peek.Near(), top.Near() ? top.RoomFor(1e6) : Peek.RoomFor(1e6), reach, past ? ahead : given, closing, spec.MuzzleForwardCm, dt, beyond ? Around(line + Vec3{0, lags, 0}, bore, far) : 1e6);
-		Waits.Update((eye + aside + canted.Turn(carry)).y, !still || past || room >= reach, Handling.Fits(), dt);
-		aside.y += Waits.AsideCm();
-		const bool raised = std::fabs(Handling.UpDeg()) > 8.0;
-		Tip.Update(raised ? Handling.UpDeg() : 0.0, View, std::max(Peek.Holding(), top.Share()), raised ? Around(Muzzle - bore * MuzzleRoom::FeelsFrom, bore, Tip.Length()) : 1e6, dt);
+		// Carried it goes by the line of sight alone: what is beside that is in front of the gun and not in its way, see NearDrawing.
+		const double given = carried ? Ready.RoomCm() : room, closing = plane ? CornerCarry::Closing(Velocity, {1, 0, 0}, normal) : 0.0;
+		Way.Update(top.Near() ? top.Settled() : Peek.Settled(), top.Near() || Peek.Near(), top.Near() ? top.RoomFor(1e6) : Peek.RoomFor(1e6), reach, given, closing, spec.MuzzleForwardCm, dt);
+		const double elsewhere = std::max(Peek.Holding(), top.Share());
+		Tip.Update(std::fabs(Handling.UpDeg()) > 8.0 ? Handling.UpDeg() : 0.0, View, elsewhere, dt);
 		GunInput now;
 		now.Wanted = Id;
 		now.AimAlpha = Ads;
@@ -211,18 +203,19 @@ struct Carrier
 		now.Haste = Ready.Haste();
 		now.WaitsDeg = Ready.WaitsDeg(Aiming);
 		now.Calm = still && !Button;
-		now.AsideCm = Waits.AsideCm();
 		now.RollDeg = Lean;
 		now.Shots = Shots;
 		now.KickScale = KickHeld();
 		now.Side = hand;
 		const ShapeFrame held = CarriedOver(Handling.Update(now, dt).Gun, Id, Change, Peek.Holding());
-		const ShapeFrame dip = TurnedFrame({}, {Way.DipDeg + Tip.UpDeg(), carried ? Way.PlumbDeg(Lean) : 0.0, Waits.RollDeg(Lean, Handling.UpDeg())});
-		Grip = eye + aside + canted.Turn(carry + turned.Turn(held.Origin - Vec3{Way.BackCm + Tip.BackCm(), 0, 0} - carry)) + Vec3{0, Handling.LoweredCm() * canted.Z.y, 0};
+		const ShapeFrame dip = TurnedFrame({}, {Way.DipDeg + Tip.UpDeg(), 0.0, MuzzleTip::HangDeg(Lean, Handling.UpDeg())});
+		Grip = eye + aside + canted.Turn(carry + turned.Turn(held.Origin - Vec3{Way.BackCm, 0, 0} - carry)) + Vec3{0, Handling.LoweredCm() * canted.Z.y, 0};
 		const auto held3 = [&](const Vec3& axis) { return canted.Turn(turned.Turn(dip.Turn(axis))); };
 		Gun = {Grip, held3(held.X), held3(held.Y), held3(held.Z)};
 		Aside = aside.y;
 		Muzzle = Grip + canted.Turn(turned.Turn(dip.Turn(held.X * spec.MuzzleForwardCm)));
+		Near.Update(eye, Gun, spec.MuzzleForwardCm, elsewhere, dt, Around);
+		Eye = eye;
 	}
 
 	double ClimbHeld() const { return Lerp(Peek.ClimbScale(Id != WeaponId::Glock17), PeekTuning::ClimbHeldOut(Id != WeaponId::Glock17), Shot.Top().Share()); }
@@ -235,7 +228,7 @@ struct Carrier
 		double most = 0.0;
 		for (int i = 0; i <= 20; ++i)
 		{
-			const Vec3 p = Grip + (Muzzle - Grip) * (i / 20.0);
+			const Vec3 p = Near.Place(Eye, Grip + (Muzzle - Grip) * (i / 20.0));
 			most = std::max(most, Around.Behind(p));
 			const Vec3 q = Around.Turned.Place(p);
 			for (const Block& b : Around.Blocks)

@@ -190,6 +190,8 @@ private:
 	/** Clicks, empty cases and the moving parts, after the gun has been placed. */
 	void ShowHandling();
 	void FlyCases(double DeltaSeconds);
+	/** The gun is where the hands have it. For the player it is then drawn so near to the eye that no wall is in front of it. */
+	void DrawNear(const FVector& Eye, double Elsewhere, double DeltaSeconds);
 	/** A gun that nobody holds falls and lies there. */
 	void DropGun(double DeltaSeconds);
 	void UpdateBodyMeshes();
@@ -315,9 +317,11 @@ private:
 	uint32 Owned = ~0u;                            // one bit per weapon
 	double Ads = 0.0;
 	double GunSide = 13.0;                         // of the eye, without a corner, cm to the right, negative in the left hand
-	PeakCore::EdgeWait Waits;                      // holds it beside a wall that a lean carries it into, until it is up
 	PeakCore::LowReady Ready;                      // the gun near a wall, without a button
-	PeakCore::MuzzleRoom Tip;                      // and its raised muzzle out of whatever is in front up there
+	PeakCore::MuzzleTip Tip;                       // and how steeply it points down there for who looks up or down
+	PeakCore::NearDrawing Nearer;                  // draws it and the arms in front of whatever they would be in
+	FTransform GunHeld = FTransform::Identity;     // where the hands have it, in the body's frame and in its true size
+	FVector SeenFrom = FVector::ZeroVector;        // and the eye that it is drawn for
 	PeakCore::CornerCarry CornerWay;               // keeps the gun out of the wall beside a corner
 	FVector GunAside = FVector::ZeroVector;        // the gun pushed out to a corner, cm in the world
 	FVector GunLine = FVector::ZeroVector;         // beside the eye, where the line of the barrel begins
