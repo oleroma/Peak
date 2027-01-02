@@ -122,7 +122,7 @@ void UPeakMovement::TickComponent(float DeltaTime, enum ELevelTick TickType, FAc
 	// The controller has read the stick already and the character ticks after this. Asking for the wish here saves a frame.
 	if (APeakCharacter* Body = Cast<APeakCharacter>(CharacterOwner))
 	{
-		Body->PushWalk();
+		Body->PushWalk(DeltaTime);
 	}
 	bCrouchMaintainsBaseLocation = true; // in the air the engine would pull the feet up, and the eye jumps with them
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
@@ -131,6 +131,13 @@ void UPeakMovement::TickComponent(float DeltaTime, enum ELevelTick TickType, FAc
 void UPeakMovement::CalcVelocity(float DeltaTime, float Friction, bool bFluid, float BrakingDeceleration)
 {
 	Legs.Guard = bGuard;
+	Legs.Ready = bReady;
+	if (bOver)
+	{
+		Legs.Reset();
+		Velocity = OverVelocity;
+		return;
+	}
 	if (!bLegs || !IsMovingOnGround() || HasAnimRootMotion())
 	{
 		Legs.Reset();
@@ -146,6 +153,11 @@ void UPeakMovement::CalcVelocity(float DeltaTime, float Friction, bool bFluid, f
 	const Vec3 Next = Legs.Update({Velocity.X, Velocity.Y, 0.0}, {Wish.X, Wish.Y, 0.0}, GunKg, DeltaTime);
 	Velocity.X = Next.x;
 	Velocity.Y = Next.y;
+}
+
+bool UPeakMovement::CanCrouchInCurrentState() const
+{
+	return bOver || Super::CanCrouchInCurrentState(); // knees up on the way over a wall
 }
 
 // ---------------------------------------------------------------- birth
@@ -480,8 +492,7 @@ void APeakCharacter::BuildWeaponMesh()
 
 HeldGun APeakCharacter::GunInBody() const
 {
-	const FTransform Frame = BodyFrame();
-	return {Peak::ToCore(Frame.InverseTransformPosition(WeaponRoot->GetComponentLocation())), Peak::ToCore(Frame.InverseTransformPosition(MuzzleLocation()))};
+	return {Peak::ToCore(GunHeld.GetLocation()), Peak::ToCore(GunHeld.TransformPosition(FVector(GetWeapon(ShownGun).MuzzleForwardCm, 0.0, 0.0)))};
 }
 
 FTransform APeakCharacter::BodyFrame() const
@@ -519,7 +530,7 @@ FVector APeakCharacter::HeadLocation() const
 
 FTransform APeakCharacter::GunPlace() const
 {
-	return WeaponRoot->GetComponentTransform();
+	return GunHeld * BodyFrame(); // in its true size, which from the eye looks the same as what is drawn
 }
 
 FVector APeakCharacter::MuzzleDirection() const
@@ -701,11 +712,12 @@ void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Conditi
 {
 	UpdateClimb(DeltaSeconds, Condition.Conscious);
 	const bool bLow = Condition.Conscious ? Intent.bCrouch || !Condition.CanStand : bIsCrouched; // a body falls from the posture it had
-	if (bLow && !bIsCrouched)
+	const bool bSmall = bLow || Hop.Tucked();
+	if (bSmall && !bIsCrouched)
 	{
 		Crouch();
 	}
-	else if (!bLow && bIsCrouched)
+	else if (!bSmall && bIsCrouched)
 	{
 		UnCrouch();
 	}
@@ -733,7 +745,7 @@ void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Conditi
 	if (bPlayer)
 	{
 		Speed = bLow ? Pace::Crouch : bSprinting ? Pace::Sprint * Pace::Load(GunKg) * Breath.Speed() : Pace::Jog;
-		Speed *= Pace::Direction(Intent.Move.X, Intent.Move.Y) * Motion.LandingSpeed();
+		Speed *= Pace::Direction(Intent.Move.X, Intent.Move.Y) * Motion.LandingSpeed() * Pace::OnSlope(Ride.Rise(), GetVelocity().Size2D());
 	}
 	else
 	{
@@ -750,6 +762,7 @@ void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Conditi
 		Walk->bLegs = bPlayer || Condition.Conscious;
 		Walk->bGuard = !bPlayer;
 		Walk->GunKg = GunKg;
+		Walk->bReady = bPlayer && (Intent.bAim || bLow);
 	}
 
 	if (Controller)
@@ -778,13 +791,103 @@ void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Conditi
 	}
 }
 
-void APeakCharacter::PushWalk()
+void APeakCharacter::PushWalk(double DeltaSeconds)
 {
 	const FVector2D Move = Intent.Move.GetClampedToMaxSize(1.0);
-	if (Vitals.Conscious() && !Move.IsNearlyZero())
+	const bool bMay = Vitals.Conscious() && !Move.IsNearlyZero();
+	const FRotator Facing(0.0, Controller ? GetControlRotation().Yaw : GetActorRotation().Yaw, 0.0);
+	FVector Way = bMay ? Facing.RotateVector(FVector(Move.X, Move.Y, 0.0)) : FVector::ZeroVector;
+	if (IsPlayerControlled())
 	{
-		const FRotator Facing(0.0, Controller ? GetControlRotation().Yaw : GetActorRotation().Yaw, 0.0);
-		AddMovementInput(Facing.RotateVector(FVector(Move.X, Move.Y, 0.0)));
+		WorkLeap(Way, DeltaSeconds);
+		// A shoulder that would catch on a door frame goes past it. Never while somebody works a corner.
+		const bool bFree = bMay && GetCharacterMovement()->IsMovingOnGround() && !bIsCrouched && !Intent.bAim && !Intent.bRound && Move.X > 0.5 && Move.Size() > 0.8
+			&& FMath::Abs(Lean.AngleDeg) < 6.0 && Corner.Holding() <= 0.0;
+		const FVector On = Way.GetSafeNormal2D(), Right(-On.Y, On.X, 0.0), Feet = BodyFrame().GetLocation();
+		const double Aside = Door.Update(GetVelocity().Size2D(), bFree, DeltaSeconds,
+			[&](double Beside, double Up, double Length) { return WayFree(Feet + Right * Beside + FVector(0.0, 0.0, Up), On, Length); });
+		Way += Right * (Aside / FMath::Max(static_cast<double>(GetCharacterMovement()->MaxWalkSpeed), 1.0));
+	}
+	if (bMay)
+	{
+		AddMovementInput(Way);
+	}
+}
+
+bool APeakCharacter::GroundUnder(double X, double Y, double From, double To, double& Z) const
+{
+	FHitResult Hit;
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(PeakGround), false, this);
+	if (!GetWorld()->LineTraceSingleByChannel(Hit, FVector(X, Y, From), FVector(X, Y, To), ECC_Pawn, Query))
+	{
+		return false;
+	}
+	Z = Hit.bStartPenetrating ? From : Hit.ImpactPoint.Z;
+	return true;
+}
+
+double APeakCharacter::WayFree(const FVector& From, const FVector& Direction, double Length) const
+{
+	FHitResult Hit;
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(PeakWay), false, this);
+	if (!GetWorld()->LineTraceSingleByChannel(Hit, From, From + Direction * Length, ECC_Pawn, Query))
+	{
+		return Length;
+	}
+	return Hit.bStartPenetrating ? 0.0 : static_cast<double>(Hit.Distance);
+}
+
+void APeakCharacter::WorkLeap(const FVector& Way, double DeltaSeconds)
+{
+	UPeakMovement* const Walk = Cast<UPeakMovement>(GetCharacterMovement());
+	if (!Walk || DeltaSeconds <= 0.0)
+	{
+		return;
+	}
+	const bool bPressed = bLeapNew;
+	bLeapNew = false;
+	LeapAsked = FMath::Max(LeapAsked - DeltaSeconds, 0.0);
+	const Vec3 Feet = Peak::ToCore(BodyFrame().GetLocation());
+	if (!Hop.Is())
+	{
+		const Function Able = Vitals.GetFunction();
+		const bool bGround = Walk->IsMovingOnGround();
+		LeapFloor = bGround ? Feet.z : LeapFloor;
+		const bool bAble = Able.Conscious && Able.CanStand && Able.Limp <= 0.3 && !Reaction.Shocked() && !Vitals.Treating() && !Outreach.Steers() && (bGround ? !bIsCrouched : Walk->IsFalling());
+		const bool bAsks = bGround ? LeapAsked > 0.0 || (ClamberTuning::ByItself && bSprinting) : !Way.IsNearlyZero();
+		Clamber::Answer Wall = Clamber::Answer::No;
+		if (bAble && bAsks)
+		{
+			Wall = Hop.Begin(Feet, Peak::ToCore(Walk->Velocity), Peak::ToCore(Way), bGround, LeapFloor,
+				[this](double X, double Y, double From, double To, double& Z) { return GroundUnder(X, Y, From, To, Z); },
+				[this](const Vec3& From, const Vec3& Direction, double Length) { return WayFree(Peak::ToUnreal(From), Peak::ToUnreal(Direction), Length); });
+		}
+		if (Wall == Clamber::Answer::No && bPressed)
+		{
+			Jump();
+		}
+		LeapAsked = Wall == Clamber::Answer::Soon ? LeapAsked : 0.0;
+		if (Wall != Clamber::Answer::Now)
+		{
+			return;
+		}
+		Walk->SetMovementMode(MOVE_Flying); // it still stops at whatever is in the way
+		Walk->bOver = true;
+	}
+	if (!Vitals.Conscious())
+	{
+		Hop.Stop();
+		Walk->bOver = false;
+		Walk->SetMovementMode(MOVE_Falling);
+		return;
+	}
+	Walk->OverVelocity = Peak::ToUnreal(Hop.Update(Feet, Peak::ToCore(Way), DeltaSeconds));
+	if (!Hop.Is())
+	{
+		// On top he stands, behind it he falls the rest of the way.
+		Walk->bOver = false;
+		Walk->Velocity = Walk->OverVelocity;
+		Walk->SetMovementMode(Hop.OnTop() ? MOVE_Walking : MOVE_Falling);
 	}
 }
 
@@ -939,6 +1042,16 @@ void APeakCharacter::UpdateMotion(double DeltaSeconds, const Function& Condition
 	In.CameraMotion = !Condition.Conscious ? 0.0 : IsPlayerControlled() ? PeakBody::CameraMotion.GetValueOnGameThread() : 1.0;
 	In.Outside = !IsPlayerControlled();
 	In.GunTrails = false;
+	if (IsPlayerControlled())
+	{
+		// The eye goes over stairs as the ground does, and not as the capsule is pushed up their steps.
+		Ride.Update(Peak::ToCore(Feet), In.Velocity, GetCharacterMovement()->IsMovingOnGround(), DeltaSeconds,
+			[this](double X, double Y, double From, double To, double& Z) { return GroundUnder(X, Y, From, To, Z); });
+		In.Rides = true;
+		In.Ride = Ride.Eye();
+		In.Rise = Ride.Rise();
+		In.Climbs = Hop.Is();
+	}
 	Motion.Update(In);
 
 	Pose.AimPitchDeg = Controller ? FRotator::NormalizeAxis(GetControlRotation().Pitch) : 0.0;
@@ -1202,7 +1315,6 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 		Near.Edge = Corner.Closest();
 		Near.EyeY = Frame.InverseTransformPosition(Eye).Y;
 		Near.HipY = Near.EyeY + Natural(0.0).Y;
-		Near.DrawnY = GunInBody().Grip.y;
 		Near.ReachCm = Carry.x + Shown.MuzzleForwardCm + 4.0;
 		FHitResult Ahead;
 		const FVector From = Eye + FVector(0.0, 0.0, Natural(Share).Z);
@@ -1220,7 +1332,6 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 		Near.Down = Handling.Fits() && Handling.UpDeg() < -30.0;
 		Ready.Update(Near, DeltaSeconds);
 		UnderEye = Ready.UnderEye() * (Share * Natural(1.0).Y - Natural(Share).Y);
-		UnderEye += Ready.OutCm(Near.EyeY + Natural(Share).Y + UnderEye);
 	}
 	Pose.HandsAside = UnderEye + Corner.GunSlide(Frame.InverseTransformPosition(SightLine).Y + UnderEye) + Outreach.PastCm() * Corner.Holding();
 	GunAside = Frame.GetUnitAxis(EAxis::Y) * Pose.HandsAside;
@@ -1244,40 +1355,12 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 		Free = CornerCarry::Narrowest(Wall.Distance, AtEye - Carry.y, AtHip - Carry.y, Peak::ToCore(Canted.GetRightVector()), Along, Normal);
 		Closing = CornerCarry::Closing(Peak::ToCore(GetVelocity()), Along, Normal);
 	}
-	const double LineY = Frame.InverseTransformPosition(GunLine).Y, WasY = bCarried ? GunInBody().Grip.y : LineY;
-	const bool bBeyond = bCarried && Ready.Beyond(WasY) && (Ready.Wants() || Handling.UpDeg() > -30.0);
-	const bool bPast = bCarried && Ready.Past(LineY); // past the closest wall, and what is farther off only draws the gun back
-	const double Ahead = bWall ? static_cast<double>(Wall.Distance) : 1e6;
-	double Farther = 1e6;
-	if (bBeyond)
-	{
-		// Held beside the edge on the way back it is still where the farther wall is.
-		const FVector Kept = GunLine + Frame.GetUnitAxis(EAxis::Y) * (WasY - LineY);
-		Farther = GetWorld()->LineTraceSingleByChannel(Wall, Kept, Kept + Aim.GetForwardVector() * Reach, ECC_Visibility) ? static_cast<double>(Wall.Distance) : 1e6;
-	}
+	// Carried it goes by the line of sight alone: what is beside that is in front of the gun and not in its way, see NearDrawing.
+	const double Given = bCarried ? Ready.RoomCm() : Free;
+	CornerWay.Update(Top.Near() ? Top.Settled() : Corner.Settled(), Top.Near() || Corner.Near(), Top.Near() ? Top.RoomFor(1e6) : Corner.RoomFor(1e6), Reach, Given, Closing, Shown.MuzzleForwardCm, DeltaSeconds);
 	const bool bStill = bCarried && GetVelocity().Size2D() < 60.0;
-	const double LeansOver = bStill && !Waits.Waiting() && Free >= Reach ? Handling.LeansOver(Lean.AngleDeg + Waits.RollDeg(Lean.AngleDeg, Handling.UpDeg())) : 0.0;
-	double Given = Free;
-	if (FMath::Abs(LeansOver) > 1.0)
-	{
-		const FVector Beside = GunLine + Frame.GetUnitAxis(EAxis::Y) * LeansOver;
-		Given = GetWorld()->LineTraceSingleByChannel(Wall, Beside, Beside + Aim.GetForwardVector() * Reach, ECC_Visibility) ? FMath::Min(Free, static_cast<double>(Wall.Distance)) : Free;
-	}
-	Given = bCarried ? FMath::Min(Given, Ready.RoomCm()) : Given;
-	CornerWay.Update(Top.Near() ? Top.Settled() : Corner.Settled() || bPast, Top.Near() || Corner.Near(), Top.Near() ? Top.RoomFor(1e6) : Corner.RoomFor(1e6), Reach, bPast ? Ahead : Given, Closing, Shown.MuzzleForwardCm, DeltaSeconds, Farther);
-	Waits.Update(Frame.InverseTransformPosition(Eye + GunAside + Canted.RotateVector(Peak::ToUnreal(Carry))).Y, !bStill || bPast || Free >= Reach, Handling.Fits(), DeltaSeconds);
-	Pose.HandsAside += Waits.AsideCm();
-	GunAside += Frame.GetUnitAxis(EAxis::Y) * Waits.AsideCm();
-	GunLine += Frame.GetUnitAxis(EAxis::Y) * Waits.AsideCm();
-
-	const bool bTipped = IsPlayerControlled() && FMath::Abs(Handling.UpDeg()) > 8.0;
-	double AtTip = 1e6;
-	if (bTipped)
-	{
-		const FVector Behind = MuzzleLocation() - Aim.GetForwardVector() * MuzzleRoom::FeelsFrom;
-		AtTip = GetWorld()->LineTraceSingleByChannel(Wall, Behind, Behind + Aim.GetForwardVector() * Tip.Length(), ECC_Visibility) ? static_cast<double>(Wall.Distance) : 1e6;
-	}
-	Tip.Update(bTipped ? Handling.UpDeg() : 0.0, Pose.AimPitchDeg, FMath::Max(Corner.Holding(), Top.Share()), AtTip, DeltaSeconds);
+	const double Elsewhere = FMath::Max(Corner.Holding(), Top.Share());
+	Tip.Update(IsPlayerControlled() && FMath::Abs(Handling.UpDeg()) > 8.0 ? Handling.UpDeg() : 0.0, Pose.AimPitchDeg, Elsewhere, DeltaSeconds);
 
 	const FRotator View = ViewTilted();
 	GunInput Now;
@@ -1303,7 +1386,6 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	Now.Carried = bCarried;
 	Now.Haste = IsPlayerControlled() ? Ready.Haste() : 1.0;
 	Now.WaitsDeg = IsPlayerControlled() ? Ready.WaitsDeg(Intent.bAim) : 0.0;
-	Now.AsideCm = Waits.AsideCm();
 	Now.YawDeg = View.Yaw;
 	Now.PitchDeg = View.Pitch;
 	Now.RollDeg = View.Roll;
@@ -1325,13 +1407,13 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	else
 	{
 		bGunDropped = false;
-		FTransform InView = PeakBody::ToTransform(CarriedOver(Held3D.Gun, ShownGun, Swap.Change(), Corner.Holding()));
-		FVector Offset = InView.GetLocation() + Peak::ToUnreal(Outside * HeldOut(ShownGun, Held3D)) - FVector(CornerWay.BackCm + Tip.BackCm(), 0.0, 0.0);
-		FRotator Carried(CornerWay.DipDeg + Tip.UpDeg(), bCarried ? CornerWay.PlumbDeg(Lean.AngleDeg) : 0.0, Waits.RollDeg(Lean.AngleDeg, Handling.UpDeg()));
+		FTransform InView = PeakBody::ToTransform(CarriedOver(Held3D.Gun, ShownGun, Swap.Change(), IsPlayerControlled() ? FMath::Max(Corner.Holding(), Ads) : Corner.Holding()));
+		FVector Offset = InView.GetLocation() + Peak::ToUnreal(Outside * HeldOut(ShownGun, Held3D)) - FVector(CornerWay.BackCm, 0.0, 0.0);
+		FRotator Carried(CornerWay.DipDeg + Tip.UpDeg(), 0.0, MuzzleTip::HangDeg(Lean.AngleDeg, Handling.UpDeg()));
 		if (IsPlayerControlled())
 		{
 			// Steps, landing and the run. At the eye this is zero, and a gun that lies on a corner does not swing.
-			const double Loose = 1.0 - FMath::Max(Corner.Holding(), Top.Share());
+			const double Loose = 1.0 - Elsewhere;
 			Offset += Peak::ToUnreal(Vec3{Motion.GunShift.x, Motion.GunShift.y * Hand, Motion.GunShift.z}) * Loose;
 			Carried += FRotator(Motion.GunPitchDeg, Motion.GunYawDeg * Hand, Motion.GunRollDeg * Hand) * Loose;
 		}
@@ -1343,7 +1425,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 			Carried += FRotator(-26.0, -12.0 * Hand, 0.0) * Rests;
 		}
 		// An aimed gun cants about the line of sight as the body leans, which never moves what the sights cover.
-		const FQuat Hold = Canted * FRotator(0.0, 0.0, GunWeight.TrailDeg * FMath::Max3(Ads, Corner.Holding(), Top.Share())).Quaternion();
+		const FQuat Hold = Canted * FRotator(0.0, 0.0, GunWeight.TrailDeg * FMath::Max(Ads, Elsewhere)).Quaternion();
 		Offset = Peak::ToUnreal(Carry) + Turned.RotateVector(Offset - Peak::ToUnreal(Carry));
 		const FVector Plumb = Frame.GetUnitAxis(EAxis::Y) * (Handling.LoweredCm() * (Canted.GetUpVector() | Frame.GetUnitAxis(EAxis::Y)));
 		WeaponRoot->SetWorldLocationAndRotation(Eye + GunAside + Plumb + Hold.RotateVector(Offset), Hold * Turned * Carried.Quaternion() * InView.GetRotation());
@@ -1381,6 +1463,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 			const FVector FistAt = Frame.TransformPosition(Peak::ToUnreal(Fist.Origin));
 			WeaponRoot->SetWorldLocationAndRotation(FMath::Lerp(WeaponRoot->GetComponentLocation(), FistAt, Cramped), FQuat::Slerp(WeaponRoot->GetComponentQuat(), FistTurn, Cramped));
 		}
+		DrawNear(Eye, Condition.Conscious ? Elsewhere : 1.0, DeltaSeconds);
 	}
 	ShowHandling();
 	FlyCases(DeltaSeconds);
@@ -1392,6 +1475,27 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	{
 		SmokeBarrel(DeltaSeconds, Shots);
 	}
+}
+
+void APeakCharacter::DrawNear(const FVector& Eye, double Elsewhere, double DeltaSeconds)
+{
+	GunHeld = WeaponRoot->GetComponentTransform().GetRelativeTransform(BodyFrame());
+	GunHeld.SetScale3D(FVector::OneVector);
+	SeenFrom = BodyFrame().InverseTransformPosition(Eye);
+	WeaponRoot->SetWorldScale3D(FVector::OneVector);
+	if (!IsPlayerControlled())
+	{
+		return;
+	}
+	const FTransform Gun = WeaponRoot->GetComponentTransform();
+	const ShapeFrame InWorld{Peak::ToCore(Gun.GetLocation()), Peak::ToCore(Gun.GetUnitAxis(EAxis::X)), Peak::ToCore(Gun.GetUnitAxis(EAxis::Y)), Peak::ToCore(Gun.GetUnitAxis(EAxis::Z))};
+	Nearer.Update(Peak::ToCore(Eye), InWorld, GetWeapon(ShownGun).MuzzleForwardCm, Elsewhere, DeltaSeconds, [this](const Vec3& From, const Vec3& Way, double Length)
+	{
+		FHitResult Wall;
+		const FVector Start = Peak::ToUnreal(From);
+		return GetWorld()->LineTraceSingleByChannel(Wall, Start, Start + Peak::ToUnreal(Way) * Length, ECC_Visibility) ? static_cast<double>(Wall.Distance) : Length;
+	});
+	WeaponRoot->SetWorldTransform(FTransform(Gun.GetRotation(), Peak::ToUnreal(Nearer.Place(Peak::ToCore(Eye), InWorld.Origin)), FVector(Nearer.Share())));
 }
 
 void APeakCharacter::ShowHandling()
@@ -1454,7 +1558,14 @@ void APeakCharacter::ShowHandling()
 		}
 		FCase& Case = Cases[NextCase];
 		Case = FCase();
-		Case.At = Gun.TransformPosition(Peak::ToUnreal(Out.At));
+		// It falls in its true size. So it leaves from where the hands have the gun, unless that is in the wall.
+		FHitResult Wall;
+		const FTransform Frame = BodyFrame();
+		Case.At = (GunHeld * Frame).TransformPosition(Peak::ToUnreal(Out.At));
+		if (Nearer.Share() < 1.0 && GetWorld()->LineTraceSingleByChannel(Wall, Frame.TransformPosition(SeenFrom), Case.At, ECC_Visibility))
+		{
+			Case.At = Gun.TransformPosition(Peak::ToUnreal(Out.At));
+		}
 		Case.Velocity = Gun.TransformVectorNoScale(Peak::ToUnreal(Out.Velocity)) + GetVelocity();
 		Case.Spin = FRotator(Out.SpinDeg.x, Out.SpinDeg.y, Out.SpinDeg.z);
 		Case.From = Out.From;
@@ -1509,7 +1620,7 @@ void APeakCharacter::DropGun(double DeltaSeconds)
 	{
 		bGunDropped = true;
 		bGunLies = false;
-		GunFell = WeaponRoot->GetComponentTransform();
+		GunFell = GunHeld * BodyFrame();
 		GunFallSpeed = GetVelocity() * 0.7;
 	}
 	if (!bGunLies)
@@ -1599,7 +1710,7 @@ void APeakCharacter::Fire(const Function& Condition)
 		}
 		if (Game->Effects())
 		{
-			Game->Effects()->MuzzleFlash(MuzzleLocation(), Bore, EnergyJ(Round, Round.MuzzleVelocity) * Round.Projectiles, IsPlayerControlled());
+			Game->Effects()->MuzzleFlash(MuzzleLocation(), Bore, EnergyJ(Round, Round.MuzzleVelocity) * Round.Projectiles, IsPlayerControlled(), Nearer.Share());
 		}
 		for (int32 Index = 0; Index < Round.Projectiles; ++Index)
 		{
@@ -1617,7 +1728,7 @@ void APeakCharacter::Fire(const Function& Condition)
 
 GunHold APeakCharacter::HoldNow() const
 {
-	const FTransform Gun = WeaponRoot->GetComponentTransform().GetRelativeTransform(BodyFrame());
+	const FTransform Gun = bGunDropped ? WeaponRoot->GetComponentTransform().GetRelativeTransform(BodyFrame()) : GunHeld;
 	GunHold Grip;
 	Grip.Gun = {Peak::ToCore(Gun.GetLocation()), Peak::ToCore(Gun.GetUnitAxis(EAxis::X)), Peak::ToCore(Gun.GetUnitAxis(EAxis::Y)), Peak::ToCore(Gun.GetUnitAxis(EAxis::Z))};
 	Grip.Id = ShownGun;
@@ -1678,10 +1789,16 @@ void APeakCharacter::UpdateBodyMeshes()
 			const bool bMirrors = (HandSide == 0 || HandSide == 1) && bTurned[HandSide];
 			const FQuat Turn = FMatrix(Peak::ToUnreal(Place.At.X), Peak::ToUnreal(Place.At.Y), Peak::ToUnreal(Place.At.Z), FVector::ZeroVector).ToQuat();
 			BodyModels[Index]->SetWorldTransform(FTransform(Frame.GetRotation() * Turn, Frame.TransformPosition(Peak::ToUnreal(Place.At.Origin)), FVector(1.0, bMirrors ? -1.0 : 1.0, Place.Length)));
+			if (Index >= static_cast<int32>(BodyPiece::LeftUpperArm) && Index <= static_cast<int32>(BodyPiece::RightHand) && Nearer.Share() < 1.0)
+			{
+				const FVector From = Frame.TransformPosition(SeenFrom);
+				BodyModels[Index]->SetWorldLocation(FMath::Lerp(From, BodyModels[Index]->GetComponentLocation(), Nearer.Share()));
+				BodyModels[Index]->SetWorldScale3D(BodyModels[Index]->GetComponentScale() * Nearer.Share());
+			}
 		}
 		if (Person)
 		{
-			Person->Follow(Frame, Both, Gunwork.Grip, GetWorld()->GetDeltaSeconds(), IsArmed() || Team != 0);
+			Person->Follow(Frame, Both, Gunwork.Grip, GetWorld()->GetDeltaSeconds(), IsArmed() || Team != 0, SeenFrom, Nearer.Share());
 		}
 		return;
 	}
@@ -1869,7 +1986,7 @@ void APeakCharacter::SmokeBarrel(double DeltaSeconds, int32 Shots)
 		return;
 	}
 	SmokeWait = Every;
-	Game->Effects()->GunSmoke(MuzzleLocation(), FVector(FMath::FRandRange(-3.0, 3.0), FMath::FRandRange(-3.0, 3.0), FMath::FRandRange(16.0, 26.0)) + GetVelocity() * 0.4, 0.35 + 0.35 * FMath::Min(BarrelSmoke, 1.0));
+	Game->Effects()->GunSmoke(MuzzleLocation(), FVector(FMath::FRandRange(-3.0, 3.0), FMath::FRandRange(-3.0, 3.0), FMath::FRandRange(16.0, 26.0)) + GetVelocity() * 0.4, (0.35 + 0.35 * FMath::Min(BarrelSmoke, 1.0)) * Nearer.Share());
 }
 
 void APeakCharacter::Landed(const FHitResult& Hit)
@@ -1879,13 +1996,22 @@ void APeakCharacter::Landed(const FHitResult& Hit)
 	{
 		Vitals.ApplyFall(FallCmS / 100.0);
 	}
-	Motion.Land(FallCmS);
+	Motion.Land(IsPlayerControlled() ? Motion.FallOfTheHead(FallCmS) : FallCmS);
 	const APeakGameMode* Game = APeakGameMode::Get(this);
 	if (Game && Game->Sound() && FallCmS > 120.0)
 	{
 		Game->Sound()->Land(BodyFrame().GetLocation(), FallCmS);
 	}
 	Super::Landed(Hit);
+}
+
+void APeakCharacter::OnJumped_Implementation()
+{
+	Super::OnJumped_Implementation();
+	if (IsPlayerControlled())
+	{
+		Motion.TakeOff(GetCharacterMovement()->JumpZVelocity);
+	}
 }
 
 // ---------------------------------------------------------------- actions

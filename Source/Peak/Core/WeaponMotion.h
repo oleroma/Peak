@@ -226,12 +226,12 @@ struct ReadyPose
 {
 	double BackCm = 0.0, PitchDeg = 0.0;
 };
-/** For a gun held with the grip this far ahead, so that it ends before something the given distance from the eye. */
-inline ReadyPose HighReady(WeaponId id, double gripAhead, double freeCm, bool low = false)
+/** For a gun held with the grip this far ahead, so that it ends before something the given distance from the eye. Drawn is for the player's lowered gun where NearDrawing keeps it out of the wall: it stays in the picture, and only says that there is no room to aim. */
+inline ReadyPose HighReady(WeaponId id, double gripAhead, double freeCm, bool low = false, bool drawn = false)
 {
 	constexpr double Margin = 3.0;
-	const double MostDeg = low ? 70.0 : 64.0; // lowered so far, it need not come back out of the picture
-	const double back = id == WeaponId::Glock17 && !low ? 20.0 : 9.0, reach = GetWeapon(id).MuzzleForwardCm;
+	const double MostDeg = drawn ? 52.0 : low ? 70.0 : 64.0;
+	const double back = drawn ? 0.0 : id == WeaponId::Glock17 && !low ? 20.0 : 9.0, reach = GetWeapon(id).MuzzleForwardCm;
 	const double need = gripAhead + reach + Margin - freeCm;
 	ReadyPose out;
 	if (need <= 0.0)
@@ -241,7 +241,7 @@ inline ReadyPose HighReady(WeaponId id, double gripAhead, double freeCm, bool lo
 	out.BackCm = std::min(need, back);
 	const double left = reach - (need - out.BackCm), least = reach * std::cos(MostDeg * DegToRad);
 	out.PitchDeg = std::acos(Clamp(std::max(left, least) / reach, -1.0, 1.0)) * RadToDeg;
-	out.BackCm += std::max(least - left, 0.0);
+	out.BackCm += drawn ? 0.0 : std::max(least - left, 0.0);
 	return out;
 }
 
@@ -254,12 +254,30 @@ inline Vec3 LoweredPlace(WeaponId id, double underEye, double nearWall, bool ope
 {
 	struct Places { Vec3 Hip, Eye, Wall; };
 	static const Places all[] = {
-		{{3, -3, -9}, {-3, -14, -3}, {0, 0, 3}}, {{-3, 0, 3}, {-6, -9, -3}, {0, 0, 3}}, {{-3, 0, 3}, {-3, -9, -6}, {-1, 0, 3}},
-		{{-6, 6, 6}, {-6, 0, 0}, {0, 0, 6}}, {{0, 3, 6}, {-6, -9, 0}, {0, 0, 6}}};
+		{{-2, 4, 5}, {-3, -14, -3}, {-4, 5, 5}}, {{-8, 5, 9}, {-6, -9, -3}, {-4, 9, 11}}, {{-4, 7, 6}, {-3, -9, -6}, {-10, -1, 7}},
+		{{-6, 6, 6}, {-6, 0, 0}, {0, 4, 4}}, {{-10, -1, 10}, {-6, -9, 0}, {-8, 1, 11}}};
 	Places of = all[static_cast<int>(id)];
 	of.Eye.y *= openToHand ? -1.0 : 1.0; // to the open side of an edge, and never in behind it
 	const Vec3 below{0, 0, -160.0 * underEye * (1.0 - underEye)}; // from the one to the other it passes under the picture, not through it
 	return below + (of.Hip * (1.0 - underEye) + of.Eye * underEye) * (1.0 - nearWall) + of.Wall * nearWall;
+}
+
+/**
+ * While the muzzle of the player's gun goes down or up, its stock comes past the eye, and for a moment there was nothing else to
+ * see. So all of it is held lower by so much, which keeps the stock in the lower third of the picture. The gun is as the eye has it.
+ */
+inline double StockInView(WeaponId id, const ShapeFrame& gun)
+{
+	static constexpr double Top[] = {3.0, 0.0, 3.0, 0.0, -1.0}; // over the line of the grip, cm
+	constexpr int Places = 6;
+	double lower = 0.0;
+	for (int i = 1; i <= Places && id != WeaponId::Glock17; ++i)
+	{
+		const Vec3 p = gun.Point({-StockCm(id) * i / Places, 0, Top[static_cast<int>(id)]});
+		const double ahead = std::max(p.x, 3.0);
+		lower = std::max(lower, (p.z + .19 * ahead) * Ramp(p.x, 0.0, 3.0) * (1.0 - Ramp(std::fabs(p.y) / ahead, 1.0, 1.4)));
+	}
+	return lower;
 }
 
 // ---------------------------------------------------------------- hands
@@ -820,7 +838,6 @@ struct GunInput
 	double KickScale = 1.0;   // less for a gun that rests on something
 	double FreeCm = 1e6;      // clear distance ahead of the eye along the aim
 	bool Calm = false;        // nothing but a lean takes it to a wall, so it is raised and levelled at the pace of a carried weight
-	double AsideCm = 0.0;     // EdgeWait: held out of the wall until it is up, and the farther it is held, the more haste
 	bool AtEdge = false;      // beside a corner the gun is raised without haste
 	bool Low = false;         // the muzzle goes down before a wall and not up
 	double OpenSide = 0.0;    // CornerEdge::Side
@@ -901,8 +918,6 @@ public:
 	double UpDeg() const { return Down ? -Pitch : Pitch; }
 	/** The hands hold it lower by so much then. That is along the body, so a lean would take the gun aside with it: whoever places it holds it plumb. */
 	double LoweredCm() const { return std::max(-Lowered.z, 0.0); }
-	/** How far a lean puts the muzzle of a raised gun beside the grip, cm to the right: it must be past an edge as well before it comes down. */
-	double LeansOver(double leanDeg) const { return GetWeapon(Now).MuzzleForwardCm * std::sin(UpDeg() * DegToRad) * std::sin(leanDeg * DegToRad); }
 	/** How much of the way to the eye it may go: 1 when it is level, 0 when it is raised in front of a wall. */
 	double Level() const { return LevelShare; }
 	/** Raised so far in front of a wall that the sights say nothing about where a bullet goes. */
@@ -1238,16 +1253,17 @@ private:
 			PitchSpeed = 0.0;
 			Crosses = true;
 		}
-		ReadyPose level = HighReady(Now, Lerp(hip.x, sighted.x, aim.Share), Space.At, Down);
+		const bool drawn = Down && in.Carried;
+		ReadyPose level = HighReady(Now, Lerp(hip.x, sighted.x, aim.Share), Space.At, Down, drawn);
 		const double roomDeg = level.PitchDeg;
 		level.PitchDeg = std::max(level.PitchDeg, in.WaitsDeg);
-		const ReadyPose meant = HighReady(Now, Lerp(hip.x, sighted.x, aim.Share), free, Down);
+		const ReadyPose meant = HighReady(Now, Lerp(hip.x, sighted.x, aim.Share), free, Down, drawn);
 		Meant = meant.PitchDeg;
 		// The first centimetres that a level gun is too long take 20 degrees. The wrists need a moment for them, and the arms
 		// for the way back.
-		const double haste = in.AtEdge ? 1.0 : 2.0;
+		const double haste = in.AtEdge || in.Carried ? 1.0 : 2.0;
 		const bool weighs = in.Calm && in.Haste <= 1.0;
-		const double calm = weighs ? Lerp(CalmDegPerSec, 300.0, Ramp(std::fabs(in.AsideCm), 14.0, 32.0)) : (level.PitchDeg < Pitch ? in.Haste : std::max(haste, in.Haste)) * 450.0;
+		const double calm = weighs ? CalmDegPerSec : (level.PitchDeg < Pitch ? in.Haste : std::max(haste, in.Haste)) * 450.0;
 		// It sets off and arrives with its weight.
 		const double left = level.PitchDeg - Pitch, brakes = std::sqrt(2.0 * PitchBrake * std::fabs(left)), wanted = Clamp(left / dt, -std::min(calm, brakes), std::min(calm, brakes));
 		if (weighs && !Weighed)
@@ -1266,8 +1282,8 @@ private:
 		Early = MoveTowards(Early, in.Haste > 1.0 ? 1.0 : 0.0, dt / .06);
 		LevelShare = 1.0 - HandEase(std::fabs(Pitch) / Lerp(30.0, 75.0, Early));
 		aim.Share *= LevelShare;
-		const ReadyPose ready = HighReady(Now, Lerp(hip.x, sighted.x, aim.Share), Space.At, Down);
-		MeantBack = HighReady(Now, Lerp(hip.x, sighted.x, aim.Share), free, Down).BackCm; // where it is held now, or a long gun that is aimed would never count as short enough
+		const ReadyPose ready = HighReady(Now, Lerp(hip.x, sighted.x, aim.Share), Space.At, Down, drawn);
+		MeantBack = HighReady(Now, Lerp(hip.x, sighted.x, aim.Share), free, Down, drawn).BackCm; // where it is held now, or a long gun that is aimed would never count as short enough
 		Back = Fresh ? ready.BackCm : MoveTowards(Back, ready.BackCm, std::max(haste, in.Haste) * 300.0 * dt);
 		const double raised = Pitch / 64.0;
 		// Slower than the muzzle turns, so that it is out of the way of the wall first.
@@ -1337,6 +1353,9 @@ private:
 		ShapeFrame shaken = Around(works.Support, {SoftLimit(Recoil[3].At, 12.0), SoftLimit(Recoil[4].At, 5.0), SoftLimit(Recoil[5].At, 8.0) + Rattle[2].At});
 		shaken.Origin += Vec3{SoftLimit(Recoil[0].At, 7.0), SoftLimit(Recoil[1].At, 3.0) + Rattle[0].At, SoftLimit(Recoil[2].At, 3.0) + Rattle[1].At};
 		Result.Gun = TurnedFrame(at, turn).Inside(shaken);
+		const double lower = Down && in.Carried ? StockInView(Now, Result.Gun) * Ramp(Pitch, 0.0, 8.0) : 0.0;
+		StockLow = Fresh ? lower : MoveTowards(StockLow, lower, 500.0 * dt);
+		Result.Gun.Origin.z -= StockLow;
 	}
 
 	/** The gun follows the hands by its weight: a little late, past the place and back. So nothing starts or stops together. */
@@ -1493,7 +1512,8 @@ private:
 	static constexpr double MostAstrayDeg = 10.0;
 	static constexpr double CalmDegPerSec = 230.0, PitchBrake = 2200.0; // the latter per second again
 	double PitchSpeed = 0.0;
-	double MeantBack = 0.0; // and drawn back
+	double MeantBack = 0.0;
+	double StockLow = 0.0; // StockInView // and drawn back
 	double Meant = 0.0;     // how far up the room there is now wants it
 	bool CaseIn = false;    // a fired case is still in the chamber
 	int Pumped = 2;

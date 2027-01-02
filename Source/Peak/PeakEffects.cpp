@@ -630,11 +630,11 @@ void APeakEffects::Dust(const FVector& At, const FVector& Normal)
 	}
 }
 
-void APeakEffects::MuzzleFlash(const FVector& At, const FVector& Direction, double Joules, bool bOwnGun)
+void APeakEffects::MuzzleFlash(const FVector& At, const FVector& Direction, double Joules, bool bOwnGun, double Nearer)
 {
 	const double Power = FMath::Clamp(FMath::Pow(Joules / 1700.0, 0.4), 0.5, 1.4); // 1 for an M4
 	const double Luck = FMath::FRandRange(0.7, 1.15); // no two shots burn alike
-	Glint(At + Direction * 12.0, FLinearColor(1.0f, 0.62f, 0.3f), static_cast<float>(32.0 * Power * Luck), 1300.0f, true);
+	Glint(At + Direction * 12.0 * Nearer, FLinearColor(1.0f, 0.62f, 0.3f), static_cast<float>(32.0 * Power * Luck), 1300.0f, true);
 	if (MuzzleFire->GetInstanceCount() > 0)
 	{
 		// A thin tongue and a small bloom: the hider on the muzzle does its work, and the light on the walls does the rest.
@@ -644,25 +644,25 @@ void APeakEffects::MuzzleFlash(const FVector& At, const FVector& Direction, doub
 		{
 			// One card looks into the fire and turns with the eye, the other lies along the barrel and only rolls around it.
 			// Which of the two can be seen follows from where one stands.
-			const double Wide = Power * Luck * (bOwnGun ? 17.0 : 26.0), Long = Power * Luck * (bOwnGun ? 24.0 : 34.0);
+			const double Wide = Nearer * Power * Luck * (bOwnGun ? 17.0 : 26.0), Long = Nearer * Power * Luck * (bOwnGun ? 24.0 : 34.0);
 			const FVector Eyes = (Eye() - At).GetSafeNormal(1.0e-4, -Direction);
 			const FQuat Facing = FQuat(Eyes, FMath::FRandRange(0.0, 2.0 * UE_DOUBLE_PI)) * FRotationMatrix::MakeFromZ(Eyes).ToQuat();
-			MuzzleStar->UpdateInstanceTransform(Slot + FMath::RandRange(0, 1), FTransform(Facing, At + Direction * 2.5, FVector(Wide, Wide, 100.0) / 100.0), true, true, true);
+			MuzzleStar->UpdateInstanceTransform(Slot + FMath::RandRange(0, 1), FTransform(Facing, At + Direction * 2.5 * Nearer, FVector(Wide, Wide, 100.0) / 100.0), true, true, true);
 			const FVector Side = (Eyes - Direction * FVector::DotProduct(Eyes, Direction)).GetSafeNormal(1.0e-4, FVector::UpVector);
 			MuzzleFire->UpdateInstanceTransform(Slot + FMath::RandRange(0, 1), FTransform(FRotationMatrix::MakeFromXZ(Direction, Side).ToQuat(), At + Direction * Long * 0.5, FVector(Long, Long * 0.42, 100.0) / 100.0), true, true, true);
 		}
 		else
 		{
-			const double Size = Power * Luck * (bOwnGun ? 0.8 : 1.3); // one's own is close to the eye
+			const double Size = Nearer * Power * Luck * (bOwnGun ? 0.8 : 1.3); // one's own is close to the eye
 			const FQuat Along = FRotationMatrix::MakeFromX(Direction).ToQuat();
 			MuzzleFire->UpdateInstanceTransform(Slot, FTransform(Along, At + Direction * 11.0 * Size, FVector(0.2, 0.034, 0.034) * Size), true, false, true);
 			MuzzleFire->UpdateInstanceTransform(Slot + 1, FTransform(Along, At + Direction * 3.0 * Size, FVector(0.07, 0.055, 0.055) * Size), true, true, true);
 		}
 	}
-	Puff(1, At + Direction * 14.0, Direction * 120.0, 3.0, 24.0, 0.5);
+	Puff(1, At + Direction * 14.0 * Nearer, Direction * 120.0 * Nearer, 3.0 * Nearer, 24.0 * Nearer, 0.5);
 	for (int32 Index = 0; Index < 2; ++Index)
 	{
-		Puff(1, At + Direction * 2.0, FVector(FMath::FRandRange(-5.0, 5.0), FMath::FRandRange(-5.0, 5.0), FMath::FRandRange(14.0, 26.0)), 0.8, 4.5, FMath::FRandRange(0.8, 1.5));
+		Puff(1, At + Direction * 2.0 * Nearer, Nearer * FVector(FMath::FRandRange(-5.0, 5.0), FMath::FRandRange(-5.0, 5.0), FMath::FRandRange(14.0, 26.0)), 0.8 * Nearer, 4.5 * Nearer, FMath::FRandRange(0.8, 1.5));
 	}
 }
 

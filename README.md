@@ -31,7 +31,7 @@ Console: `peak.Bots 0` to `peak.Bots 12` sets the number of opponents, `peak.Qua
 | Shoot round a corner | hold R1 | hold the thumb button (mouse 4) or V |
 | Gun to the other hand | R3 | F |
 | Move / sprint | left stick / L3 | WASD / Shift |
-| Crouch / jump | Circle / Cross | C or Ctrl / Space |
+| Crouch / jump, or over a low wall in front of you | Circle / Cross | C or Ctrl / Space |
 | Reload / next weapon | Square / Triangle | R / wheel, 1 to 5 |
 | Bandage the worst wound | d-pad up | H |
 | Menu: settings, last checkpoint, credits, quit | Share / Create, or View | Esc |

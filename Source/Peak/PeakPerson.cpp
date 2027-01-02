@@ -135,7 +135,7 @@ FBoxSphereBounds UPeakPerson::CalcBounds(const FTransform& LocalToWorld) const
 	return FBoxSphereBounds(Round.ExpandBy(Flesh)).TransformBy(LocalToWorld);
 }
 
-void UPeakPerson::Follow(const FTransform& Frame, const HeldBody& Body, LeftGrip Grip, double DeltaSeconds, bool bArms)
+void UPeakPerson::Follow(const FTransform& Frame, const HeldBody& Body, LeftGrip Grip, double DeltaSeconds, bool bArms, const FVector& Eye, double Nearer)
 {
 	LeftHand.Step(Grip, DeltaSeconds);
 	SetWorldTransform(Frame);
@@ -166,6 +166,12 @@ void UPeakPerson::Follow(const FTransform& Frame, const HeldBody& Body, LeftGrip
 		if (!bArms && PersonBones::OfArm(Bone.Ours))
 		{
 			Placed[Index].SetScale3D(FVector(0.001));
+		}
+		else if (Nearer < 1.0 && PersonBones::OfArm(Bone.Ours))
+		{
+			// Skin that belongs half to the body still stays on its line of sight.
+			Placed[Index].SetLocation(FMath::Lerp(Eye, Placed[Index].GetLocation(), Nearer));
+			Placed[Index].SetScale3D(Placed[Index].GetScale3D() * Nearer);
 		}
 		Set(Index, Placed[Index].GetRelativeTransform(Parent));
 	}
