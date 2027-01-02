@@ -1334,7 +1334,7 @@ private:
 				if (i <= Head || i == LeftClavicle || i == RightClavicle)
 				{
 					const double share = i == Waist ? .35 : i == Spine1 ? .7 : i > Spine2 && i <= Head ? .4 : 1.0;
-					out.Turns[i] = Turning::About({1, 0, 0}, 26.0 * leans * share) * Turning::About({0, 1, 0}, 16.0 * leans * share) * out.Turns[i];
+					out.Turns[i] = Turning::About({1, 0, 0}, 33.0 * leans * share) * Turning::About({0, 1, 0}, 20.0 * leans * share) * out.Turns[i];
 				}
 			}
 		}

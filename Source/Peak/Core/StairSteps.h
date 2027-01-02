@@ -330,7 +330,7 @@ public:
 			{
 				// It just goes on. What is missing now goes while the foot stands already.
 				const Vec3 on = swing.Was + swing.Moves * dt, lacks = foot.Spot - on;
-				foot.Ball = on + lacks * std::min(1.0, 7.0 / std::max(Length(lacks), .1));
+				foot.Ball = on + lacks * Clamp(2.0 / std::max(Length(lacks), .1), .4, 1.0);
 				foot.Ball.z = std::max(foot.Ball.z, foot.Spot.z);
 			}
 			foot.YawDeg += std::remainder(yaw - foot.YawDeg, 360.0) * (1.0 - std::exp(-dt / .06));
