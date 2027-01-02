@@ -1118,7 +1118,7 @@ private:
 		out.In = std::max(due - SinceDown, 0.0);
 		const Root root = After(out.In), then = After(out.In + StepTime * StandsFor());
 		// Something may hold him back, and then he does not get as far as he means to.
-		const Vec3 comes = Short(root.At, std::hypot(in.Velocity.x, in.Velocity.y) * out.In * 1.25 + 8.0), over = Short((then.At - root.At) * .4, 42.0);
+		const Vec3 comes = Short(root.At, std::hypot(in.Velocity.x, in.Velocity.y) * out.In * 1.25 + 8.0), over = Short((then.At - root.At) * .5, 42.0);
 		out.At = in.Position + Yawed(comes + Yawed({0, side == 0 ? -7.5 : 7.5, 0}, root.YawDeg) + over, Turned);
 		out.Simply = out.At;
 		// It still goes ahead when it meets the ground. Would it stop in the air, his leg would stick out in front of him.
@@ -1128,7 +1128,7 @@ private:
 		return out;
 	}
 	/** The share of a step that his boot stands. */
-	double StandsFor() const { return Lerp(.66, .48, Ramp(StepTime, .36, .28)); }
+	double StandsFor() const { return Lerp(.66, .38, Ramp(StepTime, .36, .28)); }
 
 	// How a boot goes through the air while running, at every tenth of its way: how high (1 is the highest) and how far the heel is up. Measured on natural runs with a rifle.
 	static constexpr double RunLifts[11] = {.0, .34, .74, 1.0, .84, .52, .3, .3, .36, .26, .0}, RunTips[11] = {40, 56, 64, 64, 60, 48, 28, 8, -8, -13, -8};
@@ -1322,7 +1322,7 @@ private:
 				}
 			}
 			Sprints = sprints;
-			const double bounce = -3.2 * std::cos(2.0 * Pi * (Strides - .27));
+			const double bounce = -4.2 * std::cos(2.0 * Pi * (Strides - .27));
 			Bounce.X.x = Bounce.X.x - bounce;
 			Bounce.Step(40.0, dt);
 			Bounce.X.x = Bounce.X.x + bounce;
@@ -1720,7 +1720,8 @@ private:
 				foot.OffYaw = turned;
 				const double apart = Length(Flat(foot.Shown - in.Position));
 				foot.Rests = held ? foot.Rests - dt : .1;
-				const bool lands = foot.Rests > 0.0 && (speed < 60.0 ? !held : !foot.Late && apart < 75.0); // it stands for a moment at least, and the next step is a whole one
+				const bool nears = apart < 90.0 && Dot(Flat(foot.Shown - in.Position), in.Velocity) > 0.0; // he turned round and comes back to it
+				const bool lands = foot.Rests > 0.0 && (speed < 60.0 ? !held || nears : (!foot.Late && apart < 75.0) || nears); // it stands for a moment at least, and the next step is a whole one
 				const double far = std::hypot(foot.Off.x, foot.Off.y);
 				// Too far off where his movement has it, he takes a step. Who doesn't run keeps one boot on the ground meanwhile.
 				// Who leans round a corner leaves both where they are: his hips go out between them.
