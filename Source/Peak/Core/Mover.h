@@ -1369,9 +1369,13 @@ private:
 			Nods += (Clamp(in.PitchDeg, -30.0, 35.0) * in.Carry - Nods) * (1.0 - std::exp(-dt / .12));
 			const double shares[4] = {.2, .3, .3, .2};
 			const int bends[4] = {Waist, Spine1, Spine2, Neck1};
+			// How people lean round a corner, measured in eight takes: the hips tip over the legs and the chest over the hips, with little
+			// in between, and the neck goes along.
+			const double rolls[4] = {.66, .76, 1.2, 1.2}, tips = .43;
 			double yawed = 0.0, pitched = 0.0, leant = 0.0;
 			const double lean = pose.Lean.AngleDeg * (world.Side < 0.0 ? -1.0 : 1.0) * Leans;
 			const double bows = Aims * Ramp(-in.PitchDeg, 5.0, 20.0); // the eyes go down along the barrel and not to his feet
+			out.Turns[Hip] = Turning::About({1, 0, 0}, -lean * tips) * out.Turns[Hip];
 			for (int i = 0, bend = 0; i < Count; ++i)
 			{
 				if (bend < 4 && i == bends[bend])
@@ -1379,7 +1383,7 @@ private:
 					yawed += AimYaw * shares[bend] + Looks * (i == Neck1 ? .45 : .1);
 					// Down it is the neck and the arms more than the back.
 					pitched += AimPitch * .85 * (AimPitch > 0.0 ? shares[bend] : bend < 3 ? shares[bend] * .5 : .6);
-					leant += lean * (i == Neck1 ? .1 : .4);
+					leant = lean * rolls[bend];
 					++bend;
 				}
 				const bool above = (i >= Waist && i <= Head) || i == LeftClavicle || i == RightClavicle;
@@ -1388,7 +1392,7 @@ private:
 					const double extra = i == Head ? Looks * .25 : 0.0;
 					const bool shoulder = i == LeftClavicle || i == RightClavicle;
 					const double nods = i == Head ? Nods * .7 : i > Spine2 && !shoulder ? Nods * .4 : 0.0;
-					const double y = shoulder ? AimYaw * .8 + Looks * .3 : yawed + extra, p = shoulder ? AimPitch * .8 * .85 : Lerp(pitched, std::max(pitched, in.PitchDeg * .6), i == Head ? bows : i > Spine2 ? bows * .6 : 0.0) + nods, l = shoulder ? lean * 1.2 : leant;
+					const double y = shoulder ? AimYaw * .8 + Looks * .3 : yawed + extra, p = shoulder ? AimPitch * .8 * .85 : Lerp(pitched, std::max(pitched, in.PitchDeg * .6), i == Head ? bows : i > Spine2 ? bows * .6 : 0.0) + nods, l = shoulder ? lean * 1.2 : i == Head ? leant * .92 : leant;
 					out.Turns[i] = Turning::About({1, 0, 0}, -l) * Turning::About({0, 1, 0}, -p) * Turning::About({0, 0, 1}, y) * out.Turns[i];
 				}
 			}
@@ -1412,7 +1416,8 @@ private:
 		const double stock = Aims * in.Stock;
 		if (stock > .001)
 		{
-			const Vec3 looks{8, 0, 165}, sees{looks - All->Place(Head)}, eye = joints[Head] + out.Turns[Head] * sees;
+			const Vec3 looks{8, 0, 165}, sees{looks - All->Place(Head)};
+			Vec3 eye = joints[Head] + out.Turns[Head] * sees;
 			const double already = Clamp(-out.Turns[Spine2].YawDeg(), -60.0, 60.0);
 			const double turns = std::max(SideOnDeg + already, 0.0) * stock;
 			const auto side = [&](int joint, double share) { out.Turns[joint] = Turning::About({0, 0, 1}, turns * share) * out.Turns[joint]; };
@@ -1427,8 +1432,29 @@ private:
 			const double up = in.PitchDeg * DegToRad, cant = pose.Lean.AngleDeg * (world.Side < 0.0 ? -1.0 : 1.0) * DegToRad;
 			const Vec3 barrel{std::cos(up), 0, std::sin(up)}, upright{-std::sin(up), 0, std::cos(up)};
 			const Vec3 above = upright * std::cos(cant) + Vec3{0, std::sin(cant), 0}, beside = Vec3{0, std::cos(cant), 0} - upright * std::sin(cant);
-			const Vec3 butt = eye - barrel * in.Behind - above * in.Below, pocket = joints[Spine2] + out.Turns[Spine2] * (Pocket - All->Place(Spine2));
-			const Vec3 moves = Vec3{butt.x - pocket.x, butt.y - pocket.y, 0} * stock;
+			const auto butt = [&] { return eye - barrel * in.Behind - above * in.Below; };
+			const auto pocket = [&] { return joints[Spine2] + out.Turns[Spine2] * (Pocket - All->Place(Spine2)); };
+			if (std::fabs(pose.Lean.AngleDeg) < .01)
+			{
+				Beside = (butt().y - pocket().y) * stock;
+			}
+			// Round a corner his hips stay over his feet and his back bends until the shoulder is behind the stock. Would the hips go out as
+			// far as that takes, he would tip over like a plank.
+			double bent = 0.0;
+			for (int pass = 0; pass < 3; ++pass)
+			{
+				const double beyond = (butt().y - pocket().y) * stock - Beside, allowed = Clamp(beyond, -8.0, 8.0);
+				const double more = Clamp(bent + (beyond - allowed) / 34.0 * RadToDeg, -20.0, 20.0) - bent;
+				const double was = pocket().z;
+				for (const auto& [joint, share] : {std::pair{static_cast<int>(Waist), .35}, {static_cast<int>(Spine1), .7}, {static_cast<int>(Spine2), 1.0}, {static_cast<int>(LeftClavicle), 1.0}, {static_cast<int>(RightClavicle), 1.0}})
+				{
+					out.Turns[joint] = Turning::About({1, 0, 0}, -more * share) * out.Turns[joint];
+				}
+				bent += more;
+				All->Joints(out, joints);
+				eye.z += pocket().z - was;
+			}
+			const Vec3 misses = butt() - pocket(), moves = Vec3{misses.x, misses.y, 0} * stock;
 			out.Hips += moves;
 			ball[0] += moves;
 			ball[1] += moves;
@@ -1596,7 +1622,10 @@ private:
 				foot.OffYaw = 0.0;
 			}
 			foot.Steps = foot.Steps && stays && std::hypot(foot.Off.x, foot.Off.y) > 1.5;
-			if ((Sprints ? i != LastDown && SinceDown > .5 * StepTime : (stands || (speed < 230.0 && !stays && !Feet[1 - i].Holds && Feet[1 - i].Air > .08)) && !foot.Late) && !foot.Holds && foot.Next <= .5 * dt)
+			// Who turns where he stands puts a boot down when it is as good as there, and takes another step when that wasn't enough.
+			const bool settles = speed < 60.0 && foot.Phase > .5 && foot.Clear < .6;
+			const bool held = foot.Holds;
+			if ((Sprints ? i != LastDown && SinceDown > .5 * StepTime : (stands || settles || (speed < 230.0 && !stays && !Feet[1 - i].Holds && Feet[1 - i].Air > .08)) && !foot.Late) && !foot.Holds && (foot.Next <= .5 * dt || settles))
 			{
 				foot.Holds = foot.Fresh = true;
 				foot.Steps = false;
@@ -1620,9 +1649,11 @@ private:
 				foot.YawDrifts = foot.Fresh ? 0.0 : Wrap(turned - foot.OffYaw) / dt;
 				foot.Fresh = false;
 				foot.OffYaw = Sprints ? Clamp(turned, -30.0, 30.0) : turned; // a foot that hangs straight down has no direction
+				const bool lands = !held && speed < 60.0; // it stands for a moment at least, and the next step is a whole one
 				const double far = std::hypot(foot.Off.x, foot.Off.y);
 				// Too far off where his movement has it, he takes a step. Who doesn't run keeps one boot on the ground meanwhile.
-				const bool slow = speed < 60.0, goes = !stands || foot.Late || foot.Steps || far > much + (slow ? 0.0 : 15.0) || std::fabs(foot.OffYaw) > (stays ? 75.0 : 50.0);
+				// Who leans round a corner leaves both where they are: his hips go out between them.
+				const bool slow = speed < 60.0, leans = speed < 15.0 && std::fabs(pose.Lean.AngleDeg) > 1.0 && std::fabs(foot.OffYaw) < 75.0, goes = !lands && (!leans || foot.Late) && ((!stands && (!slow || far > 12.0 || std::fabs(foot.OffYaw) > 25.0)) || foot.Late || foot.Steps || far > much + (slow ? 0.0 : 15.0) || std::fabs(foot.OffYaw) > (stays ? 75.0 : 50.0));
 				foot.Holds = Sprints ? i == LastDown && SinceDown < StandsFor() * StepTime : !goes || (speed < 230.0 && !Feet[1 - i].Holds && far < Lerp(70.0, 30.0, Ramp(speed, 60, 130)));
 			}
 			if (foot.Holds)
@@ -1831,10 +1862,10 @@ private:
 			const Vec3 barrel = out.GunTurn * Vec3{1, 0, 0}, top{.5, -.6, .62};
 			out.GunTurn = Turning::Between(out.GunTurn * Vec3{0, 0, 1}, top - barrel * Dot(top, barrel)).Share(hung) * out.GunTurn;
 			// On the run he keeps it below his chin and the muzzle off the horizon.
-			const double carried = rifle * in.Carry * (1.0 - hung) * (1.0 - Aims);
+			const double carried = std::max(rifle * in.Carry, Bounds) * (1.0 - hung) * (1.0 - Aims);
 			const double rises = std::asin(Clamp((out.GunTurn * Vec3{1, 0, 0}).z, -1.0, 1.0)) * RadToDeg, high = out.Gun.z - joints[Spine2].z;
 			const Vec3 across = Normalized(Vec3{(out.GunTurn * Vec3{0, 1, 0}).x, (out.GunTurn * Vec3{0, 1, 0}).y, 0}, {0, 1, 0});
-			out.GunTurn = Turning::About(across, std::max(rises + 16.0, 0.0) * .8 * carried) * out.GunTurn;
+			out.GunTurn = Turning::About(across, std::max(rises + Lerp(16.0, 32.0, Bounds), 0.0) * Lerp(.8, .9, Bounds) * carried) * out.GunTurn;
 			out.Gun.z -= std::max(high - 8.0, 0.0) * .7 * carried;
 			if (in.Over)
 			{
@@ -1960,6 +1991,7 @@ private:
 	Rest HipGap, Bounce;
 	bool Sprints = false; // one boot after the other comes down in the beat of his run
 	int LastDown = 0;     // which did last
+	double Beside = 0.0; // how far his hips go aside behind the stock when he doesn't lean
 	double Strides = 0.0, Bounds = 0.0, StepTime = .3, SinceDown = 0.0, Due = .3;
 	double HipsWere = 0.0, HipsRise = 0.0;
 	std::shared_ptr<const BrickAnswer> Answer;
