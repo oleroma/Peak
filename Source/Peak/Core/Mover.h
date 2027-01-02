@@ -202,6 +202,8 @@ public:
 	bool Holds(int foot) const { return Feet[Left ? 1 - foot : foot].Holds; }
 	int Changes() const { return Switches; }
 	/** The most in cm/s that his legs can do where he is. */
+	const StairSteps& OnStairs() const { return Steps; }
+	int Thrown = 0; // for tests: so often a boot on a stair had to be held back
 	double Fastest(double flat) const { return Model ? Steps.Fastest(flat) : 1e9; }
 	/** Whether what he does now was made by the model. */
 	bool Made() const { return Plays > 0; }
@@ -1463,6 +1465,7 @@ private:
 			he.Speed = Started && in.Limps == 0 && !in.Over && in.Polish.Steps && in.Polish.Feet ? he.Speed : 0.0;
 			he.Wants = std::hypot(in.Wants.x, in.Wants.y);
 			he.FaceDeg = Turned;
+			he.Heads = he.Wants > 20.0 ? Flat(in.Wants) * (1.0 / he.Wants) : Vec3{};
 			for (int i = 0; i < 2; ++i)
 			{
 				he.Balls[i] = Feet[i].Shown;
@@ -1845,6 +1848,16 @@ private:
 				foot.Gap = !Started ? Vec3{} : WasReal ? foot.Shown + foot.Goes * dt - there : foot.Gap * std::exp(-dt / .05);
 				foot.Fades = Started && (!foot.Plans || WasReal);
 				foot.Plans = true;
+				if (Started)
+				{
+					// Whatever happens under him, a stair that is broken or a turn in the middle of it: no boot is ever thrown about. What is too
+					// much for one moment it makes up for in the next ones.
+					const double most = 11.0 * std::max(dt * 60.0, 1.0) * dt * 60.0;
+					const Vec3 jumps = there + foot.Gap - foot.Shown - foot.Goes * dt;
+					const double far = Length(jumps);
+					Thrown += far > most;
+					foot.Gap = far > most ? foot.Gap - jumps * (1.0 - most / far) : foot.Gap;
+				}
 				foot.Goes = Started ? (there + foot.Gap - foot.Shown) * (1.0 / dt) : Vec3{};
 				foot.Shown = there + foot.Gap;
 				foot.At = foot.Shown;

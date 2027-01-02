@@ -28,6 +28,7 @@ struct StairWalk
 	Vec3 Likes[2];          // where the movement that was made for him has them, and whether they stand there
 	bool LikesToStand[2] = {};
 	bool Stays = false;     // he is not to go by this now, whatever is under him
+	Vec3 Heads;             // where he wants to go, which in a turn is not yet where he goes
 	bool Waits = false;     // behind a stair he goes on by his own steps until somebody else takes him
 };
 
@@ -58,16 +59,16 @@ public:
 	double Fastest(double flat) const
 	{
 		const bool on = Goes && Past < .8;
-		if (!on && Nears > 1e8)
+		if (!on && Nears > 1e8 && !Between)
 		{
 			return 1e9;
 		}
 		const double walks = Ramp(flat, 100.0, GuardWalks), runs = Ramp(flat, GuardWalks, 480.0);
 		const double there = std::min(flat, Lerp(Lerp(Lerp(66.0, 122.0, walks), FastDown, runs), Lerp(Lerp(60.0, 112.0, walks), FastUp, runs), on ? Climbs : NearsUp ? 1.0 : 0.0));
 		// He slows down before the first step, so that the steps that he plans for it are not too long for it.
-		if (on)
+		if (on || Between)
 		{
-			return std::min(flat, there + 300.0 * Past); // behind it he gets faster with his next steps, not at once
+			return std::min(flat, there + (Between ? 30.0 : 300.0 * Past)); // behind it he gets faster with his next steps, not at once
 		}
 		return std::min(flat, std::sqrt(there * there + 2.0 * Lerp(200.0, Braking, runs) * std::max(Nears - Lerp(90.0, 65.0, runs), 0.0)));
 	}
@@ -75,6 +76,8 @@ public:
 	double Hips() const { return Height; }
 	/** How many steps he takes at a time. */
 	int Takes() const { return Count; }
+	/** For tests: how often he chose a place for a boot, and how often there was no good one. */
+	mutable int Places = 0, Poor = 0;
 
 	/** Each frame. The ground gives the height under a place near a height, and finds nothing that is much higher or lower than that. */
 	template <typename High>
@@ -102,6 +105,50 @@ public:
 				NearsUp = rises > 0.0;
 			}
 		}
+		// On a landing he comes round to the next flight. He has to be slow there too, and not only when he is round.
+		if (Length(he.Heads) > .5 && Dot(he.Heads, he.Way) < .94)
+		{
+			double last = Line[Here];
+			for (int i = 1; i < 20; ++i)
+			{
+				const double next = look(he.Position + he.Heads * (i * Apart), last);
+				if (std::fabs(next - last) > 5.0 && i * Apart < Nears)
+				{
+					const double more = look(he.Position + he.Heads * ((i + 5) * Apart), look(he.Position + he.Heads * ((i + 2) * Apart), next));
+					if (std::fabs(more - last) > 24.0)
+					{
+						Nears = i * Apart;
+						NearsUp = more > last;
+						break;
+					}
+				}
+				last = next;
+			}
+		}
+		// Nor does anybody run fast over the few feet between two flights. He remembers the one he left, and sees the other one beside his way.
+		Since = Past > 0.0 || !Goes ? Since + dt : 0.0;
+		Glances = Glances > 0 ? Glances - 1 : 0;
+		if (Since > 0.0 && Since < 2.0 && Nears > 1e8)
+		{
+			const Vec3 goes = Length(he.Heads) > .5 ? he.Heads : he.Way, aside{-goes.y, goes.x, 0};
+			// One look a frame, or it would be hundreds at once.
+			{
+				const int i = Looked = (Looked + 1) % 10;
+				const Vec3 at = he.Position + goes * ((i / 2) * 50.0);
+				const double way = i % 2 == 0 ? 1.0 : -1.0;
+				double last = Line[Here];
+				int ups = 0;
+				for (double far = 40.0; far < 170.0; far += 14.0)
+				{
+					const double next = look(at + aside * (way * far), last), steps = next - last;
+					ups += std::fabs(steps) > 8.0 && std::fabs(steps) < 26.0 ? (steps > 0.0 ? 1 : -1) : 0;
+					last = next;
+				}
+				Glances = std::abs(ups) > 2 ? 12 : Glances;
+				NearsUp = std::abs(ups) > 2 ? ups > 0 : NearsUp;
+			}
+		}
+		Between = Glances > 0;
 		const auto high = [&](const Vec3& p)
 		{
 			const int at = Here + static_cast<int>(std::lround(Dot(p - he.Position, he.Way) / Apart));
@@ -293,13 +340,14 @@ public:
 				foot.From = foot.Ball;
 				swing.Fold = swing.Throw = 0.0;
 				swing.Began = part;
-				swing.Least = swing.Joins ? Dot(foot.Ball, he.Way) + 3.0 : -1e9;
+				swing.Keeps = swing.Joins;
+				swing.Least = foot.Ball;
 				swing.Joins = false;
 			}
 			const double remains = 1.0 - part, left = remains * 2.0 * Long, time = pace.Takes(left) / (1.0 + Early);
 			const double t = Clamp((part - swing.Began) / (1.0 - swing.Began), 0.0, 1.0), whole = std::max((1.0 - swing.Began) * lasts / (1.0 + Early), .05);
 			Vec3 comes = he.Position + he.Way * (left + lead) + Aside(he.FaceDeg, side == 0 ? -9.0 : 9.0, 0.0);
-			comes = comes + he.Way * std::max(swing.Least - Dot(comes, he.Way), 0.0); // a boot that was on its way already does not come back
+			comes = swing.Keeps ? comes + he.Way * Clamp(Dot(swing.Least - comes, he.Way) + 3.0, 0.0, 40.0) : comes; // a boot that was on its way already does not come back
 			bool news = leaves;
 			if (!foot.Fixed || std::hypot(comes.x - foot.Spot.x, comes.y - foot.Spot.y) > (Count > 1 ? 1.2 : .62) * Tread + 12.0)
 			{
@@ -486,7 +534,8 @@ private:
 		Reaching Knee, Hip, Tip;
 		double Fold = 0.0, Throw = 0.0, Skew = 1.0; // the knee is bent more and the leg thrown ahead on the way, to clear the edges
 		int Shape = 2;      // which skew
-		double Least = -1e9; // so far along his way it lands at least
+		Vec3 Least;         // it lands no further back than this
+		bool Keeps = false; // if it was on its way already
 		double Lands = 0.0; // the heel was up by this when it landed
 		Vec3 Off, Slides;   // from where it should have landed, and how fast it still goes there
 		Vec3 Moves, Was;    // how fast it goes in the air, and where it was a moment ago
@@ -633,6 +682,8 @@ private:
 				best = {at.x, at.y, here + Sole};
 			}
 		}
+		++Places;
+		Poor += least >= 60.0;
 		return best;
 	}
 	/** Who takes two stairs at a time does so from the first to the last, and never one or three: so many more than the other foot, or still none of them. */
@@ -870,6 +921,9 @@ private:
 	bool Goes = false;
 	double Phase = 0.0; // of the left foot: 0 when it lands
 	double Came = 0.0;   // how fast he was on the last step
+	double Since = 9.0;  // and since he was among its steps at all
+	int Looked = 0, Glances = 0;
+	bool Between = false; // on a landing, with the next flight beside his way
 	double Past = 0.0;   // since the last step, in seconds
 	double Shifts = 0.0; // the left one is later than that by this, and the right one sooner
 	double Height = 0.0, Climbs = 0.0, Seen = 0.0, Drifts = 0.0;
