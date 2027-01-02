@@ -123,11 +123,13 @@ struct LegDrive
 	static inline Tuned BrakeRun{"Movement", "Stopping from a sprint", 650.0, 200.0, 4000.0, 50.0, "cm/s\xC2\xB2", "This is most of the inertia: less takes more steps."};
 	static inline Tuned Coast{"Movement", "Slowing down", 520.0, 100.0, 3000.0, 20.0, "cm/s\xC2\xB2", "With the stick let go only partly."};
 	static inline Tuned Grip{"Movement", "Grip in turns", 1050.0, 300.0, 4000.0, 50.0, "cm/s\xC2\xB2", "What the boots hold sideways. Less makes wider turns."};
+	static inline Tuned Digs{"Movement", "Braking to aim", 1700.0, 500.0, 5000.0, 50.0, "cm/s\xC2\xB2", "Out of a sprint, when you aim or crouch. Less carries you farther."};
 	static constexpr double PushDelay = 0.0165; // how long muscles take
 	static constexpr double Settle = 0.066;   // four times PushDelay, or it would swing past the wanted speed
 
 	Vec3 Push;          // cm/s2, on the ground plane
 	bool Guard = false; // the legs of a guard and not of the player
+	bool Ready = false; // he aims or goes down: the heels dig in, and the run is over sooner
 
 	/** The new velocity. Heights are left alone. */
 	Vec3 Update(const Vec3& velocity, const Vec3& wanted, double gunKg, double dt)
@@ -139,7 +141,7 @@ struct LegDrive
 		for (int n = 0; n < steps; ++n)
 		{
 			const Vec3 missing{wanted.x - v.x, wanted.y - v.y, 0.0};
-			const Vec3 pull = Limit(missing * (1.0 / Settle), v, wanted, strength, Guard);
+			const Vec3 pull = Limit(missing * (1.0 / Settle), v, wanted, strength, Guard, Ready && !Guard);
 			const Vec3 before = Push;
 			Push += (pull - Push) * blend;
 			v += (before + Push) * (0.5 * h);
@@ -158,7 +160,7 @@ struct LegDrive
 	static LegLimits At(double speed) { return {Pushing(speed), Stopping(speed), Coast, Grip}; }
 
 private:
-	static Vec3 Limit(const Vec3& pull, const Vec3& v, const Vec3& wanted, double strength, bool guard)
+	static Vec3 Limit(const Vec3& pull, const Vec3& v, const Vec3& wanted, double strength, bool guard, bool digs)
 	{
 		const double speed = std::hypot(v.x, v.y);
 		const double size = std::hypot(pull.x, pull.y);
@@ -172,7 +174,7 @@ private:
 		const Vec3 across = pull - ahead * along;
 		const double kept = Clamp(Dot(wanted, ahead) / std::max(speed, 1.0), 0.0, 1.0);
 		const LegLimits can = guard ? GuardLegs::At(speed) : At(speed);
-		const double most = along >= 0.0 ? can.Push : Lerp(can.Brake, can.Coast, kept);
+		const double slows = Lerp(can.Brake, can.Coast, kept), most = along >= 0.0 ? can.Push : digs ? std::max(slows, Digs.Now()) : slows;
 		// One pair of legs does both, so whoever turns hard has less left to speed up or stop with.
 		const double use = std::hypot(along / (most * strength), Length(across) / (can.Grip * strength));
 		return use > 1.0 ? pull * (1.0 / use) : pull;
@@ -246,6 +248,10 @@ struct MotionInput
 	double GunKg = 3.5;
 	double CameraMotion = 1.0;  // 0 keeps the head still, for those it makes sick
 	bool Outside = false;       // seen by others, whose heads give way to a step, and not a camera that lets it be felt
+	bool Rides = false;         // the two below are known, from Core/GroundRide.h. Without it the steps of a stair are only smoothed
+	double Ride = 0.0;          // the eye above where the capsule carries it, over uneven ground
+	double Rise = 0.0;          // of the ground, cm for each cm ahead
+	bool Climbs = false;        // gets over a low wall, with the gun out of the way
 	bool GunTrails = true; // off for whoever has Core/WeaponMotion.h, which knows the weight of every gun
 };
 
@@ -265,6 +271,7 @@ public:
 	static constexpr int MaxPlants = 4;
 	static constexpr double LandingOmega = 9.0;
 	static constexpr double DeepestLanding = 38.0;
+	static constexpr double Kneels = 48.0; // cm from standing to crouched, as in Core/Lean.h
 
 	// The walk. Everything that moves legs should take its phase from here.
 	Vec3 Velocity;                // in the world
@@ -297,10 +304,17 @@ public:
 		const double depth = LandingDepth(fallSpeed);
 		if (depth > 0.0)
 		{
-			Give.V += MassSpring::KickFor(depth, LandingOmega);
+			Blow += MassSpring::KickFor(depth, LandingOmega);
 			Hands.Land(depth);
 			LandedWith = Clamp(fallSpeed / 700.0, 0.1, 1.0);
 		}
+	}
+	/** The legs throw the body up. The head comes a moment later than the hips, and the gun after it. */
+	void TakeOff(double upSpeed)
+	{
+		const double push = Clamp(upSpeed, 0.0, 450.0);
+		Jolt.V -= 0.36 * push;
+		Hands.Land(0.009 * push);
 	}
 	/**
 	 * Hands that do something hard shake the shoulders and what stands on them: a magazine that sits, a bolt that slams. The head
@@ -314,6 +328,8 @@ public:
 		NudgeZ.Speed += push.z;
 		NudgeRoll.Speed += roll;
 	}
+	/** How fast the head comes down with feet that fall this fast: legs that are still reaching for the floor take their part of it. */
+	double FallOfTheHead(double fallSpeed) const { return std::max(fallSpeed + Kneels * std::min(CrouchMass.V, 0.0), 0.0); }
 	/** 2 cm for a kerb, 13 after a jump on the spot, 30 from two and a half metres. */
 	static double LandingDepth(double fallSpeed)
 	{
@@ -363,6 +379,10 @@ public:
 			AddPlant(0.0, LandedWith);
 			LandedWith = 0.0;
 		}
+		// One's own head is still coming down in the frame in which the feet arrive, and the knees take over in the next one.
+		const double late = in.Rides ? Blow : 0.0;
+		Give.V += Blow - late;
+		Blow = 0.0;
 		const Vec3 from = Velocity;
 		for (int n = 1; n <= steps; ++n)
 		{
@@ -371,6 +391,7 @@ public:
 			Walk(in, h);
 			Carry(in, turned, climb, h);
 		}
+		Give.V += late;
 		Velocity = in.Velocity;
 		Remember(in);
 		Show(in);
@@ -404,7 +425,19 @@ private:
 
 	void Walk(const MotionInput& in, double h)
 	{
-		CrouchMass.Update(in.Crouched ? 1.0 : 0.0, in.Crouched ? 13.0 : 10.5, h); // down is easier than up
+		const double low = in.Crouched ? 1.0 : 0.0;
+		if (in.Rides)
+		{
+			// One's own knees fold and push no harder than knees can, and slow down in time. Nobody drops faster than they fall, and a little more with a pull.
+			const double most = (in.Crouched ? 1.35 : 1.25) * 981.0 / Kneels, left = low - CrouchMass.X;
+			const double wants = std::copysign(std::min(std::sqrt(1.5 * most * std::fabs(left)), 16.0 * std::fabs(left)), left);
+			CrouchMass.V = MoveTowards(CrouchMass.V, wants, most * h);
+			CrouchMass.X += CrouchMass.V * h;
+		}
+		else
+		{
+			CrouchMass.Update(low, in.Crouched ? 13.0 : 10.5, h); // down is easier than up
+		}
 		Crouch = Clamp(CrouchMass.X, 0.0, 1.0);
 		// Two or three treads at a time on a stair, not five.
 		StrideLength = Pace::StrideCm(Speed, Crouch) * (1.0 - 0.38 * Ramp(std::fabs(Slope) / std::max(Speed, 60.0), 0.15, 0.55));
@@ -423,7 +456,8 @@ private:
 			const double side = static_cast<int>(std::floor(after / Pi)) % 2 != 0 ? 1.0 : -1.0;
 			const double strength = Clamp(Speed / Pace::Sprint, 0.1, 1.0);
 			AddPlant(side, strength);
-			Thumps += MassSpring::KickFor(Lerp(0.25, 0.9, strength), JoltOmega);
+			const double drops = in.Rides ? 1.0 + 1.1 * Clamp(-in.Rise / 0.64, 0.0, 1.2) : 1.0; // downstairs the body falls onto every foot
+			Thumps += MassSpring::KickFor(Lerp(0.25, 0.9, strength) * drops, JoltOmega);
 			Open = true;
 		}
 		// Whoever stops in the middle of a step brings the other foot down beside the first one.
@@ -452,10 +486,10 @@ private:
 		Roll.Update(0.0014 * push.y, 11.0, h);
 		TorsoX.Update(0.008 * push.x + 0.012 * Speed, 10.0, h);
 		TorsoY.Update(0.009 * push.y, 10.0, h);
-		const double thump = Thumps * (in.Outside ? 1.0 - std::exp(-h / 0.05) : 1.0);
+		const double thump = Thumps * (in.Outside ? 1.0 - std::exp(-h / 0.05) : in.Rides ? 1.0 - std::exp(-h / 0.04) : 1.0); // heel, knee and back give before the head feels it, as much at any frame rate
 		Thumps -= thump;
 		Jolt.V -= thump;
-		Jolt.Update(0.0, JoltOmega, h);
+		Jolt.Update(0.0, in.Rides ? 20.0 : JoltOmega, h);
 		Give.Update(0.0, LandingOmega, h);
 		for (DampedSpring* nudged : {&NudgeX, &NudgeY, &NudgeZ, &NudgeRoll})
 		{
@@ -464,9 +498,17 @@ private:
 
 		// The steps of a stair come all at once, and the knees make a slope of them.
 		// The eye goes on at the climb of the last steps, so on a long stair it does not fall behind and only the unevenness is left to take up.
-		Slope += (climb - Slope) * (1.0 - std::exp(-h / SlopeSeconds));
-		Stairs.X = Clamp(Stairs.X - (climb - Slope) * h, -40.0, 40.0);
-		Stairs.Update(0.0, 15.0, h);
+		if (in.Rides)
+		{
+			Slope = in.Rise * Speed;
+			Stairs = {};
+		}
+		else
+		{
+			Slope += (climb - Slope) * (1.0 - std::exp(-h / SlopeSeconds));
+			Stairs.X = Clamp(Stairs.X - (climb - Slope) * h, -40.0, 40.0);
+			Stairs.Update(0.0, 15.0, h);
+		}
 
 		const double strain = Clamp(in.Strain, 0.0, 1.0);
 		Tired.Update(strain, 1.5, h);
@@ -487,7 +529,6 @@ private:
 		GunX.Update(-0.0026 * trails * push.x, 9.0, h);
 		GunY.Update(-0.0028 * trails * push.y, 9.0, h);
 
-		constexpr double Kneels = 48.0; // cm from standing to crouched, as in Core/Lean.h
 		const double ahead = in.YawDeg * DegToRad, along = Velocity.x * std::cos(ahead) + Velocity.y * std::sin(ahead);
 		Carried.SinceRight = StridePhase - Pi / 2.0;
 		Carried.StrideRate = Grounded ? 2.0 * Pi * Speed / StrideLength : 0.0;
@@ -498,7 +539,7 @@ private:
 		Carried.Strain = in.Strain;
 		Carried.GunKg = in.GunKg;
 		Carried.RisePush = -Kneels * (CrouchMass.V - LastKneel) / h;
-		Carried.Across = in.Sprinting && !in.Ready && Grounded && loose > 0.0;
+		Carried.Across = ((in.Sprinting && Grounded) || in.Climbs) && !in.Ready && loose > 0.0;
 		Carried.Ready = in.Ready || in.Aim > 0.0;
 		Carried.Grounded = Grounded;
 		LastKneel = CrouchMass.V;
@@ -514,6 +555,7 @@ private:
 		// A walker's head is lowest as the foot lands, a runner's when the knee has given way.
 		const double bob = -std::cos(2.0 * sinceRight - Lerp(0.35, 1.1, pace)) * stepping;
 		const double side = -std::cos(StridePhase) * stepping; // over the foot that carries
+		const double works = in.Rides ? 1.0 + 0.5 * Clamp(std::fabs(in.Rise) / 0.64, 0.0, 1.2) : 1.0; // each step of a stair is a push
 
 		const double still = 1.0 - 0.7 * Clamp(Amount.X, 0.0, 1.0);
 		const double breath = std::sin(Breath) * Lerp(0.2, 1.0, Clamp(Tired.X, 0.0, 1.0)) * still;
@@ -523,7 +565,7 @@ private:
 		const double on = Shown;
 		HeadShift.x = on * (HeadX.X + swayX);
 		HeadShift.y = on * (HeadY.X + swayY + Lerp(0.8, 1.2, pace) * side);
-		HeadShift.z = on * (HeadZ.X + Jolt.X + breath * 0.8 + Lerp(0.7, 1.8, pace) * bob) + Stairs.X; // smooth stairs make nobody sick
+		HeadShift.z = on * (HeadZ.X + Jolt.X + breath * 0.8 + Lerp(0.7, 1.8, pace) * bob * works) + Stairs.X + (in.Rides ? in.Ride : 0.0); // smooth stairs make nobody sick
 		HeadShift += Vec3{NudgeX.At, NudgeY.At, NudgeZ.At} * (on * loose);
 		ViewRollDeg = on * (Roll.X + 0.2 * side + NudgeRoll.At * loose);
 		Landing = on * Clamp(Give.X, 0.0, DeepestLanding);
@@ -551,6 +593,7 @@ private:
 	CarryInput Carried;
 	double LastKneel = 0.0;
 	double LastYaw = 0.0, LastPitch = 0.0, LastLean = 0.0, LastHeight = 0.0;
+	double Blow = 0.0;
 	double Thumps = 0.0; // the push of a step that Jolt has still to get
 	double Breath = 0.0, Idle = 0.0, Shown = 0.0, Still = 0.0, LandedWith = 0.0;
 	bool Started = false;

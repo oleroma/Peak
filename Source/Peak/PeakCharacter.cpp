@@ -122,7 +122,7 @@ void UPeakMovement::TickComponent(float DeltaTime, enum ELevelTick TickType, FAc
 	// The controller has read the stick already and the character ticks after this. Asking for the wish here saves a frame.
 	if (APeakCharacter* Body = Cast<APeakCharacter>(CharacterOwner))
 	{
-		Body->PushWalk();
+		Body->PushWalk(DeltaTime);
 	}
 	bCrouchMaintainsBaseLocation = true; // in the air the engine would pull the feet up, and the eye jumps with them
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
@@ -131,6 +131,13 @@ void UPeakMovement::TickComponent(float DeltaTime, enum ELevelTick TickType, FAc
 void UPeakMovement::CalcVelocity(float DeltaTime, float Friction, bool bFluid, float BrakingDeceleration)
 {
 	Legs.Guard = bGuard;
+	Legs.Ready = bReady;
+	if (bOver)
+	{
+		Legs.Reset();
+		Velocity = OverVelocity;
+		return;
+	}
 	if (!bLegs || !IsMovingOnGround() || HasAnimRootMotion())
 	{
 		Legs.Reset();
@@ -146,6 +153,11 @@ void UPeakMovement::CalcVelocity(float DeltaTime, float Friction, bool bFluid, f
 	const Vec3 Next = Legs.Update({Velocity.X, Velocity.Y, 0.0}, {Wish.X, Wish.Y, 0.0}, GunKg, DeltaTime);
 	Velocity.X = Next.x;
 	Velocity.Y = Next.y;
+}
+
+bool UPeakMovement::CanCrouchInCurrentState() const
+{
+	return bOver || Super::CanCrouchInCurrentState(); // knees up on the way over a wall
 }
 
 // ---------------------------------------------------------------- birth
@@ -700,11 +712,12 @@ void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Conditi
 {
 	UpdateClimb(DeltaSeconds, Condition.Conscious);
 	const bool bLow = Condition.Conscious ? Intent.bCrouch || !Condition.CanStand : bIsCrouched; // a body falls from the posture it had
-	if (bLow && !bIsCrouched)
+	const bool bSmall = bLow || Hop.Tucked();
+	if (bSmall && !bIsCrouched)
 	{
 		Crouch();
 	}
-	else if (!bLow && bIsCrouched)
+	else if (!bSmall && bIsCrouched)
 	{
 		UnCrouch();
 	}
@@ -732,7 +745,7 @@ void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Conditi
 	if (bPlayer)
 	{
 		Speed = bLow ? Pace::Crouch : bSprinting ? Pace::Sprint * Pace::Load(GunKg) * Breath.Speed() : Pace::Jog;
-		Speed *= Pace::Direction(Intent.Move.X, Intent.Move.Y) * Motion.LandingSpeed();
+		Speed *= Pace::Direction(Intent.Move.X, Intent.Move.Y) * Motion.LandingSpeed() * Pace::OnSlope(Ride.Rise(), GetVelocity().Size2D());
 	}
 	else
 	{
@@ -749,6 +762,7 @@ void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Conditi
 		Walk->bLegs = bPlayer || Condition.Conscious;
 		Walk->bGuard = !bPlayer;
 		Walk->GunKg = GunKg;
+		Walk->bReady = bPlayer && (Intent.bAim || bLow);
 	}
 
 	if (Controller)
@@ -777,13 +791,103 @@ void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Conditi
 	}
 }
 
-void APeakCharacter::PushWalk()
+void APeakCharacter::PushWalk(double DeltaSeconds)
 {
 	const FVector2D Move = Intent.Move.GetClampedToMaxSize(1.0);
-	if (Vitals.Conscious() && !Move.IsNearlyZero())
+	const bool bMay = Vitals.Conscious() && !Move.IsNearlyZero();
+	const FRotator Facing(0.0, Controller ? GetControlRotation().Yaw : GetActorRotation().Yaw, 0.0);
+	FVector Way = bMay ? Facing.RotateVector(FVector(Move.X, Move.Y, 0.0)) : FVector::ZeroVector;
+	if (IsPlayerControlled())
 	{
-		const FRotator Facing(0.0, Controller ? GetControlRotation().Yaw : GetActorRotation().Yaw, 0.0);
-		AddMovementInput(Facing.RotateVector(FVector(Move.X, Move.Y, 0.0)));
+		WorkLeap(Way, DeltaSeconds);
+		// A shoulder that would catch on a door frame goes past it. Never while somebody works a corner.
+		const bool bFree = bMay && GetCharacterMovement()->IsMovingOnGround() && !bIsCrouched && !Intent.bAim && !Intent.bRound && Move.X > 0.5 && Move.Size() > 0.8
+			&& FMath::Abs(Lean.AngleDeg) < 6.0 && Corner.Holding() <= 0.0;
+		const FVector On = Way.GetSafeNormal2D(), Right(-On.Y, On.X, 0.0), Feet = BodyFrame().GetLocation();
+		const double Aside = Door.Update(GetVelocity().Size2D(), bFree, DeltaSeconds,
+			[&](double Beside, double Up, double Length) { return WayFree(Feet + Right * Beside + FVector(0.0, 0.0, Up), On, Length); });
+		Way += Right * (Aside / FMath::Max(static_cast<double>(GetCharacterMovement()->MaxWalkSpeed), 1.0));
+	}
+	if (bMay)
+	{
+		AddMovementInput(Way);
+	}
+}
+
+bool APeakCharacter::GroundUnder(double X, double Y, double From, double To, double& Z) const
+{
+	FHitResult Hit;
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(PeakGround), false, this);
+	if (!GetWorld()->LineTraceSingleByChannel(Hit, FVector(X, Y, From), FVector(X, Y, To), ECC_Pawn, Query))
+	{
+		return false;
+	}
+	Z = Hit.bStartPenetrating ? From : Hit.ImpactPoint.Z;
+	return true;
+}
+
+double APeakCharacter::WayFree(const FVector& From, const FVector& Direction, double Length) const
+{
+	FHitResult Hit;
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(PeakWay), false, this);
+	if (!GetWorld()->LineTraceSingleByChannel(Hit, From, From + Direction * Length, ECC_Pawn, Query))
+	{
+		return Length;
+	}
+	return Hit.bStartPenetrating ? 0.0 : static_cast<double>(Hit.Distance);
+}
+
+void APeakCharacter::WorkLeap(const FVector& Way, double DeltaSeconds)
+{
+	UPeakMovement* const Walk = Cast<UPeakMovement>(GetCharacterMovement());
+	if (!Walk || DeltaSeconds <= 0.0)
+	{
+		return;
+	}
+	const bool bPressed = bLeapNew;
+	bLeapNew = false;
+	LeapAsked = FMath::Max(LeapAsked - DeltaSeconds, 0.0);
+	const Vec3 Feet = Peak::ToCore(BodyFrame().GetLocation());
+	if (!Hop.Is())
+	{
+		const Function Able = Vitals.GetFunction();
+		const bool bGround = Walk->IsMovingOnGround();
+		LeapFloor = bGround ? Feet.z : LeapFloor;
+		const bool bAble = Able.Conscious && Able.CanStand && Able.Limp <= 0.3 && !Reaction.Shocked() && !Vitals.Treating() && !Outreach.Steers() && (bGround ? !bIsCrouched : Walk->IsFalling());
+		const bool bAsks = bGround ? LeapAsked > 0.0 || (ClamberTuning::ByItself && bSprinting) : !Way.IsNearlyZero();
+		Clamber::Answer Wall = Clamber::Answer::No;
+		if (bAble && bAsks)
+		{
+			Wall = Hop.Begin(Feet, Peak::ToCore(Walk->Velocity), Peak::ToCore(Way), bGround, LeapFloor,
+				[this](double X, double Y, double From, double To, double& Z) { return GroundUnder(X, Y, From, To, Z); },
+				[this](const Vec3& From, const Vec3& Direction, double Length) { return WayFree(Peak::ToUnreal(From), Peak::ToUnreal(Direction), Length); });
+		}
+		if (Wall == Clamber::Answer::No && bPressed)
+		{
+			Jump();
+		}
+		LeapAsked = Wall == Clamber::Answer::Soon ? LeapAsked : 0.0;
+		if (Wall != Clamber::Answer::Now)
+		{
+			return;
+		}
+		Walk->SetMovementMode(MOVE_Flying); // it still stops at whatever is in the way
+		Walk->bOver = true;
+	}
+	if (!Vitals.Conscious())
+	{
+		Hop.Stop();
+		Walk->bOver = false;
+		Walk->SetMovementMode(MOVE_Falling);
+		return;
+	}
+	Walk->OverVelocity = Peak::ToUnreal(Hop.Update(Feet, Peak::ToCore(Way), DeltaSeconds));
+	if (!Hop.Is())
+	{
+		// On top he stands, behind it he falls the rest of the way.
+		Walk->bOver = false;
+		Walk->Velocity = Walk->OverVelocity;
+		Walk->SetMovementMode(Hop.OnTop() ? MOVE_Walking : MOVE_Falling);
 	}
 }
 
@@ -938,6 +1042,16 @@ void APeakCharacter::UpdateMotion(double DeltaSeconds, const Function& Condition
 	In.CameraMotion = !Condition.Conscious ? 0.0 : IsPlayerControlled() ? PeakBody::CameraMotion.GetValueOnGameThread() : 1.0;
 	In.Outside = !IsPlayerControlled();
 	In.GunTrails = false;
+	if (IsPlayerControlled())
+	{
+		// The eye goes over stairs as the ground does, and not as the capsule is pushed up their steps.
+		Ride.Update(Peak::ToCore(Feet), In.Velocity, GetCharacterMovement()->IsMovingOnGround(), DeltaSeconds,
+			[this](double X, double Y, double From, double To, double& Z) { return GroundUnder(X, Y, From, To, Z); });
+		In.Rides = true;
+		In.Ride = Ride.Eye();
+		In.Rise = Ride.Rise();
+		In.Climbs = Hop.Is();
+	}
 	Motion.Update(In);
 
 	Pose.AimPitchDeg = Controller ? FRotator::NormalizeAxis(GetControlRotation().Pitch) : 0.0;
@@ -1882,13 +1996,22 @@ void APeakCharacter::Landed(const FHitResult& Hit)
 	{
 		Vitals.ApplyFall(FallCmS / 100.0);
 	}
-	Motion.Land(FallCmS);
+	Motion.Land(IsPlayerControlled() ? Motion.FallOfTheHead(FallCmS) : FallCmS);
 	const APeakGameMode* Game = APeakGameMode::Get(this);
 	if (Game && Game->Sound() && FallCmS > 120.0)
 	{
 		Game->Sound()->Land(BodyFrame().GetLocation(), FallCmS);
 	}
 	Super::Landed(Hit);
+}
+
+void APeakCharacter::OnJumped_Implementation()
+{
+	Super::OnJumped_Implementation();
+	if (IsPlayerControlled())
+	{
+		Motion.TakeOff(GetCharacterMovement()->JumpZVelocity);
+	}
 }
 
 // ---------------------------------------------------------------- actions
