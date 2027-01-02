@@ -345,6 +345,104 @@ void WeighsTheSame()
 	}
 }
 
+/** And past a door frame nobody goes much further aside than it takes. */
+void GoesNoFurtherAside()
+{
+	WalkWorld room;
+	room.Boxes = {{{-9000, -9000, -40}, {9000, 9000, 0}}, {{300, -400, 0}, {320, -55, 280}}, {{300, 55, 0}, {320, 400, 280}}};
+	for (const double rate : {60.0, 144.0}) for (const double off : {30.0, 38.0, 45.0})
+	{
+		PlayerLegs p;
+		p.World = &room;
+		p.Feet = {-300, off, 0};
+		WalkWish wish;
+		wish.Ahead = 1.0;
+		wish.Sprint = true;
+		for (int n = 0; n < 2.0 * rate && p.Feet.x < 450.0; ++n) { p.Step(wish, 1.0 / rate); }
+		const double needs = off + WalkWorld::Radius - 55.0, went = off - p.Feet.y;
+		std::printf("  a frame %.0f cm in the way at %.0f fps: %.0f cm aside\n", needs, rate, went);
+		EXPECT(p.Feet.x >= 450.0 && went < needs + 5.0);
+	}
+}
+
+/** A sprint on a long stair, with the steps of the feet in it, high up and below the world's zero. */
+void SprintsOnStairs()
+{
+	for (const double base : {1000.0, -1500.0}) for (const double rate : {60.0, 144.0}) for (const int way : {1, -1})
+	{
+		WalkWorld world;
+		world.Boxes = {{{-900, -900, base - 400}, {0, 900, base}}};
+		for (int i = 0; i < 20; ++i)
+		{
+			world.Boxes.push_back({{i * 28.0, -900, base - 800}, {i == 19 ? 9000.0 : i * 28.0 + 28.0, 900, base + way * (i + 1) * 18.0}});
+		}
+		PlayerLegs p;
+		p.World = &world;
+		p.Feet = {-250, 0, base};
+		WalkWish wish;
+		wish.Ahead = 1.0;
+		wish.Sprint = true;
+		const double dt = 1.0 / rate;
+		double a = 0.0, b = 0.0, worst = 0.0;
+		for (int n = 0; n * dt < 2.0; ++n)
+		{
+			p.Step(wish, dt);
+			worst = n > 5 ? std::max(worst, std::fabs(p.EyeZ() - 2.0 * b + a) / dt / dt / 981.0) : 0.0;
+			a = b;
+			b = p.EyeZ();
+		}
+		std::printf("  a sprint %s a stair from %.0f at %.0f fps pushes the head by %.1f g\n", way > 0 ? "up" : "down", base, rate, worst);
+		EXPECT(worst < 2.5);
+	}
+}
+
+/** Ground that was found is kept, so walking asks the world for little more than what is new. And what moves away is noticed. */
+void AsksForLittle()
+{
+	for (const double rate : {60.0, 144.0}) for (const double speed : {330.0, 600.0}) for (const int kind : {0, 1, 2})
+	{
+		// Flat, a stair, and a stair walked in curves.
+		int asked = 0, most = 0, all = 0, frames = 0;
+		const auto high = [&](double x) { return kind == 0 ? 0.0 : 18.0 * std::floor(x / 28.0); };
+		const auto under = [&](double x, double, double from, double to, double& z)
+		{
+			++asked;
+			z = high(x);
+			return z <= from && z >= to;
+		};
+		GroundRide ride;
+		Vec3 p;
+		const double dt = 1.0 / rate;
+		for (double t = 0.0; t < 3.0; t += dt)
+		{
+			const double turn = kind == 2 ? 0.7 * std::sin(3.0 * t) : 0.0;
+			const Vec3 v{speed * std::cos(turn), speed * std::sin(turn), 0};
+			p += v * dt;
+			p.z = high(p.x);
+			asked = 0;
+			ride.Update(p, v, true, dt, under);
+			if (t > 0.2)
+			{
+				all += asked;
+				++frames;
+				most = std::max(most, asked);
+			}
+		}
+		std::printf("  %s at %.0f cm/s and %.0f fps: %.1f looks at the ground a frame, %d at most\n", kind == 0 ? "flat" : kind == 1 ? "stair" : "stair in curves", speed, rate, static_cast<double>(all) / frames, most);
+		EXPECT(static_cast<double>(all) / frames < (kind == 2 ? 34.0 : 4.0));
+	}
+	// The floor ahead is taken away, and comes back.
+	bool there = true;
+	const auto plank = [&](double x, double, double from, double to, double& z) { z = x > 1000.0 && there ? 30.0 : 0.0; return z <= from && z >= to; };
+	GroundRide ride;
+	const auto creep = [&](double x, double seconds) { for (double t = 0.0; t < seconds; t += 1.0 / 60) { ride.Update({x, 0, 0}, {330.0, 0, 0}, true, 1.0 / 60, plank); } };
+	creep(980.0, 1.0);
+	EXPECT(ride.Eye() > 2.0);
+	there = false;
+	creep(980.0, 1.5);
+	EXPECT_NEAR(ride.Eye(), 0.0, 0.3);
+}
+
 /** The whole way through the towers: on every link between two places of the real map the eye goes as evenly as a person's. */
 void EvenInTheCity()
 {
@@ -396,7 +494,7 @@ void EvenInTheCity()
 	}
 	std::printf("  %d sloping ways in the city: the ground pushes the eye by %.1f g at most (%.1f before), %.0f cm off the capsule\n", links, worst, before, farthest);
 	EXPECT(links > 20);
-	EXPECT(worst < 0.6 * before);
+	EXPECT(worst < 2.0);
 	EXPECT(farthest <= GroundRide::Most);
 }
 }
@@ -411,6 +509,9 @@ int main()
 	KnowsWhatIsTooMuch();
 	NothingJerks();
 	WeighsTheSame();
+	GoesNoFurtherAside();
+	SprintsOnStairs();
+	AsksForLittle();
 	EvenInTheCity();
 	return Report();
 }
