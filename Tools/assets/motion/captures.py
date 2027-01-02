@@ -16,10 +16,11 @@ from scipy.ndimage import gaussian_filter1d
 from scipy.spatial.transform import Rotation
 
 import takes
-from takes import AXES, FLIP, IN_GAME, JOINTS, KINDS, MODEL, PLACE, RATE, RESTS, SIDES, Model, carried, follow, legs_of_the_game, mended, reach, smooth, upright
+from takes import AXES, FLIP, IN_GAME, JOINTS, KINDS, MODEL, PLACE, RATE, RESTS, SIDES, Model, carried, follow, legs_of_the_game, mended, reach, smooth, unit, upright
 
 LEG = .938 * 87.0  # of the soldier, thigh and shin
 CAPTURED, STEADY = 4096, 8192
+BENDS = 50         # degrees, as far as the toes of a boot bend
 SWINGS = .5        # so much is left of how the shoulders turn against the hips
 
 
@@ -55,6 +56,38 @@ def planted(balls, pace):
     return stands, out
 
 
+def flattened(turns, stands):
+    """The captures were laid on one skeleton, and the feet of some came out tilted. In every step there is a moment when the sole lies flat."""
+    count = len(stands)
+    for i, (side, _) in enumerate(SIDES):
+        # He rolls over toes that stay on the ground. Most captures know no toes: there the whole boot tips over as if it was of wood.
+        weight = np.maximum.reduce([np.zeros(count)] + [np.interp(np.arange(count), [a - 1, a, b, b + 4], [0, 1, 1, 0]) for a, b in runs_of(stands[:, i])])
+        weight = smooth(weight, .8)
+        for bone in (side + "_Foot", side + "_ToeBase"):
+            if bone not in turns:
+                continue
+            turn = turns[bone]
+            tilt = np.degrees(np.arcsin(np.clip(np.c_[smooth(turn[:, 2, 0], 1), smooth(turn[:, 2, 1], 1)], -1, 1)))
+            when, off = [], []
+            for a, b in runs_of(stands[:, i]):
+                if b - a < 3:
+                    continue
+                near = np.hypot(tilt[a:b, 0], tilt[a:b, 1])
+                flat = np.flatnonzero(near <= near.min() + 1.5)
+                when += [a + flat[0], a + flat[-1] + .01]
+                off += [tilt[a + flat[0]], tilt[a + flat[-1]]]
+            if not when:
+                continue
+            less = np.array([np.interp(np.arange(count), when, np.array(off)[:, axis]) for axis in range(2)]).T
+            less = np.clip(smooth(less, 1.5), -32, 32)
+            down = np.clip(less[:, 0] - tilt[:, 0], 0, 90)  # so far the heel is up
+            less[:, 0] -= weight * (down * np.exp(-down / 22) if bone.endswith("Foot") else np.minimum(down, BENDS))
+            way = unit(turn[:, :, 0] * [1, 1, 0])
+            across = np.cross([0, 0, 1], way)
+            # A turn about the axis across lowers the toes, one about the way ahead raises the left edge.
+            turns[bone] = (Rotation.from_rotvec(across * np.radians(less[:, :1])) * Rotation.from_rotvec(way * np.radians(-less[:, 1:]))).as_matrix() @ turn
+
+
 def clip(entry, model, folder, hold):
     theirs, places, _ = model.take(folder / f"{entry['take']}.npz", entry.get("from", 0), entry.get("to", 999), False)
     if entry.get("mirrored"):
@@ -88,6 +121,7 @@ def clip(entry, model, folder, hold):
     for side in () if armed else ("Left", "Right"):
         theirs[:, at[side + "Shoulder"]] = chest @ hold[side]
     turns = {name: theirs[:, at[joint]] @ model.offsets.get(name, np.eye(3)) for name, joint in MODEL.items()}
+    flattened(turns, stands)
     hips = middle - carried(turns["Hip"], (PLACE["L_Thigh"] + PLACE["R_Thigh"]) / 2 - PLACE["Hip"])
     body = follow(turns, hips)
     for i, (side, _) in enumerate(SIDES):

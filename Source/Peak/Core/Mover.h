@@ -260,6 +260,7 @@ private:
 		double Rests = 0.0; // so long it stands at least
 		bool Aimed = false; // it is nearly down and goes to this place
 		Vec3 Spot;
+		bool Strays = false; // it stood too far from where they had theirs, and first comes back there
 		double Stills = 60.0; // per second, how fast it comes to rest where it lands
 		bool Waits = false; // it would go, but the other one is in the air
 		Vec3 From, Flies, Pulls; // where it stood, and how fast it goes and is pulled now
@@ -306,7 +307,7 @@ private:
 	/** The fastest in cm/s that the model is asked to run. */
 	static constexpr double Brisk = 400.0;
 	/** As many as the model makes, see Bricks::Between, or he would have to go faster than he does. How many frames lie between how he is and what he is to reach. Hurrying up a stair he has to know sooner, standing one answer lasts long, and walking it has to last for a whole step. */
-	int Leads() const { return Steepens || Ducks ? 17 : Waiting ? 53 : Strolls ? 37 : 29; }
+	int Leads() const { return Steepens || Ducks || Halted ? 17 : Waiting ? 53 : Strolls ? 37 : 29; }
 	static constexpr int ByCapture = 3;
 	const Takes& Reel(int number) const { return number == ByCapture ? *Caught : number > 0 ? Reels[number - 1] : *All; }
 	/** Whether he moves as somebody did who was captured. */
@@ -427,7 +428,8 @@ private:
 		const bool nowhere = Length(wish.At[2]) < 8.0;
 		if (Model && Alone <= 0.0 && At >= 0.0)
 		{
-			Waiting = nowhere && std::fabs(wish.YawDeg[2]) < 12.0;
+			Waiting = nowhere && std::fabs(wish.YawDeg[2]) < 12.0 && !Real(); // who just came to a stop puts his feet right soon
+			Halted = nowhere && Real();
 			SearchMade(in, wish, news);
 			return;
 		}
@@ -481,11 +483,14 @@ private:
 		Halts = ran && back && speed > 220.0 && can; // he brakes first and turns after that
 		const bool stops = ran && (wants < 1.0 || Halts);
 		Sets = wants > 20.0 ? Sets + dt : 0.0; // a run too begins with a slow moment
+		// Nobody was captured stepping calmly to the side away from his gun hand.
+		const Vec3 goes = Yawed(wants > 20.0 ? in.Wants : in.Velocity, -Turned);
+		const bool aside = goes.y < (walked ? -.85 : -.75) * std::hypot(goes.x, goes.y) && std::hypot(goes.x, goes.y) > 15.0;
 		// Ready to shoot he walks as somebody who was captured with his hands on a rifle.
-		const bool walks = !runs && !stops && (wish.Needs & (Takes::Aimed | Takes::Wary)) != 0 && Caught->Has(Takes::Aimed) && std::max(speed, wants) < 260.0 && ((wants > 20.0 && Sets > .06) || walked);
+		const bool walks = !runs && !stops && (wish.Needs & (Takes::Aimed | Takes::Wary)) != 0 && Caught->Has(Takes::Aimed) && !aside && std::max(speed, wants) < 260.0 && ((wants > 20.0 && Sets > .06) || walked);
 		StoodFor = speed < 8.0 && wants < 1.0 ? StoodFor + dt : 0.0;
 		const bool turns = speed < 30.0 && wants < 1.0 && std::fabs(Wrap(in.FaceDeg - Turned)) > 20.0; // on the spot
-		if (!can || !(runs || stops || walks) || turns || StoodFor > .5)
+		if (!can || !(runs || stops || walks) || turns || StoodFor > (walked ? .05 : .5))
 		{
 			return false;
 		}
@@ -1363,7 +1368,8 @@ private:
 		foot.There = there;
 		const double yaw = in.YawDeg + turn.YawDeg();
 		foot.Fresh = false;
-		if (stands && !foot.Holds && (!Started || Length(Flat(foot.Goes)) < 320.0))
+		foot.Strays = foot.Strays && stands;
+		if (stands && !foot.Holds && (!Started || (Length(Flat(foot.Goes)) < 320.0 && (!foot.Strays || Length(Flat(foot.Shown - there)) < 12.0)))) // he first brings it to where they had it
 		{
 			foot.Holds = foot.Fresh = true;
 			// It comes to rest within the next few hundredths of a second, and not at once.
@@ -1380,6 +1386,7 @@ private:
 			if (Length(Flat(foot.At - there)) > 26.0)
 			{
 				foot.Holds = false; // he goes another way than they did
+				foot.Strays = true;
 				foot.Gap = foot.Shown + foot.Goes * dt - there;
 				foot.Joins = true;
 				shown = there + foot.Gap;
@@ -2306,7 +2313,7 @@ private:
 	enum { HipPlace = TakeJoints::Count, GunPlace, GunTurns, RestCount };
 	static constexpr double Sprinted = 385.0, Strolled = 130.0; // cm/s, as fast as they ran and walked in the captures
 	const Takes *All = nullptr, *Caught = nullptr;
-	bool Halts = false;
+	bool Halts = false, Halted = false;
 	double StoodFor = 0.0, Sets = 0.0; // so long he has stood still, in seconds
 	bool WasReal = false;
 	bool Started = false, Left = false, Changed = true;
