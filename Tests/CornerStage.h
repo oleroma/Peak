@@ -74,6 +74,7 @@ struct Carrier
 	CornerCarry Way;
 	MuzzleTip Tip;
 	NearDrawing Near;
+	StockPasses Passes;
 	LowReady Ready;
 	WeaponMotion Handling;
 	double Ads = 0.0, Lean = 0.0, Side = 13.0;
@@ -214,6 +215,9 @@ struct Carrier
 		Grip = eye + aside + canted.Turn(carry + turned.Turn(held.Origin - Vec3{Way.BackCm, 0, 0} - carry)) + Vec3{0, Handling.LoweredCm() * canted.Z.y, 0};
 		const auto held3 = [&](const Vec3& axis) { return canted.Turn(turned.Turn(dip.Turn(axis))); };
 		Gun = {Grip, held3(held.X), held3(held.Y), held3(held.Z)};
+		const auto seen = [&](const Vec3& v) { return Vec3{Dot(v, canted.X), Dot(v, canted.Y), Dot(v, canted.Z)}; };
+		Grip = Grip - Vec3{0, 0, 1} * Passes.Update(Id, {seen(Grip - eye), seen(Gun.X), seen(Gun.Y), seen(Gun.Z)}, Peek.Holding(), Peek.Settled() || top.Near(), Change > 0.0 && Change < 1.0, dt);
+		Gun.Origin = Grip;
 		Aside = aside.y;
 		Muzzle = Grip + canted.Turn(turned.Turn(dip.Turn(held.X * spec.MuzzleForwardCm)));
 		Near.Update(eye, Gun, spec.MuzzleForwardCm, elsewhere, dt, Around, Arms);

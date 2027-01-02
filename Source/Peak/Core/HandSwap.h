@@ -169,7 +169,8 @@ public:
 		{
 			AtEdge = BlindHand == 0 ? -in.Corner : in.Corner;
 		}
-		else if (SinceEdge > HomeSeconds)
+		// Who pulls the gun back in changes at once, or it would cross the picture on its way to the far shoulder.
+		else if (SinceEdge > HomeSeconds || (in.Peek != 0 && AtEdge == -in.Peek && !in.Round && !in.Aiming && !in.Trigger))
 		{
 			// Never with the head out: either shoulder is good for that, and a change would cost the shot.
 			AtEdge = 0;

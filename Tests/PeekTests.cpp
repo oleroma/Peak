@@ -852,7 +852,7 @@ void LoweredGunIsSeen()
 void TheStockStaysOutOfTheView()
 {
 	constexpr int Across = 64, Down = 36; // of it
-	double most = 0.0;
+	double most = 0.0, round = 0.0;
 	for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::M870}) for (const int side : {1, -1})
 	{
 		const WeaponModels::GunModel model = MakeGunModel(id);
@@ -861,11 +861,13 @@ void TheStockStaysOutOfTheView()
 		c.Id = id;
 		c.Around = Wall(12.0 * side, side);
 		// Out, aim, back with the aim held, and out and back quickly.
-		struct Act { double Until, Roll, Speed; bool Aims; };
-		double t = 0.0, worst = 0.0;
-		for (const Act& act : {Act{1.0, 0, 80, false}, Act{1.8, 24, 80, false}, Act{2.6, 24, 80, true}, Act{3.4, 0, 80, true}, Act{4.0, 24, 250, true}, Act{4.6, 0, 250, true}}) for (; t < act.Until; t += 1.0 / 120)
+		struct Act { double Until, Roll, Speed; bool Aims, Round = false; };
+		double t = 0.0, worst = 0.0, turning = 0.0;
+		for (const Act& act : {Act{1.0, 0, 80, false}, Act{1.8, 24, 80, false}, Act{2.6, 24, 80, true}, Act{3.4, 0, 80, true}, Act{4.0, 24, 250, true}, Act{4.6, 0, 250, true},
+			Act{5.6, 0, 80, false, true}, Act{6.6, 0, 80, false}, Act{7.6, 0, 80, false, true}, Act{8.4, 24, 80, true, true}, Act{9.4, 24, 80, false, true}, Act{10.4, 0, 80, false}}) for (; t < act.Until; t += 1.0 / 120)
 		{
 			c.Aiming = act.Aims;
+			c.Button = act.Round;
 			c.Roll = MoveTowards(c.Roll, act.Roll * side, act.Speed / 120);
 			c.Step(1.0 / 120);
 			const ShapeFrame look = TurnedFrame({}, {0, 0, c.Lean});
@@ -897,12 +899,13 @@ void TheStockStaysOutOfTheView()
 			}
 			int count = 0;
 			for (const auto& row : covered) for (const bool one : row) { count += one; }
-			worst = std::max(worst, 100.0 * count / (Across * Down));
+			(act.Round || t > 5.6 ? turning : worst) = std::max(act.Round || t > 5.6 ? turning : worst, 100.0 * count / (Across * Down));
 		}
 		most = std::max(most, worst);
+		round = std::max(round, turning);
 	}
-	std::printf("  on its way up and down the gun covers at most %.1f %% of the picture close to the eye, above its lower third\n", most);
-	EXPECT(most < 5.0);
+	std::printf("  on its way up and down the gun covers at most %.1f %% of the picture close to the eye, above its lower third, round a corner and back %.1f\n", most, round);
+	EXPECT(most < 5.0 && round < 5.0);
 }
 
 /** Leaning from an open edge towards the wall beside it: the gun is raised and levelled as a carried weight, and never in the wall. */

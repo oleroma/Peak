@@ -1429,6 +1429,13 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 		Offset = Peak::ToUnreal(Carry) + Turned.RotateVector(Offset - Peak::ToUnreal(Carry));
 		const FVector Plumb = Frame.GetUnitAxis(EAxis::Y) * (Handling.LoweredCm() * (Canted.GetUpVector() | Frame.GetUnitAxis(EAxis::Y)));
 		WeaponRoot->SetWorldLocationAndRotation(Eye + GunAside + Plumb + Hold.RotateVector(Offset), Hold * Turned * Carried.Quaternion() * InView.GetRotation());
+		if (IsPlayerControlled())
+		{
+			const FTransform Seen = WeaponRoot->GetComponentTransform().GetRelativeTransform(FTransform(Canted, Eye));
+			const ShapeFrame InSight{Peak::ToCore(Seen.GetLocation()), Peak::ToCore(Seen.GetUnitAxis(EAxis::X)), Peak::ToCore(Seen.GetUnitAxis(EAxis::Y)), Peak::ToCore(Seen.GetUnitAxis(EAxis::Z))};
+			const double Under = Passes.Update(ShownGun, InSight, Corner.Holding(), Corner.Settled() || Top.Near(), Swap.Changing(), DeltaSeconds);
+			WeaponRoot->AddWorldOffset(Frame.GetUnitAxis(EAxis::Z) * -Under); // straight down, or a lean would take it into the wall
+		}
 		if (Across.Share() > 0.0 || (!IsPlayerControlled() && Condition.Conscious))
 		{
 			const FTransform Raised = WeaponRoot->GetComponentTransform().GetRelativeTransform(Frame);
