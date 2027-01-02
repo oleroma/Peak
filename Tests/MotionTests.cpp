@@ -200,19 +200,6 @@ static void TestAutoSprint()
 	shaky.Forward = .8;
 	shaky.Right = .4;
 	EXPECT(runsAfter(legs, shaky, 1.0));
-	// Whoever leans out of cover does not run off with the gun down.
-	{
-		AutoSprintInput out = all;
-		out.LeanDeg = 15.0;
-		AutoSprinter peeks;
-		EXPECT(!runsAfter(peeks, out, 1.0));
-		out.LeanDeg = 5.0;
-		EXPECT(runsAfter(peeks, out, .1));
-		out.LeanDeg = -15.0;
-		EXPECT(runsAfter(peeks, out, .1)); // a pad is never held quite level
-		out.LeanDeg = -20.0;
-		EXPECT(!peeks.Update(out, 1.0 / 144));
-	}
 	// Each of these ends it in the same frame.
 	for (int what = 0; what < 4; ++what)
 	{

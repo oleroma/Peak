@@ -208,7 +208,6 @@ struct AutoSprintInput
 	double Forward = 0.0, Right = 0.0; // the stick, 1 all the way
 	bool Busy = false;   // aims, fires, holds the button for round a corner, reloads, treats a wound
 	bool Low = false;    // crouched
-	double LeanDeg = 0.0; // whoever leans looks round something, with the gun up
 };
 
 /** Runs whenever the stick is all the way forwards, without a button. The hands' work goes first. */
@@ -219,8 +218,7 @@ public:
 
 	bool Update(const AutoSprintInput& in, double dt)
 	{
-		const bool looks = std::fabs(in.LeanDeg) > (Runs ? 18.0 : 9.0);
-		const bool forwards = !looks && std::hypot(in.Forward, in.Right) > (Runs ? .75 : .9) && in.Forward > .7 && std::fabs(in.Right) < (Runs ? .9 : .65) * in.Forward;
+		const bool forwards = std::hypot(in.Forward, in.Right) > (Runs ? .75 : .9) && in.Forward > .7 && std::fabs(in.Right) < (Runs ? .9 : .65) * in.Forward;
 		Quiet = in.Busy ? 0.0 : Quiet + dt;
 		Pushed = forwards && !in.Busy && !in.Low ? Pushed + dt : 0.0;
 		Runs = Pace::AutoSprint && Pushed > 0.0 && (Runs || (Pushed >= After && Quiet >= AfterBusy));
