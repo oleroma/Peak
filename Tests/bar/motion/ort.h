@@ -12,3 +12,7 @@ struct Brain { Ort::Env env{ORT_LOGGING_LEVEL_ERROR,"m"}; Ort::SessionOptions o;
 struct Queue final : PeakCore::BrickEngine { Brain&b; int delay,left=0,last=0; std::shared_ptr<PeakCore::BrickAnswer> a; Queue(Brain&x,int d):b(x),delay(d){}
  int Ask(const PeakCore::BrickAsk&q)override{ a=std::make_shared<PeakCore::BrickAnswer>(); b.solve(q,*a); left=delay; return ++last; }
  std::shared_ptr<const PeakCore::BrickAnswer> Answered(int n)override{ return n==last&&a&&--left<=0?std::exchange(a,nullptr):nullptr; } void Forget(int)override{a=nullptr;} };
+
+/** env CAP: the file with captured movement of real people, for versions that can use one. */
+#include <cstdlib>
+template<class G> void LearnFrom(G& g){ if constexpr(requires(const PeakCore::Takes*t){ g.Learn(t); }){ static PeakCore::Takes c; static bool read=false; const char*n=std::getenv("CAP"); if(!n)return; if(!read){ std::ifstream f(n,std::ios::binary); std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)),{}); if(!c.Read(b.data(),b.size())){ std::puts("bad captures"); std::exit(1); } read=true; } g.Learn(&c); } else if(std::getenv("CAP")){ std::puts("this version learns nothing"); std::exit(1); } }
