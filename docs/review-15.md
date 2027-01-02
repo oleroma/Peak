@@ -1,0 +1,48 @@
+# Review 15: movement, peeking and the gun at corners (7afab3b2, 2 January 2027)
+
+Measured in the cloud with the game's own code (Guard.h, CornerStage.h, Motion.h) and NVIDIA's real model (fp32, on the processor). Not seen in Unreal,
+not played. Tools: Tests/bar/motion, build with build.sh. Model: mmm_v6_soma_fp32.onnx from github.com/NVlabs/motionbricks.
+60 frames a second; every move with the model's answer 3, 5, 7 and 9 frames late. "Takes only" is the same game without the model.
+
+Words: *slip* is how far the ball of a foot travels while it is down. *Jolt* is how much a joint's way changes from one frame to the next,
+in cm per frame, per frame.
+
+## Invaders on flat ground
+| | now | takes only | pass |
+|---|---|---|---|
+| run: slip a step, middle / worst | 9 / 16 cm | 4 / 18 | 3 / 7 |
+| run and turn back: worst jolt | 15 cm (ball, 3.97 s) | 17 | 7 |
+| run round a corner: worst jolt | 11.5 cm (ankle, 3.67 s) | 10 | 7 |
+| walk and stop: a foot glides after he stands | 57 cm (5.5 to 5.7 s) | 16 | a lifted step (over 5 cm) or under 4 cm |
+| turn 180 standing | both feet 3 cm over the floor for .5 s, ball glides 64 cm | glides too | one foot always down, the other lifts over 5 cm |
+
+Aimed steps are good: slip 1 to 2 cm in the middle. Peeking in place is good: feet 0 cm, no jolts.
+
+## Invaders on stairs and walls
+| | now | takes only | pass |
+|---|---|---|---|
+| run up: worst jolt | 34 cm (knee, 1.82 to 1.87 s, 23 m/s) | 10 | 8, knee under 10 m/s |
+| run down: worst jolt | 23 cm (knee, 1.73 s) | 8 | 8 |
+| walk up / down: worst jolt | 13 / 15 cm (knee) | 5 / 6 | 5 |
+| low wall from 190 cm and nearer | knee jolt up to 60 cm, 11 cm inside the wall | | 10, and 2 cm inside |
+| low wall from 230 to 340 cm | 10 to 21 cm, up to 5 cm inside | | 10, and 2 cm inside |
+
+## The player
+| | now | pass |
+|---|---|---|
+| strafe from standing to 90 % | 167 ms | good |
+| strafe stop | 217 ms, 20 cm | good |
+| change of side to 90 % | 283 ms | good |
+| sprint, then aim or crouch, until down to that pace | 435 ms, 165 to 177 cm | a wish of feel, see the thread |
+| crouch begins with | over 5 g at 60 fps, 7 g at 144 | under 1.5 g down, still within 350 ms |
+| every step kicks the eye in one frame | 2.3 g at 60 fps, 7.3 g at 144 (sprint) | the same at any rate, under 2.5 g |
+| sprint on stairs, eye, without the steps' kick | 3 to 5 g | under 2 g |
+
+## The gun at corners
+| | now | pass |
+|---|---|---|
+| ready after the eye is past the edge | 17 to 117 ms, aiming | good |
+| edge with a trembling lean | no flapping | good |
+| coming back behind a post while aiming | barrel 8 to 12 cm in the post, 19 at its side | 1 cm |
+| sights beside the eye with a free view | 8 to 20 cm in up to 22 of 395 places | 2 cm |
+| gun turns | 1081 degrees a second going down, 18 a frame | under 700, and no frame over 10 |
