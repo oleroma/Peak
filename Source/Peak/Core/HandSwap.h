@@ -22,11 +22,13 @@ constexpr double RestingDegPerSec = 60.0;
 constexpr double HomeSeconds = .6;      // and away from the edge the gun waits this long before it goes back
 constexpr double GuardHomeSeconds = 1.5; // the same for a guard, who often comes back for another look
 constexpr double PeekLeanDeg = 4.0;     // towards an edge: that is a look out
-constexpr double PeekWithinCm = 30.0;   // and who stands this close behind an edge will look out there
-constexpr double PeekRestSeconds = .2;  // but not who only passes
+constexpr double PeekWithinCm = 45.0;   // and who stands this close behind an edge will look out there
+constexpr double PeekRestSeconds = .1;  // but not who only passes
+constexpr double PeekAhead = .15;       // a lean is seen coming by so many seconds
 constexpr double PeekHurry = 1.25;      // the hands know what is coming
+constexpr double PeekRush = 1.7;        // and with the aim held or the trigger pulled there is no time to lose
 constexpr double PeekHomeSeconds = 1.5; // away from all edges the gun goes back to the own hand
-constexpr double Firm = .12;            // of the change, at both ends: the trigger finger is there
+constexpr double Firm = .24, FirmAgain = .12; // of the change, at its start and its end: a trigger finger is there
 }
 
 // ---------------------------------------------------------------- the mirror
@@ -116,7 +118,12 @@ public:
 	{
 		using namespace HandTuning;
 		const double past = edgeSide * (eyeY - edgeY);
-		const bool leans = edgeSide != 0 && leanDeg * edgeSide > PeekLeanDeg;
+		const double rate = dt > 0.0 ? Clamp((leanDeg - Was) / dt, -300.0, 300.0) : 0.0;
+		Was = leanDeg;
+		Rate += (rate - Rate) * (1.0 - std::exp(-30.0 * dt));
+		// On the way to an edge the hands begin before the lean is there.
+		const double soon = std::fabs(Rate) > 30.0 ? leanDeg + Rate * PeekAhead : leanDeg;
+		const bool leans = edgeSide != 0 && std::max(leanDeg * edgeSide, soon * edgeSide) > PeekLeanDeg && soon * edgeSide > -PeekLeanDeg;
 		const bool waits = edgeSide != 0 && std::fabs(leanDeg) <= PeekLeanDeg && past < 0.0 && past > -PeekWithinCm && speedCmS < 60.0;
 		Rests = waits && edgeSide == Before ? Rests + dt : 0.0;
 		Before = edgeSide;
@@ -127,7 +134,7 @@ public:
 
 private:
 	int Side = 0, Before = 0;
-	double Rests = 0.0, Since = 10.0;
+	double Rests = 0.0, Since = 10.0, Was = 0.0, Rate = 0.0;
 };
 
 class HandSwap
@@ -162,7 +169,8 @@ public:
 		{
 			AtEdge = BlindHand == 0 ? -in.Corner : in.Corner;
 		}
-		else if (SinceEdge > HomeSeconds)
+		// Who pulls the gun back in changes at once, or it would cross the picture on its way to the far shoulder.
+		else if (SinceEdge > HomeSeconds || (in.Peek != 0 && AtEdge == -in.Peek && !in.Round && !in.Aiming && !in.Trigger))
 		{
 			// Never with the head out: either shoulder is good for that, and a change would cost the shot.
 			AtEdge = 0;
@@ -179,7 +187,13 @@ public:
 		{
 			Goal = Wanted;
 		}
-		At = MoveTowards(At, Goal > 0 ? 0.0 : 1.0, dt * (natural != 0 && AtEdge == 0 && !ByHand && in.Asked == 0 ? PeekHurry : 1.0) * std::max(in.Handling, .2) / Seconds(in.Gun));
+		const bool follows = natural != 0 && AtEdge == 0 && !ByHand && in.Asked == 0;
+		// Who is firing goes on from the shoulder that has the gun, and changes when that is over.
+		if (follows && in.Trigger && (Goal > 0 ? At >= 1.0 - FirmAgain : At <= Firm))
+		{
+			return;
+		}
+		At = MoveTowards(At, Goal > 0 ? 0.0 : 1.0, dt * (!follows ? (in.Round && !ByHand ? PeekHurry : 1.0) : in.Aiming || in.Trigger ? PeekRush : PeekHurry) * std::max(in.Handling, .2) / Seconds(in.Gun));
 	}
 
 	/** Whoever starts anew, has the gun in the right hand. */
@@ -199,7 +213,7 @@ public:
 	bool LeftHanded() const { return At > .5; }
 	bool Changing() const { return At > 0.0 && At < 1.0; }
 	/** A finger is on the trigger and the stock is where it belongs. */
-	bool CanFire() const { return At <= HandTuning::Firm || At >= 1.0 - HandTuning::Firm; }
+	bool CanFire() const { return At <= HandTuning::Firm || At >= 1.0 - HandTuning::FirmAgain; }
 	/** The gun is in the hand for a look out to this side and stays there. */
 	bool ReadyFor(int side) const { return CanFire() && LeftHanded() == (side < 0) && Goal == (side < 0 ? -1 : 1); }
 
@@ -243,7 +257,7 @@ private:
 	double Since = 10.0;
 };
 
-/** A gun held by a right-handed person, in any frame whose y is to the right, on its way to the other shoulder. Quiet 1 is for one that lies on an edge. */
+/** A gun held by a right-handed person, in any frame whose y is to the right, on its way to the other shoulder. Quiet 1 is for one that lies on an edge, or that somebody is aiming with. */
 inline ShapeFrame CarriedOver(const ShapeFrame& right, WeaponId id, double change, double quiet = 0.0)
 {
 	const double c = HandSwap::Crossed(change);
@@ -254,7 +268,10 @@ inline ShapeFrame CarriedOver(const ShapeFrame& right, WeaponId id, double chang
 	// Close to the body and with the muzzle up, as it is handed over.
 	const bool pistol = id == WeaponId::Glock17;
 	const double bump = 16.0 * c * c * (1.0 - c) * (1.0 - c) * (1.0 - .75 * quiet);
-	return BodyShapes::Mix(right, Mirrored(right), c).Inside(TurnedFrame(Vec3{pistol ? -9.0 : -4.0, 0, pistol ? -1.0 : -2.5} * bump, {(pistol ? 10.0 : 13.0) * bump, 0, 0}));
+	ShapeFrame out = BodyShapes::Mix(right, Mirrored(right), c).Inside(TurnedFrame(Vec3{pistol ? -9.0 : -4.0, 0, pistol ? -1.0 : -2.5} * bump, {(pistol ? 10.0 : 13.0) * bump, 0, 0}));
+	// A lowered one passes under the picture, or its stock would come between the eye and everything else.
+	out.Origin.z -= StockInView(id, out) * Ramp(-out.X.z, .1, .3) * std::min(8.0 * c * (1.0 - c), 1.0);
+	return out;
 }
 
 // ---------------------------------------------------------------- the body
@@ -267,6 +284,17 @@ struct HeldBody
 	GunHold Holds[2];
 	double Change = 0.0;
 };
+
+/** Both sides of the sleeves, which may meet a wall, for NearDrawing. */
+inline std::vector<Vec3> ArmsOf(const BodyBones& bones)
+{
+	std::vector<Vec3> out;
+	for (int i = 0; i < 2; ++i)
+	{
+		for (const double t : {0.0, .5, .8, 1.0}) for (const double side : {-5.0, 5.0}) { out.push_back(bones.Elbow[i] + (bones.Wrist[i] - bones.Elbow[i]) * t + Vec3{0, side, 0}); }
+	}
+	return out;
+}
 
 /** HoldGun and PlaceBody for hands that may be changing. The gun is where it really is, and hold.Left is the hand in front as somebody right-handed has it. */
 inline HeldBody HoldEitherWay(BodyPose& pose, const GunHold& hold, double change)

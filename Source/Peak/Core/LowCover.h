@@ -137,6 +137,8 @@ public:
 		}
 		Was = in.Wanted;
 		LettingGo = !in.Wanted && Rest > 0.0;
+		// On its way to the eye or to the hip a gun sinks a little, and it is still over the top.
+		Spare = Rest <= 0.0 ? 0.0 : MoveTowards(Spare, LettingGo ? SpareCm : 0.0, 110.0 * dt);
 		if (LettingGo)
 		{
 			const double pitch = in.ViewPitchDeg * DegToRad, reach = in.GunForwardCm + GetWeapon(in.Gun).MuzzleForwardCm + 4.0;
@@ -180,11 +182,13 @@ public:
 			return {};
 		}
 		const double back = Clamp(grip.x + MagazineAhead(id) + 1.0 - Top.Ahead, 0.0, CoverTuning::MostBack);
-		return Vec3{-back, 0.0, Top.Height + CoverTuning::HandRoom + Past - grip.z} * Share();
+		return Vec3{-back, 0.0, Top.Height + CoverTuning::HandRoom + Past + Spare - grip.z} * Share();
 	}
 
 private:
 	CoverTop Top;
+	static constexpr double SpareCm = 3.5;
+	double Spare = 0.0;
 	double Goal = 0.0, Duck = 0.0, Rest = 0.0, Past = 0.0, Home = 1e6;
 	bool Was = false, LettingGo = false;
 };

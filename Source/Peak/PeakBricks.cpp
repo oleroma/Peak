@@ -75,7 +75,7 @@ void FPeakBricks::Stop()
 
 bool FPeakBricks::Choose()
 {
-	// -PeakBricks=cpu, gpu or off. DirectML refused the model on both cards that were tried, so the processor does it.
+	// -PeakBricks=cpu, large (the processor too, with the large file), gpu or off. DirectML refused the model on both cards that were tried, so the processor does it.
 	FString Wish = TEXT("cpu");
 	FParse::Value(FCommandLine::Get(), TEXT("PeakBricks="), Wish);
 	if (Wish == TEXT("off"))
@@ -84,18 +84,21 @@ bool FPeakBricks::Choose()
 	}
 	const FString Folder = FPaths::ProjectContentDir() / TEXT("Motion/MotionBricks");
 	const FString Small = Folder / TEXT("mmm_v6_soma_fp16.onnx"), Large = Folder / TEXT("mmm_v6_soma_fp32.onnx");
+	// The same with most matrices in 8 bits (Tools/motionbricks/make_small.py), which takes a processor less than half as long.
+	const FString Quick = Folder / TEXT("mmm_v6_soma_int8.onnx");
+	const bool bQuick = Wish != TEXT("large") && FPaths::FileExists(Quick);
 	const bool bSmall = FPaths::FileExists(Small), bLarge = FPaths::FileExists(Large);
 	Card = UE::NNE::GetRuntime<INNERuntimeGPU>(TEXT("NNERuntimeORTDml"));
 	Processor = UE::NNE::GetRuntime<INNERuntimeCPU>(TEXT("NNERuntimeORTCpu"));
 	bCard = Wish == TEXT("gpu") && Card.IsValid() && (bSmall || bLarge);
 	// On a processor the small one is slow or wrong.
-	if (!bCard && !(Processor.IsValid() && bLarge))
+	if (!bCard && !(Processor.IsValid() && (bQuick || bLarge)))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Peak: MotionBricks is off. In %s: small model %d, large model %d. Runtimes: card %d, processor %d."), *Folder, bSmall, bLarge,
+		UE_LOG(LogTemp, Warning, TEXT("Peak: MotionBricks is off. In %s: quick model %d, small model %d, large model %d. Runtimes: card %d, processor %d."), *Folder, bQuick, bSmall, bLarge,
 			Card.IsValid(), Processor.IsValid());
 		return false;
 	}
-	File = bCard && bSmall ? Small : Large;
+	File = bCard ? (bSmall ? Small : Large) : bQuick ? Quick : Large;
 	return true;
 }
 
@@ -121,7 +124,7 @@ void FPeakBricks::Read()
 			Self->Data = NewObject<UNNEModelData>(GetTransientPackage());
 			Self->Data->AddToRoot();
 			Self->Data->Init(TEXT("onnx"), TConstArrayView64<uint8>(Bytes->GetData(), Bytes->Num()), TMap<FString, TConstArrayView64<uint8>>());
-			Self->Thread = FRunnableThread::Create(Self, TEXT("PeakBricks"), 0, TPri_Normal);
+			Self->Thread = FRunnableThread::Create(Self, TEXT("PeakBricks"), 0, TPri_BelowNormal); // a movement may come a little later, a frame may not
 		});
 	});
 }
@@ -183,8 +186,8 @@ uint32 FPeakBricks::Run()
 		UE_LOG(LogTemp, Warning, TEXT("Peak: MotionBricks is off, the %s can't run %s."), bCard ? TEXT("graphics card") : TEXT("processor"), *File);
 		return 1;
 	}
-	UE_LOG(LogTemp, Display, TEXT("Peak: MotionBricks is ready on the %s after %.1f s."), bCard ? TEXT("graphics card") : TEXT("processor"),
-		FPlatformTime::Seconds() - Began);
+	UE_LOG(LogTemp, Display, TEXT("Peak: MotionBricks is ready on the %s after %.1f s with %s."), bCard ? TEXT("graphics card") : TEXT("processor"),
+		FPlatformTime::Seconds() - Began, *FPaths::GetCleanFilename(File));
 	bReady = true;
 	int Solved = 0;
 	double Took = 0.0, Longest = 0.0;

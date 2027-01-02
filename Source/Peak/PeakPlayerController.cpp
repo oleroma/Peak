@@ -1465,7 +1465,7 @@ void APeakPlayerController::Act(APeakCharacter& Body, const FPeakFrameInput& Inp
 	}
 	if (bJump && Body.Body().GetFunction().CanStand)
 	{
-		Body.Jump();
+		Body.Leap();
 	}
 }
 
