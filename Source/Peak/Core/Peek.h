@@ -7,6 +7,8 @@
 // Body frame as in Lean.h: origin between the feet, x forward, y right, z up, centimetres.
 #pragma once
 
+#include <vector>
+
 #include "Lean.h"
 #include "Shapes.h"
 
@@ -320,6 +322,11 @@ public:
 		}
 		Touched = Armed && Rest > 0.6;
 		Armed = !Touched && (Armed || Rest < 0.1);
+		// Who goes back behind an edge that they aimed past leaves the gun there. Without this the head takes it into the wall first.
+		Close = Rest <= 0.0 ? out > -GunHalfWidth - 2.0 : Close;
+		Keeps = MoveTowards(Keeps, Close && Rest > 0.0 && !LettingGo ? 1.0 : 0.0, dt / .025);
+		Spare = Rest <= 0.0 ? 0.0 : MoveTowards(Spare, LettingGo ? 2.0 : 0.0, 40.0 * dt);
+		Hangs = height * std::sin(std::max((in.LeanDeg + Cant) * Edge.Side, 0.0) * DegToRad);
 		if (Rest <= 0.0)
 		{
 			Edge = {};
@@ -344,7 +351,8 @@ public:
 		// has come round and carries it.
 		const double off = RestLine() - gunY;
 		const double hold = Smooth(Rest) * (off * Edge.Side > 0.0 ? 1.0 : Ahead());
-		return Clamp(off * hold, -PeekTuning::RoundReachCm - 12.0, PeekTuning::RoundReachCm + 12.0);
+		const double bare = std::max((off * Edge.Side - PeekTuning::GunHalfWidth + PeekTuning::BarrelHalfWidth + Hangs + Spare) * std::max(Keeps, Smooth(Rest)), 0.0); // the least that the barrel needs
+		return Clamp(bare > 0.0 ? Edge.Side * std::max(off * hold * Edge.Side, bare) : off * hold, -PeekTuning::RoundReachCm - 14.0, PeekTuning::RoundReachCm + 14.0);
 	}
 
 	/** 0 free, 1 the gun lies on something: an edge beside it or a sill below. */
@@ -371,6 +379,8 @@ public:
 	double AimLimit() const { return Edge.Side != 0 && Rest > 0.0 ? PeekTuning::AimBehindEdge : 1.0; }
 	/** 1 with the gun held at an edge, whether the head is behind it or not. */
 	double Holding() const { return Smooth(Rest); }
+	/** The gun is still at the edge or near it, and nothing keeps it there any more. */
+	bool ComesBack() const { return LettingGo; }
 	/** Lies at the edge and stays: whatever is still in front of it there, it is only drawn back from. */
 	bool Settled() const { return Edge.Side != 0 && Rest >= 1.0 && !LettingGo; }
 	/** The room to hold the gun short for, given what is free ahead of it where it is now. */
@@ -449,6 +459,10 @@ private:
 	double Cant = 0.0;
 	double Out = 0.0; // the eye past the gun's line; negative is behind cover
 	double Below = 0.0;
+	double Keeps = 0.0;    // 1 while the gun stays at the edge that the head leaves
+	double Spare = 0.0;    // more room for a gun that turns down there
+	double Hangs = 0.0;    // the barrel under the sights, towards the wall
+	bool Close = false;
 	double HomeRoom = 1e6; // ahead of the gun where it goes back to
 	bool LettingGo = false;
 	bool Still = true, Reachable = false;
@@ -544,35 +558,44 @@ private:
 class NearDrawing
 {
 public:
-	static constexpr double Least = .12, MarginCm = 1.5;
+	static constexpr double Least = .12, MarginCm = 1.5, SleeveCm = 5.0;
 
-	/** The gun as it is held, x along the barrel and z up, in the measure that trace takes. Elsewhere is 1 with the gun out at an edge or over low cover: there it is really where it is. */
+	/** The gun as it is held, x along the barrel and z up, in the measure that trace takes. Out is 1 with the gun out at an edge or over low cover, where it is drawn as it really is, until it comes back. Arms are points at their sides, as they were a frame ago. */
 	template <typename TraceFunction>
-	void Update(const Vec3& eye, const ShapeFrame& gun, double muzzleCm, double elsewhere, double dt, TraceFunction&& trace)
+	void Update(const Vec3& eye, const ShapeFrame& gun, double muzzleCm, double out, bool comesBack, double dt, TraceFunction&& trace, const std::vector<Vec3>& arms = {})
 	{
 		// Round the muzzle, round the hand on the handguard, the sights, and the grip with the other hand.
 		const Vec3 points[] = {{muzzleCm + 1.0, 2, 0}, {muzzleCm + 1.0, -2, 0}, {muzzleCm + 1.0, 0, 3}, {muzzleCm + 1.0, 0, -3},
-			{muzzleCm * .6, 5, -2}, {muzzleCm * .6, -5, -2}, {muzzleCm * .6, 0, -7}, {muzzleCm * .6, 0, 6}, {0, 5, -3}, {0, -5, -3}};
+			{muzzleCm * .6, 5, -2}, {muzzleCm * .6, -5, -2}, {muzzleCm * .6, 0, -7}, {muzzleCm * .6, 0, 6}, {muzzleCm * .9, 0, -2}, {muzzleCm * .75, 0, -2}, {muzzleCm * .45, 0, -3}, {muzzleCm * .3, 0, -5}, {muzzleCm * .15, 0, -4}, {0, 5, -3}, {0, -5, -3}};
 		double fits = 1.0;
-		for (const Vec3& point : points)
+		const auto fit = [&](const Vec3& point, double margin)
 		{
-			const Vec3 way = gun.Point(point) - eye;
+			const Vec3 way = point - eye;
 			const double far = Length(way);
-			if (far > MarginCm)
+			if (far > margin)
 			{
-				fits = std::min(fits, (trace(eye, way * (1.0 / far), far + MarginCm) - MarginCm) / far);
+				fits = std::min(fits, (trace(eye, way * (1.0 / far), far + margin) - MarginCm) / (far + margin - MarginCm));
 			}
-		}
+		};
+		for (const Vec3& point : points) { fit(gun.Point(point), MarginCm); }
+		for (const Vec3& point : arms) { fit(point, SleeveCm); }
 		// Nobody can see it change, so it is right in the very frame. It grows back in its own time, for its shadow.
 		Fits = std::min(fits, MoveTowards(Fits, 1.0, 4.0 * dt));
-		Now = Lerp(Clamp(Fits, Least, 1.0), 1.0, elsewhere);
+		// Between the two places is the wall. So it is drawn at one or at the other: on the way out at its own as soon as the
+		// whole barrel is past the wall, and on the way back until the barrel would meet it.
+		const auto clear = [&](const Vec3& from) { return trace(gun.Point(from), gun.X, muzzleCm + 3.0) >= muzzleCm + 3.0; };
+		const bool stays = out >= 1.0 && !comesBack, back = comesBack || out < Was;
+		Was = out;
+		Real = out > 0.0 && (stays || ((Real || !back) && clear({}) && clear({0, 0, -2}) && clear({0, 1.5, 0}) && clear({0, -1.5, 0})));
+		Now = Real ? 1.0 : Clamp(Fits, Least, 1.0);
 	}
 
 	double Share() const { return Now; }
 	Vec3 Place(const Vec3& eye, const Vec3& p) const { return eye + (p - eye) * Now; }
 
 private:
-	double Fits = 1.0, Now = 1.0;
+	double Fits = 1.0, Now = 1.0, Was = 0.0;
+	bool Real = false;
 };
 
 /** What LowReady goes by. Places are cm to the right in the body frame. */

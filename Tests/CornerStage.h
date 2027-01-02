@@ -74,6 +74,7 @@ struct Carrier
 	CornerCarry Way;
 	MuzzleTip Tip;
 	NearDrawing Near;
+	StockPasses Passes;
 	LowReady Ready;
 	WeaponMotion Handling;
 	double Ads = 0.0, Lean = 0.0, Side = 13.0;
@@ -81,6 +82,7 @@ struct Carrier
 	bool Aiming = false;
 	double Change = 0.0; // 1 with the gun in the left hand
 	Vec3 Grip, Muzzle, Eye; // in the hands. What is drawn is NearDrawing's
+	std::vector<Vec3> Arms; // where they were in the last step, for who has a body too
 	ShapeFrame Gun;      // all of it, in the body frame
 	double Aside = 0.0;  // BodyPose::HandsAside
 	int Shots = 0;       // in this step
@@ -213,9 +215,12 @@ struct Carrier
 		Grip = eye + aside + canted.Turn(carry + turned.Turn(held.Origin - Vec3{Way.BackCm, 0, 0} - carry)) + Vec3{0, Handling.LoweredCm() * canted.Z.y, 0};
 		const auto held3 = [&](const Vec3& axis) { return canted.Turn(turned.Turn(dip.Turn(axis))); };
 		Gun = {Grip, held3(held.X), held3(held.Y), held3(held.Z)};
+		const auto seen = [&](const Vec3& v) { return Vec3{Dot(v, canted.X), Dot(v, canted.Y), Dot(v, canted.Z)}; };
+		Grip = Grip - Vec3{0, 0, 1} * Passes.Update(Id, {seen(Grip - eye), seen(Gun.X), seen(Gun.Y), seen(Gun.Z)}, Peek.Holding(), Peek.Settled() || top.Near(), Change > 0.0 && Change < 1.0, dt);
+		Gun.Origin = Grip;
 		Aside = aside.y;
 		Muzzle = Grip + canted.Turn(turned.Turn(dip.Turn(held.X * spec.MuzzleForwardCm)));
-		Near.Update(eye, Gun, spec.MuzzleForwardCm, elsewhere, dt, Around);
+		Near.Update(eye, Gun, spec.MuzzleForwardCm, elsewhere, Peek.ComesBack(), dt, Around, Arms);
 		Eye = eye;
 	}
 
@@ -227,15 +232,16 @@ struct Carrier
 	double Inside() const
 	{
 		double most = 0.0;
-		for (int i = 0; i <= 20; ++i)
+		for (int i = 0; i <= 20; ++i) { most = std::max(most, Within(Near.Place(Eye, Grip + (Muzzle - Grip) * (i / 20.0)))); }
+		return most;
+	}
+	double Within(const Vec3& p) const
+	{
+		double most = std::max(Around.Behind(p), 0.0);
+		const Vec3 q = Around.Turned.Place(p);
+		for (const Block& b : Around.Blocks)
 		{
-			const Vec3 p = Near.Place(Eye, Grip + (Muzzle - Grip) * (i / 20.0));
-			most = std::max(most, Around.Behind(p));
-			const Vec3 q = Around.Turned.Place(p);
-			for (const Block& b : Around.Blocks)
-			{
-				most = std::max(most, std::min({q.x - b.Low.x, b.High.x - q.x, q.y - b.Low.y, b.High.y - q.y, b.High.z - q.z}));
-			}
+			most = std::max(most, std::min({q.x - b.Low.x, b.High.x - q.x, q.y - b.Low.y, b.High.y - q.y, b.High.z - q.z}));
 		}
 		return most;
 	}

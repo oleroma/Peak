@@ -266,19 +266,39 @@ inline Vec3 LoweredPlace(WeaponId id, double underEye, double nearWall, bool ope
  * While the muzzle of the player's gun goes down or up, its stock comes past the eye, and for a moment there was nothing else to
  * see. So all of it is held lower by so much, which keeps the stock in the lower third of the picture. The gun is as the eye has it.
  */
-inline double StockInView(WeaponId id, const ShapeFrame& gun)
+inline double StockInView(WeaponId id, const ShapeFrame& gun, bool all = false)
 {
 	static constexpr double Top[] = {3.0, 0.0, 3.0, 0.0, -1.0}; // over the line of the grip, cm
 	constexpr int Places = 6;
+	const double under = all ? .7 : .19, aside = all ? 3.0 : 1.4, behind = all ? -4.0 : 0.0; // all of it goes out of the picture
 	double lower = 0.0;
 	for (int i = 1; i <= Places && id != WeaponId::Glock17; ++i)
 	{
 		const Vec3 p = gun.Point({-StockCm(id) * i / Places, 0, Top[static_cast<int>(id)]});
 		const double ahead = std::max(p.x, 3.0);
-		lower = std::max(lower, (p.z + .19 * ahead) * Ramp(p.x, 0.0, 3.0) * (1.0 - Ramp(std::fabs(p.y) / ahead, 1.0, 1.4)));
+		lower = std::max(lower, (p.z + under * ahead) * Ramp(p.x, behind, behind + 3.0) * (1.0 - Ramp(std::fabs(p.y) / ahead, 1.0, aside)));
 	}
 	return lower;
 }
+
+/** The same for a gun on its way to an edge or back, which the hands carry past the face: by how much they take it lower. */
+class StockPasses
+{
+public:
+	/** The gun against the eye, in the frame of the view. Holding is CornerPeek's, stays is for a gun that lies there or over low cover. */
+	double Update(WeaponId id, const ShapeFrame& seen, double holding, bool stays, bool changing, double dt)
+	{
+		Goes = !stays && (holding > 0.0 || (Goes && changing));
+		Share = MoveTowards(Share, Goes ? 1.0 : 0.0, dt / (Goes ? .03 : .15));
+		const double lower = stays ? 0.0 : std::min(StockInView(id, seen, true) * Ramp(-seen.X.z, .1, .3), 40.0) * Share;
+		Low = MoveTowards(Low, lower, (lower > Low ? 700.0 : 250.0) * dt);
+		return Low;
+	}
+
+private:
+	double Low = 0.0, Share = 0.0;
+	bool Goes = false;
+};
 
 // ---------------------------------------------------------------- hands
 
