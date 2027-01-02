@@ -104,3 +104,17 @@ Low cover gave 0 cm in 30 cases a gun, but the tool does not check that the gun 
 `round.cpp` at 60 and 144 fps: 0.0 cm in the wall in every case, walking back too. `corner.cpp` is unchanged. Passed.
 
 The price, measured with `pop.cpp` (new): more than a quarter of the barrel comes or goes in one frame in about 0 to 60 of 100 tries, by gun and way. The largest is 59 % (M4) and 73 % (870) going out, and 76 to 98 % when walking back. Usually once each way, at most three times in one try. It does not flicker while the button is held, also with a trembling hand or small steps. Whether the eye minds can only be seen in the game.
+
+## Invaders on stairs and low walls in 56b55b4 (claude/project-thread-hhboxk)
+`inv` with delays 3 to 9 and four starting places, `wall`, `strip`, and `knee.py`, `sink.py`, `look.py` on inv's table of frames.
+
+| | 7afab3b2 | 56b55b4 | pass |
+|---|---|---|---|
+| run up, first step: jolt, knee | 34 cm, 23 m/s | on the stair at most 8 to 9 cm, 13 m/s; looks right in the strip | yes, by eye |
+| run up or down, whole way | 36, 22 | 10 to 14, before the stair or at the stop after it | that is the flat ground's |
+| walk up, down | 13, 15 | 6 to 13, 6 to 9 | nearly, 5 |
+| aimed, onto the first step | 11 | 5 to 26, by delay: the foot jumps from the floor to above the second step in two frames and comes back | no, visible |
+| low walls of 60, 80 and 105 cm, from 160 to 340 cm | 60 cm, 11 inside | 10.3 cm, 2.0 inside | yes |
+
+Aimed on the way down the ball of the foot is up to 16 cm inside a step for a few frames when he stops at an edge. In the one case looked at it was less than 2 cm behind that edge, so small to the eye.
+Picture: /mnt/project-files/quality/r15/stairs-56b55b4.jpg, above the run onto the stair, below the aimed step.
