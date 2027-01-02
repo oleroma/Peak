@@ -1579,10 +1579,11 @@ private:
 				foot.Gap = {0, 0, 1e9};
 			}
 			const double yaw = in.YawDeg + out.Turns[bone].YawDeg();
-			const Vec3 real = Left ? Vec3{at.x, -at.y, at.z} : at;
+			// The ground under his foot, which is not always where the movement has it.
+			const Vec3 lays = !Started ? at : foot.Holds ? foot.At : at + foot.Off, real{lays.x, Left ? -lays.y : lays.y, at.z};
 			const GroundPoint below = ground(real.x, real.y, in.Position.z);
 			double lies = Clamp(below.Z - in.Position.z, -45.0, 45.0);
-			if (std::fabs(Slope) > .1 && (!stands || !foot.Holds))
+			if ((std::fabs(Slope) > .1 || std::max(std::fabs(Feet[0].Rise), std::fabs(Feet[1].Rise)) > 8.0) && (!stands || !foot.Holds))
 			{
 				// Over the edges of the steps that are in front of the toes and behind the heel.
 				for (const double reach : {-15.0, 17.0})
