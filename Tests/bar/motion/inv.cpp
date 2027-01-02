@@ -1,4 +1,4 @@
-// What an invader's body does on ordered ways, measured in the world from the joints that are drawn. inv DELAY FPS SEEDS [only] [csv]
+// What an invader's body does on ordered ways, measured in the world from the joints that are drawn. inv DELAY FPS SEEDS [only] [csv] ; env START: which start the csv holds (0)
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -42,7 +42,7 @@ int main(int n,char**w){ const int delay=atoi(w[1]); const double fps=atof(w[2])
       const bool st=h<8.2&&(g.Speed()<60||spd<g.Speed()*.7); if(st){ if(!on[i]){on[i]=true;age[i]=0;} if(age[i]<400)hist[i][age[i]++]=p; } else if(on[i]){ on[i]=false; if(age[i]>(int)(.06*fps)){ double d=0; for(int z=0;z<age[i];++z)d=std::max(d,std::hypot(hist[i][z].x-hist[i][age[i]/2].x,hist[i][z].y-hist[i][age[i]/2].y)); slips.push_back(d); if(d>wslip){wslip=d;wst=t;} } } }
      if(g.Speed()<250&&air)++fl; ++mv; (void)hh;
      if(t>.5&&k>2){ const double s=60./fps; for(int j=0;j<8;++j){ const double x=Length(P[k][j]-P[k-1][j]*2+P[k-2][j])/(s*s); pops+=x>3; if(x>wp){wp=x;wpt=t;wj=j;} } hj.push_back(Length(P[k][0]-P[k-1][0]*3+P[k-2][0]*3-P[k-3][0])/(s*s*s)); gp=std::max(gp,Length(Gp[k]-Gp[k-1]*2+Gp[k-2])/(s*s)); gd=std::max(gd,Length(Gx[k]-Gx[k-1]*2+Gx[k-2])*57.3/(s*s)); }
-     if(csv&&sd==0){ std::fprintf(csv,"%s,%.4f,%.1f,%s,%.1f,%d",sc.name,t,g.Speed(),m.Playing(),m.Frame(),m.Changes()); for(auto&p:a)std::fprintf(csv,",%.2f,%.2f,%.2f",p.x,p.y,p.z); std::fprintf(csv,",%.2f\n",fr.Origin.z); }
+     if(csv&&sd==(getenv("START")?atoi(getenv("START")):0)){ std::fprintf(csv,"%s,%.4f,%.1f,%s,%.1f,%d",sc.name,t,g.Speed(),m.Playing(),m.Frame(),m.Changes()); for(auto&p:a)std::fprintf(csv,",%.2f,%.2f,%.2f",p.x,p.y,p.z); std::fprintf(csv,",%.2f\n",fr.Origin.z); }
    } } }
   std::sort(slips.begin(),slips.end()); std::sort(hj.begin(),hj.end()); auto pc=[](auto&v,double q){return v.empty()?0.:v[(size_t)((v.size()-1)*q)];};
   std::printf("%-22s| %4.1f %4.1f %5.1f (%.2f) %3zu| %5.1f | %5.1f %-6s(%.2f) %4d | %.2f | %4.1f | %3.0f | %.1f %.1f | %3.0f\n",sc.name,pc(slips,.5),pc(slips,.9),wslip,wst,slips.size(),way>50?skate/way*100:skate/seeds,wp,JN[wj],wpt,pops,pc(hj,.99),sink,100.*fl/mv,gp,gd,100.*made/all); std::fflush(stdout); } std::fprintf(stderr,"%d runs\n",brain.runs); }

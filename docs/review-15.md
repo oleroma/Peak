@@ -177,3 +177,22 @@ Picture of the jump: /mnt/project-files/quality/r15/turn-back-c01eadba.jpg
 `turns.sh`: none of 42 turns at a run has both boots in the air for over .2 s, the longest .18 s (c01eadba 5 of 42, .35 s). In three strips he brakes, sets a boot and runs off. Everything else is as in c01eadba, give or take: run back jolts 10.4 to 14.0, walk to run 9.7. A crouched walk slips 12.9 cm once as it begins (delay 5, 1.3 to 1.5 s), 6.7 before.
 Picture: /mnt/project-files/quality/r15/turn-back-d2c03392.jpg
 Still open on stairs and low walls, see 25a89db7: the squat going up, and the knee in the low wall.
+
+## Invaders on stairs and low walls, joined with the flat ground, in aa208470: passed
+Delays 3, 5 and 6, three starts each; low wall at three heights, several distances, delays 4 and 7.
+
+| what | d2c03392 | aa208470 | pass |
+|---|---|---|---|
+| hips over the slope, running up (median) | 71 cm | 84 to 87 | 80 |
+| the same, walking up | 76 cm | 84 to 86 | 80 |
+| hips over the lower boot, running up (least) | 36 cm | 53 to 57, once 45 | 50 |
+| low wall, worst jolt | 12.7 (25a89db7) | 10.1 | 10 |
+| low wall, body inside | 4.2 cm (25a89db7) | 0.2 cm | 2 |
+| aimed, stop near the top | 8.2 to 10.0 | 5.5 to 6.8 | 8 |
+| turning back at a run: both boots in the air | .18 s | .18 s, 0 of 42 over .2 | .2 |
+| turning back, worst jolt of 56 (mean) | 16.4 (9.9) | 18.2 (9.4) | no worse |
+
+The figures for d2c03392 are from one start (hips) or three (jolts).
+Left, none holds the build: walking up, the right knee jolts 10.1 to 12.8 on the second step in 3 of 9 runs (d2c03392: 10.3 at most), with the hips down to 65 to 67 cm over the slope in two of them. Above the stairs, as the run ends, the right ankle jolts 12.9 and 15.5 at 4.33 s (delays 6 and 3). A boot sinks 5.8 cm at most into a step, for a frame or two.
+Picture: /mnt/project-files/quality/r15/stairs-aa208470.jpg
+New: `hips.py` measures the hips from inv's csv, and `START=n` chooses the start that the csv holds.
