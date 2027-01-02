@@ -305,6 +305,7 @@ public:
 	/** What somebody is about to do: where he will be 1/3, 2/3 and 1 second from now, and where he will face then, as seen from him now. */
 	struct Wish
 	{
+		const Vec3* Feet = nullptr; // where his feet are and how fast, left and right, if they are not as in the take that he is in
 		Vec3 At[3];
 		double YawDeg[3] = {0.0, 0.0, 0.0};
 		int Needs = Aimed; // any of these
@@ -320,6 +321,13 @@ public:
 		{
 			const float* from = &in.Table[static_cast<size_t>(std::min(static_cast<int>(now), in.Size() - 1)) * Features];
 			std::copy(from + Future, from + Features, asked + Future);
+			for (int i = 0; wish.Feet && i < 4; ++i)
+			{
+				const double weight = i < 2 ? PerBall : .005;
+				asked[Future + 3 * i] = static_cast<float>(wish.Feet[i].x * weight);
+				asked[Future + 3 * i + 1] = static_cast<float>(wish.Feet[i].y * weight);
+				asked[Future + 3 * i + 2] = static_cast<float>(wish.Feet[i].z * weight);
+			}
 		}
 		const auto off = [&](int frame, float most)
 		{

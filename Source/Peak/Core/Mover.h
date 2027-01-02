@@ -202,7 +202,7 @@ public:
 	bool Holds(int foot) const { return Feet[Left ? 1 - foot : foot].Holds; }
 	int Changes() const { return Switches; }
 	/** The most in cm/s that his legs can do where he is. */
-	double Fastest() const { return Model ? Steps.Fastest() : 1e9; }
+	double Fastest(double flat) const { return Model ? Steps.Fastest(flat) : 1e9; }
 	/** Whether what he does now was made by the model. */
 	bool Made() const { return Plays > 0; }
 	/** Whether it is what somebody did who was captured. */
@@ -260,6 +260,7 @@ private:
 		double Rests = 0.0; // so long it stands at least
 		bool Aimed = false; // it is nearly down and goes to this place
 		Vec3 Spot;
+		double Raises = 0.0, Raised = 0.0; // cm that it is lifted in a short step, and how fast that grows
 		bool Strays = false; // it stood too far from where they had theirs, and first comes back there
 		double Stills = 60.0; // per second, how fast it comes to rest where it lands
 		bool Waits = false; // it would go, but the other one is in the air
@@ -476,7 +477,7 @@ private:
 		const double speed = std::hypot(in.Velocity.x, in.Velocity.y), wants = std::hypot(in.Wants.x, in.Wants.y);
 		// Nobody turned right round in the middle of a run: there the model has him.
 		const bool back = speed > 60.0 && wants > 1.0 && Dot(in.Velocity, in.Wants) < -.1 * speed * wants;
-		const bool can = !in.Low && in.Limps == 0 && !OnStair && !Steps.On() && std::fabs(Slope) < .1 && in.Polish.Feet;
+		const bool can = !in.Low && in.Limps == 0 && !OnStair && (!Steps.On() || Steps.Behind()) && std::fabs(Slope) < .1 && in.Polish.Feet;
 		const bool walked = Real() && (Caught->Of(At).Is & Takes::Aimed) != 0, ran = Real() && !walked;
 		const double run = ran ? 150.0 : 230.0;
 		const bool runs = !back && in.Aim < .3 && (wants > run || (speed > run && (ran || wants < 1.0)));
@@ -487,7 +488,7 @@ private:
 		const Vec3 goes = Yawed(wants > 20.0 ? in.Wants : in.Velocity, -Turned);
 		const bool aside = goes.y < (walked ? -.85 : -.75) * std::hypot(goes.x, goes.y) && std::hypot(goes.x, goes.y) > 15.0;
 		// Ready to shoot he walks as somebody who was captured with his hands on a rifle.
-		const bool walks = !runs && !stops && (wish.Needs & (Takes::Aimed | Takes::Wary)) != 0 && Caught->Has(Takes::Aimed) && !aside && std::max(speed, wants) < 260.0 && ((wants > 20.0 && Sets > .06) || walked);
+		const bool walks = !runs && !stops && (wish.Needs & (Takes::Aimed | Takes::Wary)) != 0 && Caught->Has(Takes::Aimed) && !aside && std::max(speed, wants) < 260.0 && (wants > 20.0 ? Sets > .06 || walked : walked && !Model); // nobody was captured coming to a stand from every walk, so that is the model's
 		StoodFor = speed < 8.0 && wants < 1.0 ? StoodFor + dt : 0.0;
 		const bool turns = speed < 30.0 && wants < 1.0 && std::fabs(Wrap(in.FaceDeg - Turned)) > 20.0; // on the spot
 		if (!can || !(runs || stops || walks) || turns || StoodFor > (walked ? .05 : .5))
@@ -527,6 +528,17 @@ private:
 		const bool even = !walks && speed > 250.0 && std::fabs(later / slower - speed) < 50.0 && std::fabs(wish.At[2].y) < .12 * std::fabs(wish.At[2].x) && std::fabs(wish.YawDeg[2]) < 15.0;
 		wish.Needs = walks ? Takes::Aimed : even && Caught->Has(Takes::Steady) ? Takes::Steady : Takes::Carried;
 		double cost = 0.0, stays = 0.0;
+		Vec3 feet[4];
+		if (Steps.On())
+		{
+			// Behind a stair his feet are where his own steps have them.
+			for (int i = 0; i < 2; ++i)
+			{
+				feet[i] = Yawed(Flat(Feet[i].Shown - in.Position), -Turned) + Vec3{0, 0, Feet[i].Shown.z - in.Position.z};
+				feet[i + 2] = Yawed(Flat(Feet[i].Goes - in.Velocity), -Turned) + Vec3{0, 0, Feet[i].Goes.z};
+			}
+			wish.Feet = feet;
+		}
 		const int best = Caught->Best(wish, Reel(Plays), At, cost, stays);
 		Wanted = in.Wants;
 		Faced = in.FaceDeg;
@@ -536,12 +548,26 @@ private:
 		{
 			return Real() && !ends;
 		}
+		if (Steps.Behind(.0) && !Steps.Behind(.7))
+		{
+			// Behind a stair he goes on by his own steps until the boot that stands also stands in what was captured.
+			for (int i = 0; i < 2; ++i)
+			{
+				const int next = std::min(best + 2, Caught->Size() - 1);
+				const double high = Caught->Ball(next, i).z - feet[i].z;
+				if ((Feet[i].Holds && Caught->Raw(next).Pose.Stands[i] < .5) || high > 6.0 || high < -9.0)
+				{
+					return false;
+				}
+			}
+		}
 		if (Real() && !ends && (cost > stays * .7 - .3 || (&Caught->Of(best) == &Caught->Of(At) && std::fabs(best - At) < 9.0)))
 		{
 			return true;
 		}
 		Goes = best;
 		GoesOn = ByCapture;
+		Steps.Stop();
 		return true;
 	}
 
@@ -1425,7 +1451,7 @@ private:
 		Knows += (Heading * (Plays > 0 ? Slopes[Plays - 1] : 0.0) - Knows) * (1.0 - std::exp(-dt / .07));
 		const double speed = std::hypot(in.Velocity.x, in.Velocity.y);
 		const double unknown = Plays > 0 && std::fabs(Slopes[Plays - 1]) > .1 ? Lerp(.35, 1.0 - .3 * Ramp(speed, 200, 330), OnSteps) : 1.0;
-		Stretches += (unknown * (16.0 * std::max(Slope, 0.0) + 14.0 * Ramp(-Slope, .15, .55)) - Stretches) * (1.0 - std::exp(-dt / .1));
+		Stretches += ((Real() || (Model && Steps.On()) ? 0.0 : unknown) * (16.0 * std::max(Slope, 0.0) + 14.0 * Ramp(-Slope, .15, .55)) - Stretches) * (1.0 - std::exp(-dt / .1));
 		if (Model)
 		{
 			StairWalk he;
@@ -1433,6 +1459,7 @@ private:
 			he.Speed = std::hypot(in.Velocity.x, in.Velocity.y);
 			he.Way = Normalized(Vec3{in.Velocity.x, in.Velocity.y, 0}, {1, 0, 0});
 			he.Speed = Started && in.Limps == 0 && !in.Over && in.Polish.Steps && in.Polish.Feet ? he.Speed : 0.0;
+			he.Wants = std::hypot(in.Wants.x, in.Wants.y);
 			he.FaceDeg = Turned;
 			for (int i = 0; i < 2; ++i)
 			{
@@ -1447,7 +1474,7 @@ private:
 			// On the run a boot that is nearly down comes down first, or it would stop in the air.
 			for (const Sole& foot : Feet)
 			{
-				he.Stays = he.Stays || (Sprints && !Steps.On() && !foot.Holds && foot.Next < .1);
+				he.Stays = he.Stays || (Sprints && !Steps.On() && !foot.Holds && foot.Next < .1) || (!Steps.On() && Steps.Next() > 20.0 + (Steps.Begins() > 0.0 || he.Speed < 200.0 ? .25 : .12) * he.Speed && !foot.Holds && foot.Goes.z < -15.0);
 			}
 			const double side = Left ? -1.0 : 1.0;
 			Steps.Update(he, dt, [&ground, side](double x, double y, double z) { return ground(x, y * side, z).Z; });
@@ -1473,8 +1500,9 @@ private:
 		// No model knows stairs, so what it lacks there is added even to the movement that is left as it was made otherwise.
 		Stairs += ((plans && !in.Low ? 1.0 : 0.0) - Stairs) * (1.0 - std::exp(-dt / .25));
 		const double posture = in.Polish.Posture ? 1.0 : Stairs, rifle = in.Polish.Rifle ? 1.0 : .6 * Stairs;
+		// People stand up on a stair on a leg that is nearly straight.
 		// The hips go evenly up a stair, whatever the feet of the made movement did with them.
-		const Vec3 even{Now.Hips.x * .4, Now.Hips.y * .6, All->Place(Hip).z - 6.0 - 5.0 * in.Aim};
+		const Vec3 even{Now.Hips.x * .4, Now.Hips.y * .6, All->Place(Hip).z - 2.5 - 2.0 * in.Aim + 5.0 * Ramp(std::fabs(Slope), .15, .5)};
 		out.Hips = round * (Now.Hips + (even - Now.Hips) * Evens) + Vec3{0, 0, low};
 		// Whoever runs falls onto each leg, sinks into it, and is thrown up again into the next step. The model only bobs, and often the wrong way.
 		{
@@ -1581,10 +1609,11 @@ private:
 
 		// Up a stair he throws his weight over the leg in front, the more the faster he goes. Down one he stays a little back.
 		{
-			const double fast = Ramp(std::hypot(in.Velocity.x, in.Velocity.y), 120, 430), faces = Clamp(Yawed(Heading, -world.YawDeg).x, 0.0, 1.0);
-			const double steep = Clamp(Slope / .6, -1.0, 1.15) * faces;
+			const double fast = Ramp(std::hypot(in.Velocity.x, in.Velocity.y), 100, 230), faces = Clamp(Yawed(Heading, -world.YawDeg).x, 0.0, 1.0);
+			const double begins = Model && posture > .0 && !in.Low && speed > 60.0 ? Steps.Begins() * faces : 0.0; // he falls into the first step already
+			const double steep = std::max(Clamp(Slope / .6, -1.0, 1.15) * faces, begins);
 			const bool bends = Plays > 0 && (Reel(Plays).Of(At).Is & (Takes::Climbs | Takes::ClimbsAimed)) != 0; // made from a take that has most of it
-			Climbs += (posture * unknown * (bends ? .35 : 1.0) * steep * (steep > 0.0 ? Lerp(14.0, 24.0, fast) + 6.0 * Aims : 5.0) - Climbs) * (1.0 - std::exp(-dt / .16));
+			Climbs += (posture * unknown * (bends ? .35 : 1.0) * steep * (steep > 0.0 ? Lerp(14.0, 24.0, fast) + 12.0 * Aims : 5.0) - Climbs) * (1.0 - std::exp(-dt / .16));
 			out.Hips.x += Climbs * .35;
 			// The model holds people more upright than the takes that it goes to, and than anybody is who walks with 25 kg on him. What is missing comes back slowly, so that his steps stay in it.
 			Vec3 plain[Count];
@@ -1592,11 +1621,12 @@ private:
 			const double ahead = plain[Neck1].x - plain[Hip].x;
 			// At a run he keeps his lean: only what comes with each step stays in it, and he does not rock slowly over several of them.
 			const double braced = std::max({Bounds, Pushes, Brakes}); // he leans into the push, and sits back against his feet to brake
-			Ahead += (ahead - Ahead) * (1.0 - std::exp(-dt / Lerp(.3, .05, braced)));
-			const double leaning = Lerp(std::max(Leant, 5.0 * Ramp(speed, 40, 110) + 6.0 * Ramp(speed, 180, 320)), 12.0 + 2.0 * Ramp(speed, 330, 500) + 4.0 * Pushes - 14.0 * Brakes, braced);
+			const double quick = Ramp(speed, 150, 210) * std::max(begins, OnSteps); // on a stair the model sits him up within a step
+			Ahead += (ahead - Ahead) * (1.0 - std::exp(-dt / Lerp(Lerp(.3, .1, quick), .05, braced)));
+			const double leaning = Lerp(std::max(Leant, 5.0 * Ramp(speed, 40, 110) + 6.0 * Ramp(speed, 180, 320)), 12.0 + 2.0 * Ramp(speed, 330, 500) + 4.0 * Pushes - 14.0 * Brakes * (1.0 - std::max(begins, OnSteps)), braced);
 			// Those who were captured had no gun before their chest and nothing on their back.
 			const double loaded = Clamp(Lerp(6.0, 11.0, Ramp(speed, 60, 350)) - Ahead, 0.0, 9.0) * (1.0 - Brakes);
-			Lacks += ((Plays > 0 && !in.Low ? posture * (Real() ? loaded : Clamp(leaning - Ahead, Lerp(-4.0, -20.0, braced), 16.0)) * (1.0 - Aims) : 0.0) - Lacks) * (1.0 - std::exp(-dt / (Real() ? .25 : Lerp(.22, .07, braced))));
+			Lacks += ((Plays > 0 && !in.Low ? posture * (Real() ? loaded : Clamp(leaning - Ahead, Lerp(-4.0, -20.0, braced), 16.0)) * (1.0 - Aims) : 0.0) - Lacks) * (1.0 - std::exp(-dt / (Real() ? .25 : Lerp(Lerp(.22, .1, quick), .07, braced))));
 			const double leans = Climbs + std::asin(Lacks / 52.0) * RadToDeg;
 			// Hip, waist, two of the spine and what is above it. With the gun up it comes from the hip.
 			const double shares[5] = {.3 + .4 * Aims, .7 + .2 * Aims, .9, 1.0, .6};
@@ -1778,13 +1808,19 @@ private:
 			Vec3 at = in.Position + Yawed(ball[i], in.YawDeg);
 			foot.Liked = Started ? (at - foot.Likes) * (1.0 / dt) : Vec3{};
 			foot.Likes = at;
+			if (plans || Real())
+			{
+				foot.Shown.z += foot.Raises; // whoever has it now goes on from where it was seen
+				foot.Raises = foot.Raised = 0.0;
+			}
 			if (plans)
 			{
 				// He knows already where it goes.
 				const StairSteps::Foot& step = Steps.Of(i);
 				const Vec3 there = step.Ball;
-				foot.Gap = Started ? foot.Gap * std::exp(-dt / .05) : Vec3{}; // it goes on from where the foot is
-				foot.Fades = Started && !foot.Plans;
+				// It goes on from where the foot is, and as fast as it went if he moved as captured until now.
+				foot.Gap = !Started ? Vec3{} : WasReal ? foot.Shown + foot.Goes * dt - there : foot.Gap * std::exp(-dt / .05);
+				foot.Fades = Started && (!foot.Plans || WasReal);
 				foot.Plans = true;
 				foot.Goes = Started ? (there + foot.Gap - foot.Shown) * (1.0 / dt) : Vec3{};
 				foot.Shown = there + foot.Gap;
@@ -2118,6 +2154,20 @@ private:
 		Played = Plays;
 		PlayedIn = Switches;
 		WasReal = Real() && !in.Over && !plans;
+
+		// In short steps the model only skims the ground with his boots. He lifts them as far as anybody would.
+		const double slow = plans || Real() || in.Over || !in.Polish.Feet ? 0.0 : 1.0 - Ramp(speed, 150, 260);
+		for (int i = 0; i < 2; ++i)
+		{
+			Sole& foot = Feet[i];
+			const double over = foot.Shown.z - in.Position.z - foot.Rise - Stood;
+			const double high = foot.Holds ? 0.0 : slow * 4.5 * Ramp(Length(Flat(foot.Goes)), 15, 90) * (1.0 - Ramp(over, 4, 10));
+			Rest rest{{foot.Raises - high, 0, 0}, {foot.Raised, 0, 0}};
+			rest.Step(foot.Holds ? 70.0 : 45.0, dt);
+			foot.Raises = std::max(rest.X.x + high, 0.0);
+			foot.Raised = rest.V.x;
+			goal[i].z += foot.Raises;
+		}
 
 		// The hips come down to where both legs reach.
 		const double thigh = Length(All->Place(LeftCalf) - All->Place(LeftThigh)), shin = Length(All->Place(LeftFoot) - All->Place(LeftCalf)), full = (thigh + shin) * .992;
