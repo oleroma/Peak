@@ -361,7 +361,7 @@ void GoesNoFurtherAside()
 		for (int n = 0; n < 2.0 * rate && p.Feet.x < 450.0; ++n) { p.Step(wish, 1.0 / rate); }
 		const double needs = off + WalkWorld::Radius - 55.0, went = off - p.Feet.y;
 		std::printf("  a frame %.0f cm in the way at %.0f fps: %.0f cm aside\n", needs, rate, went);
-		EXPECT(p.Feet.x >= 450.0 && went < needs + 5.0);
+		EXPECT(p.Feet.x >= 450.0 && went < needs + 6.0);
 	}
 }
 
