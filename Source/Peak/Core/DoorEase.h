@@ -14,7 +14,7 @@ class DoorEase
 {
 public:
 	static inline Tuned Most{"Movement", "Past door frames", 22.0, 0.0, 28.0, 1.0, "cm", "How much of a shoulder that would catch on an edge is turned away by itself. 0 is off."};
-	static constexpr double Shoulder = 30.0, Spare = 2.0, Slowest = 220.0, Fastest = 130.0;
+	static constexpr double Shoulder = 30.0, Spare = 1.0, Slowest = 220.0, Fastest = 130.0, Coasts = 0.1;
 
 	/** How fast to go aside, cm/s, right is positive. Free(ahead of the feet, to the right, height, length) says how far it is free along the way. */
 	template <typename Rays>
@@ -36,7 +36,8 @@ public:
 						// There has to be room for the other shoulder.
 						if (clear(side * (Shoulder + in + Spare)) >= sees)
 						{
-							goal = side * std::min((in + Spare) * speed / std::max(gap - 12.0, 10.0), Fastest);
+							// The legs go on a little after they are told to stop.
+							goal = in + Spare > Coasts * std::fabs(Aside) ? side * std::min((in + Spare) * speed / std::max(gap - 12.0, 10.0), Fastest) : 0.0;
 						}
 						break;
 					}
