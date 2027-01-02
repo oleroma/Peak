@@ -1250,6 +1250,16 @@ private:
 			// The beat begins with the step that he is in, and a boot that is late for it gets the time to come down.
 			SinceDown = sprints && !Sprints ? std::min(SinceDown, .45 * StepTime) : SinceDown;
 			Due = Sprints ? Due : StepTime;
+			if (sprints && !Sprints)
+			{
+				// A boot that is down already, or as good as, stands now. Torn ahead for a whole step it would only jerk.
+				Sole& other = Feet[1 - LastDown];
+				if (!other.Holds && other.Clear < 2.0 && other.Phase > .5 && Dot(Vec3{other.Shown.x - in.Position.x, other.Shown.y - in.Position.y, 0}, Normalized(in.Velocity)) > -12.0)
+				{
+					SinceDown = .51 * StepTime;
+					other.Next = 0.0;
+				}
+			}
 			Sprints = sprints;
 			const double bounce = -3.2 * std::cos(2.0 * Pi * (Strides - .27));
 			Bounce.X.x = Bounce.X.x - bounce;
@@ -1464,17 +1474,17 @@ private:
 				// He knows already where it goes.
 				const StairSteps::Foot& step = Steps.Of(i);
 				const Vec3 there = step.Ball;
-				foot.Goes = Started ? (there + foot.Gap - foot.Shown) * (1.0 / dt) : Vec3{};
 				foot.Gap = Started ? foot.Gap * std::exp(-dt / .05) : Vec3{}; // it goes on from where the foot is
 				foot.Fades = Started && !foot.Plans;
 				foot.Plans = true;
+				foot.Goes = Started ? (there + foot.Gap - foot.Shown) * (1.0 / dt) : Vec3{};
 				foot.Shown = there + foot.Gap;
 				foot.At = foot.Shown;
 				foot.Holds = step.Stands;
 				foot.YawDeg = step.YawDeg;
 				foot.Off = {foot.Shown.x - at.x, foot.Shown.y - at.y, 0};
 				foot.Drifts = {};
-				foot.OffYaw = 0.0;
+				foot.OffYaw = foot.YawDrifts = 0.0;
 				foot.Rise = there.z - StairSteps::Sole - in.Position.z;
 				foot.Rises = 0.0;
 				foot.Late = foot.Steps = foot.Fresh = false;
@@ -1530,7 +1540,7 @@ private:
 			if (foot.Plans)
 			{
 				foot.Plans = false;
-				foot.Holds = foot.Holds && !Vaulted;
+				foot.Holds = foot.Holds && stands && !Vaulted;
 				foot.Flies = Flat(foot.Goes);
 				foot.Pulls = {};
 				foot.From = foot.Shown;
@@ -1601,7 +1611,7 @@ private:
 				const double turned = Wrap(foot.YawDeg - yaw);
 				foot.YawDrifts = foot.Fresh ? 0.0 : Wrap(turned - foot.OffYaw) / dt;
 				foot.Fresh = false;
-				foot.OffYaw = turned;
+				foot.OffYaw = Sprints ? Clamp(turned, -30.0, 30.0) : turned; // a foot that hangs straight down has no direction
 				const double far = std::hypot(foot.Off.x, foot.Off.y);
 				// Too far off where his movement has it, he takes a step. Who doesn't run keeps one boot on the ground meanwhile.
 				const bool slow = speed < 60.0, goes = !stands || foot.Late || foot.Steps || far > much + (slow ? 0.0 : 15.0) || std::fabs(foot.OffYaw) > (stays ? 75.0 : 50.0);
