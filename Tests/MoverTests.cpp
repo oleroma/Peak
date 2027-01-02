@@ -305,6 +305,48 @@ static void TestMadeMovement()
 	}
 }
 
+/** Wherever he comes to a stair from, walking or running, up or down, no leg snaps and no boot goes deep into a step. */
+static void TestEveryStep()
+{
+	std::printf("every step\n");
+	for (const double pace : {140.0, 480.0})
+	{
+		for (const double rise : {17.5, -17.5})
+		{
+			double snaps = 0.0, sinks = 0.0;
+			for (int start = 0; start < 12; ++start)
+			{
+				const auto stairs = [rise](double x, double, double) { return GroundPoint{x < 300.0 ? 0.0 : std::min(std::floor((x - 300.0) / 29.0) + 1.0, 12.0) * rise, {0, 0, 1}}; };
+				Straight model;
+				model.Is = Straight::Kind::Good;
+				Walk he;
+				he.Moves.Use(&model);
+				he.In.Carry = 1.0;
+				he.In.Alert = pace > 200.0;
+				he.In.Position.x = start * 17.0;
+				he.Go(.5, {}, 0, stairs);
+				Vec3 was[2][2];
+				for (int i = 0; i < (pace > 200.0 ? 200 : 360); ++i)
+				{
+					he.Go(he.Dt * 1.01, {std::min(pace, he.Moves.Fastest()), 0, 0}, 0, stairs);
+					for (int side = 0; side < 2; ++side)
+					{
+						const Vec3 knee = he.World(he.Moves.PlaceOf(side == 0 ? TakeJoints::LeftCalf : TakeJoints::RightCalf));
+						snaps = i > 1 && he.In.Position.x > 200.0 ? std::max(snaps, Length(knee - was[side][0] * 2.0 + was[side][1])) : snaps;
+						was[side][1] = was[side][0];
+						was[side][0] = knee;
+						const Vec3 ball = he.World(he.Moves.PlaceOf(side == 0 ? TakeJoints::LeftToes : TakeJoints::RightToes));
+						sinks = std::max(sinks, stairs(ball.x, ball.y, ball.z).Z - ball.z);
+					}
+				}
+			}
+			std::printf("  %s %s: a knee changes its pace by %.1f cm in a frame at most, a boot sinks %.1f cm\n", pace > 200.0 ? "runs" : "walks", rise > 0.0 ? "up" : "down", snaps, sinks);
+			EXPECT(snaps < (pace > 200.0 ? 16.0 : 10.5));
+			EXPECT(sinks < 5.0);
+		}
+	}
+}
+
 /** Over a low wall: nothing of him goes through it, the hand lies on it, and he runs on. */
 static void TestVault()
 {
@@ -474,6 +516,7 @@ int main()
 	TestAimAndLean();
 	TestLeansIntoStairs();
 	TestMadeMovement();
+	TestEveryStep();
 	TestVault();
 	TestMadeVault();
 	std::printf(Failures ? "%d FAILED\n" : "all good\n", Failures);

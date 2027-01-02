@@ -232,6 +232,14 @@ private:
 		double Rises = 0.0, Clear = 0.0, YawDrifts = 0.0;
 		Rest Lands;
 		Vec3 Knee; // where it pointed last
+		Vec3 Goes;           // how fast it goes, as shown
+		Vec3 There, Closes;  // over a wall: where the movement has it, and how fast that gap closes
+		bool Joins = false; // and it has just begun
+		double Falls = 0.0;  // how fast that gap closes, up and down
+		double Fresher = 0.0; // 1 when it just came off a stair
+		Vec3 Likes, Liked;   // where the movement has its ball, in the world, and how fast that goes
+		Vec3 Thigh, Ankle;   // the ends of the leg in the world, as shown
+		double Tip = 0.0;    // how far the heel is up over the toes, in degrees
 		Vec3 Shown, Gap; // its ball in the world, and how far that is still off where it belongs since the way it moves has changed
 		Turning Lies, Twist;  // how it lies in the world, and the same for that
 		double Twists = 0.0;
@@ -305,7 +313,7 @@ private:
 		Yaw = in.FaceDeg;
 		Since = 1e9;
 		Changed = true;
-		Slope = Climbs = Lacks = Raised = 0.0;
+		Slope = Stairs = Climbs = Lacks = Raised = 0.0;
 		for (Rest& rest : Rests)
 		{
 			rest = {};
@@ -477,6 +485,10 @@ private:
 		else if (Over == Comes)
 		{
 			const double soon = Waited + .02;
+			if (over.HandOn() - static_cast<int>(now + soon * over.Rate()) - 1 < Bricks::Between(Bricks::LeastTokens) - 4)
+			{
+				return false; // so near that his hand is on the wall before anything made for him could bring it there
+			}
 			AskOver(in, over, yaw, static_cast<int>(now + soon * over.Rate()) + 1, std::min(static_cast<int>(At + soon * Takes::Rate * Paced) + 1, Reel(Plays).Of(At).End() - 1), Plays);
 		}
 		else if (Over == Lands && Asked < 0 && At > Reel(Plays).Size() - 14)
@@ -1194,6 +1206,11 @@ private:
 			{
 				he.Balls[i] = Feet[i].Shown;
 				he.Stands[i] = Feet[i].Holds;
+				he.Likes[i] = Feet[i].Likes;
+				he.LikesToStand[i] = Now.Stands[i] > .5;
+				he.Thighs[i] = Feet[i].Thigh;
+				he.Ankles[i] = Feet[i].Ankle;
+				he.Tips[i] = Feet[i].Tip;
 			}
 			const double side = Left ? -1.0 : 1.0;
 			Steps.Update(he, dt, [&ground, side](double x, double y, double z) { return ground(x, y * side, z).Z; });
@@ -1216,6 +1233,9 @@ private:
 		Raised += (raises - Raised) * (1.0 - std::exp(-dt / .15));
 		const double low = HipsWere - in.Position.z + Raised;
 		Evens += ((plans && !in.Low ? .85 : 0.0) - Evens) * (1.0 - std::exp(-dt / .1));
+		// No model knows stairs, so what it lacks there is added even to the movement that is left as it was made otherwise.
+		Stairs += ((plans && !in.Low ? 1.0 : 0.0) - Stairs) * (1.0 - std::exp(-dt / .25));
+		const double posture = in.Polish.Posture ? 1.0 : Stairs, rifle = in.Polish.Rifle ? 1.0 : .6 * Stairs;
 		// The hips go evenly up a stair, whatever the feet of the made movement did with them.
 		const Vec3 even{Now.Hips.x * .4, Now.Hips.y * .6, All->Place(Hip).z - 6.0 - 5.0 * in.Aim};
 		out.Hips = round * (Now.Hips + (even - Now.Hips) * Evens) + Vec3{0, 0, low};
@@ -1276,14 +1296,14 @@ private:
 			const double fast = Ramp(std::hypot(in.Velocity.x, in.Velocity.y), 120, 430), faces = Clamp(Yawed(Heading, -world.YawDeg).x, 0.0, 1.0);
 			const double steep = Clamp(Slope / .6, -1.0, 1.15) * faces;
 			const bool bends = Plays > 0 && (Reel(Plays).Of(At).Is & (Takes::Climbs | Takes::ClimbsAimed)) != 0; // made from a take that has most of it
-			Climbs += ((in.Polish.Posture ? unknown : 0.0) * (bends ? .35 : 1.0) * steep * (steep > 0.0 ? Lerp(14.0, 24.0, fast) + 6.0 * Aims : 5.0) - Climbs) * (1.0 - std::exp(-dt / .16));
+			Climbs += (posture * unknown * (bends ? .35 : 1.0) * steep * (steep > 0.0 ? Lerp(14.0, 24.0, fast) + 6.0 * Aims : 5.0) - Climbs) * (1.0 - std::exp(-dt / .16));
 			out.Hips.x += Climbs * .35;
 			// The model holds people more upright than the takes that it goes to, and than anybody is who walks with 25 kg on him. What is missing comes back slowly, so that his steps stay in it.
 			Vec3 plain[Count];
 			All->Joints(Now, plain);
 			const double ahead = plain[Neck1].x - plain[Hip].x;
 			Ahead += (ahead - Ahead) * (1.0 - std::exp(-dt / .3));
-			Lacks += ((Plays > 0 && !in.Low && in.Polish.Posture ? Clamp(std::max(Leant, 5.0 * Ramp(speed, 40, 110) + 6.0 * Ramp(speed, 180, 320)) - Ahead, -4.0, 16.0) * (1.0 - Aims) : 0.0) - Lacks) * (1.0 - std::exp(-dt / .22));
+			Lacks += ((Plays > 0 && !in.Low ? posture * Clamp(std::max(Leant, 5.0 * Ramp(speed, 40, 110) + 6.0 * Ramp(speed, 180, 320)) - Ahead, -4.0, 16.0) * (1.0 - Aims) : 0.0) - Lacks) * (1.0 - std::exp(-dt / .22));
 			const double leans = Climbs + std::asin(Lacks / 52.0) * RadToDeg;
 			// Hip, waist, two of the spine and what is above it. With the gun up it comes from the hip.
 			const double shares[5] = {.3 + .4 * Aims, .7 + .2 * Aims, .9, 1.0, .6};
@@ -1437,13 +1457,15 @@ private:
 			const double lifts = low + uphill.x * (ball[i].x - under.x) + uphill.y * (Left ? -1.0 : 1.0) * (ball[i].y - under.y);
 			const bool stands = Now.Stands[i] > .5;
 			Vec3 at = in.Position + Yawed(ball[i], in.YawDeg);
+			foot.Liked = Started ? (at - foot.Likes) * (1.0 / dt) : Vec3{};
+			foot.Likes = at;
 			if (plans)
 			{
 				// He knows already where it goes.
 				const StairSteps::Foot& step = Steps.Of(i);
 				const Vec3 there = step.Ball;
-				foot.Gap = Started && !foot.Plans ? foot.Shown - there : foot.Gap;
-				foot.Gap = Started ? foot.Gap * std::exp(-dt / .05) : Vec3{};
+				foot.Goes = Started ? (there + foot.Gap - foot.Shown) * (1.0 / dt) : Vec3{};
+				foot.Gap = Started ? foot.Gap * std::exp(-dt / .05) : Vec3{}; // it goes on from where the foot is
 				foot.Fades = Started && !foot.Plans;
 				foot.Plans = true;
 				foot.Shown = there + foot.Gap;
@@ -1470,14 +1492,35 @@ private:
 					const double over = ball[i].z + in.Over->Lift(ball[i].x) - lifted, least = in.Over->Clear(ball[i].x) + 6.0;
 					ball[i].z = std::max(Over == ByTake ? over : least + Soft(over - least), 4.6);
 				}
-				foot.Gap = Started && !Vaulted ? foot.Shown - in.Position - Yawed(ball[i], in.YawDeg) : foot.Gap;
-				foot.Gap = Started ? foot.Gap * std::exp(-dt / .07) : Vec3{};
+				// It goes on from where it is as fast as it goes, and comes softly to where the movement over the wall has it.
+				const Vec3 there = in.Position + Yawed(ball[i], in.YawDeg);
+				if (!Started)
+				{
+					foot.Gap = foot.Goes = {};
+				}
+				else if (!Vaulted)
+				{
+					foot.Gap = foot.Shown + foot.Goes * dt - there;
+					foot.Joins = true;
+				}
+				else
+				{
+					foot.Closes = foot.Joins ? foot.Goes - (there - foot.There) * (1.0 / dt) : foot.Closes;
+					foot.Joins = false;
+					Rest rest{foot.Gap, foot.Closes};
+					rest.Step(16.0, dt);
+					foot.Gap = rest.X;
+					foot.Closes = rest.V;
+				}
+				foot.There = there;
 				foot.Fades = Started && !Vaulted;
 				foot.Plans = true;
 				foot.Holds = foot.Late = foot.Steps = foot.Fresh = false;
 				foot.OffYaw = foot.Rise = foot.Rises = 0.0;
 				goal[i] = ball[i] + Yawed(foot.Gap, -in.YawDeg);
-				foot.Shown = in.Position + Yawed(goal[i], in.YawDeg);
+				const Vec3 shown = in.Position + Yawed(goal[i], in.YawDeg);
+				foot.Goes = Started ? (shown - foot.Shown) * (1.0 / dt) : Vec3{};
+				foot.Shown = shown;
 				sole[i] = out.Turns[bone];
 				Untwist(foot, sole[i], in.YawDeg, dt);
 				goal[i] = goal[i] - sole[i] * (All->Place(bone + 1) - All->Place(bone));
@@ -1487,7 +1530,9 @@ private:
 			if (foot.Plans)
 			{
 				foot.Plans = foot.Holds = false;
-				foot.Off = {foot.Shown.x - at.x, foot.Shown.y - at.y, 0};
+				const Vec3 drifts = foot.Goes - foot.Liked;
+				foot.Off = Vec3{foot.Shown.x - at.x, foot.Shown.y - at.y, 0} + Vec3{foot.Liked.x, foot.Liked.y, 0} * dt; // so that it goes on as fast as it went
+				foot.Drifts = in.Polish.Feet && !Vaulted ? Vec3{drifts.x, drifts.y, 0} : Vec3{};
 				foot.Gap = {0, 0, 1e9};
 			}
 			const double yaw = in.YawDeg + out.Turns[bone].YawDeg();
@@ -1637,10 +1682,22 @@ private:
 			if (foot.Gap.z > 1e8)
 			{
 				foot.Gap = {0, 0, foot.Shown.z - in.Position.z - goal[i].z};
+				foot.Falls = Vaulted ? 0.0 : foot.Goes.z;
+				foot.Gap.z += foot.Falls * dt;
 			}
-			foot.Gap = foot.Gap * std::exp(-dt / .06);
+			else
+			{
+				Rest rest{{foot.Gap.z, 0, 0}, {foot.Falls, 0, 0}};
+				rest.Step(21.0, dt);
+				foot.Gap.z = rest.X.x;
+				foot.Falls = rest.V.x;
+			}
+			foot.Gap.x = foot.Gap.y = 0.0;
+			foot.Fresher = foot.Fades ? 1.0 : foot.Fresher * std::exp(-dt / .12);
 			goal[i].z += foot.Gap.z;
-			foot.Shown = in.Position + Yawed(goal[i], in.YawDeg);
+			const Vec3 shown = in.Position + Yawed(goal[i], in.YawDeg);
+			foot.Goes = Started ? (shown - foot.Shown) * (1.0 / dt) : Vec3{};
+			foot.Shown = shown;
 			Untwist(foot, sole[i], in.YawDeg, dt);
 			goal[i] = goal[i] - sole[i] * (All->Place(bone + 1) - All->Place(bone)); // the ankle
 		}
@@ -1663,9 +1720,9 @@ private:
 				return -gap.z - std::sqrt(std::max(full * full - gap.x * gap.x - gap.y * gap.y, 100.0));
 			};
 			// First the heel comes up over the ball of the foot, and only then the hips come down.
-			const double lift = Clamp((lacks(goal[i]) + 2.0) * 3.6, 0.0, 38.0);
+			const double lift = plans ? 0.0 : Clamp((lacks(goal[i]) + 2.0) * 3.6, 0.0, 38.0); // on a stair it does as much as it has to already
 			Rest heel{{foot.Heel - lift, 0, 0}, {foot.Heels, 0, 0}};
-			heel.Step(45.0, dt);
+			heel.Step(plans ? 45.0 : Lerp(45.0, 16.0, foot.Fresher), dt);
 			foot.Heel = heel.X.x + lift;
 			foot.Heels = heel.V.x;
 			if (foot.Heel > .1)
@@ -1706,8 +1763,11 @@ private:
 			out.Turns[ankle] = sole[i];
 			joints[ankle + 1] = end + sole[i] * (All->Place(ankle + 1) - All->Place(ankle));
 			// The toes lie flat on the ground as long as they stand.
-			out.Turns[ankle + 1] = !plans ? Turning::About({0, 0, 1}, Feet[i].OffYaw) * out.Turns[ankle + 1] : Steps.Of(i).Stands ? Turning::About({0, 0, 1}, Wrap(Steps.Of(i).YawDeg - in.YawDeg)) : sole[i];
+			out.Turns[ankle + 1] = !plans ? Turning::About({0, 0, 1}, Feet[i].OffYaw) * out.Turns[ankle + 1] : Turning::About({0, 0, 1}, Wrap(Steps.Of(i).YawDeg - in.YawDeg)) * Turning::About({0, 1, 0}, Steps.Of(i).ToesDeg);
 			hinge[i] = Normalized(Cross(out2, end - joints[hip])); // to his right
+			Feet[i].Thigh = in.Position + Yawed(joints[hip], in.YawDeg);
+			Feet[i].Ankle = in.Position + Yawed(end, in.YawDeg);
+			Feet[i].Tip = std::asin(Clamp(-(sole[i] * Vec3{1, 0, 0}).z, -1.0, 1.0)) * RadToDeg;
 		}
 		for (int i = 1; i < Count; ++i)
 		{
@@ -1726,14 +1786,14 @@ private:
 			out.Gun = joints[Spine2] + out.Turns[Spine2] * hangs;
 			out.GunTurn = out.Turns[Spine2] * back * Now.GunTurn;
 			// Nobody about: it hangs low across his body, and what the take does with it stays as a little life.
-			const double hung = in.Polish.Rifle ? Calms * .85 : 0.0;
+			const double hung = rifle * Calms * .85;
 			const Vec3 breast = joints[Spine2] + out.Turns[Spine2] * (Vec3{0, 0, 128} - All->Place(Spine2));
 			out.Gun += (breast + Vec3{30, -8, -11} - out.Gun) * hung;
 			out.GunTurn = Turning::Between(out.GunTurn * Vec3{1, 0, 0}, {.35, -.53, -.77}).Share(hung) * out.GunTurn;
 			const Vec3 barrel = out.GunTurn * Vec3{1, 0, 0}, top{.5, -.6, .62};
 			out.GunTurn = Turning::Between(out.GunTurn * Vec3{0, 0, 1}, top - barrel * Dot(top, barrel)).Share(hung) * out.GunTurn;
 			// On the run he keeps it below his chin and the muzzle off the horizon.
-			const double carried = in.Polish.Rifle ? in.Carry * (1.0 - hung) * (1.0 - Aims) : 0.0;
+			const double carried = rifle * in.Carry * (1.0 - hung) * (1.0 - Aims);
 			const double rises = std::asin(Clamp((out.GunTurn * Vec3{1, 0, 0}).z, -1.0, 1.0)) * RadToDeg, high = out.Gun.z - joints[Spine2].z;
 			const Vec3 across = Normalized(Vec3{(out.GunTurn * Vec3{0, 1, 0}).x, (out.GunTurn * Vec3{0, 1, 0}).y, 0}, {0, 1, 0});
 			out.GunTurn = Turning::About(across, std::max(rises + 16.0, 0.0) * .8 * carried) * out.GunTurn;
@@ -1836,7 +1896,7 @@ private:
 	const Takes* All = nullptr;
 	bool Started = false, Left = false, Changed = true;
 	double At = -1.0, Yaw = 0.0, Turned = 0.0, Since = 0.0, LastDt = 1.0 / 60.0, Slope = 0.0, Ratio = 1.0, Long = 1.0, Paced = 1.0;
-	double Aims = 0.0, AimYaw = 0.0, AimPitch = 0.0, Looks = 0.0, Nods = 0.0, Climbs = 0.0, Calms = 0.0, Settles = 0.0, Idles = 0.0, Bored = 0.0, Stretches = 0.0, Own = 0.0, Leans = 1.0, Straight = 0.0, Sinks = 0.0, Faced = 0.0, Level = 0.0, Levels = 0.0, Hops = 0.0;
+	double Stairs = 0.0, Aims = 0.0, AimYaw = 0.0, AimPitch = 0.0, Looks = 0.0, Nods = 0.0, Climbs = 0.0, Calms = 0.0, Settles = 0.0, Idles = 0.0, Bored = 0.0, Stretches = 0.0, Own = 0.0, Leans = 1.0, Straight = 0.0, Sinks = 0.0, Faced = 0.0, Level = 0.0, Levels = 0.0, Hops = 0.0;
 	int Needs = 0, Switches = 0;
 	double Goes = -1.0;
 	int Plays = 0, GoesOn = 0;   // which reel: 0 the takes, 1 and 2 what was made last
