@@ -196,3 +196,7 @@ The figures for d2c03392 are from one start (hips) or three (jolts).
 Left, none holds the build: walking up, the right knee jolts 10.1 to 12.8 on the second step in 3 of 9 runs (d2c03392: 10.3 at most), with the hips down to 65 to 67 cm over the slope in two of them. Above the stairs, as the run ends, the right ankle jolts 12.9 and 15.5 at 4.33 s (delays 6 and 3). A boot sinks 5.8 cm at most into a step, for a frame or two.
 Picture: /mnt/project-files/quality/r15/stairs-aa208470.jpg
 New: `hips.py` measures the hips from inv's csv, and `START=n` chooses the start that the csv holds.
+
+## The two small jolts, fa9ce967: passed
+Same runs as for aa208470. Walking up at most 7.4 (was 12.8, pass 8); running up at most 10.6 (was 15.5, pass 12), the ankle above the stairs is gone. Running down 11.9, walking down 10.6, low wall 10.1 and 0.2 cm, turning back .18 s: as before. Up aimed 8.2 in one run (was 6.8, pass 8), accepted. Run back 14.0 in one run (was 12.4; 14.0 in d2c03392), accepted. In the strip he still dips for a moment as a run reaches the first step (1.8 s, delay 3); not measured further.
+The owner's 28 runs also have a left knee of 14.4 at 3.55 s running up (delay 6, start 3), not mended, not in my starts.
