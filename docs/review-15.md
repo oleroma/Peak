@@ -219,4 +219,4 @@ Real: CMU captures, 12 jogs at 2.5 to 3.6 m/s and 8 runs at 3.6 to 4.7 m/s (medi
 | trunk lean | 13 to 14 deg | 19 (6 to 23) | 8 | 8 | 8 to 20 |
 | step length, legs | 1.5 to 1.6 | 1.5 (1.4 to 1.6) | 1.3 | | 1.3 to 1.65 |
 
-The Kimodo takes of a run with a rifle that ours starts from have thighs at 40 to 50 and knees at 91 to 98 degrees at 3.7 to 4.5 m/s. So the knees are probably lifted by what is laid on top, not by the model (not traced in the code).
+The Kimodo takes of a run with a rifle that ours starts from have thighs at 40 to 50 and knees at 91 to 98 degrees at 3.7 to 4.5 m/s. The knees are lifted by what is laid on top, not by the model: with the height of the swing at the run halved (Mover.h line 1823, `.5 * kicks`, tried only here) and nothing else changed, the thigh goes to 60, the knee to 113 degrees, the ankle from 51 to 34 cm and the knee at landing to 35. At 4.2 m/s instead of 5.0 the rhythm is 3.16 steps a second and the landing 23 cm ahead. Still off then: landing, knee bend in the stance, time in the air.
