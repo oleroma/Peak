@@ -230,3 +230,23 @@ Turning back at a run: 1 of 42 over .2 s (.23), one jolt of 15.8 (delay 6, 4.53 
 Delays 3, 5 and 6 at 4.96 m/s: thigh forward 61 to 63, back 36 to 41, swing knee 108 to 114, ankle lift 41 to 42 cm (.5 of the leg, accepted at this speed), landing 10 to 21 cm ahead, leaves 43 to 47 cm behind, stands .17 to .18 s, air 41 to 44 %, 3.2 steps a second, hips up and down 8 to 9 cm. Knee in the stance 47 to 51 (pass 52) is a little stiff, accepted. Steps are 1.9 legs long because he runs faster than the captures.
 Jolts at most 11.4 on the flat and 11.3 on stairs at a run, low wall 9.3 and 0.3 cm. Turning back: 2 of 42 over .2 s (.22 and .23), about a second after the order, when he runs again. The 18.3 cm "slide" at 4.28 s (delays 3 and 5) is a boot that leaves the ground low, while the other one stands: about 10 cm before it is 9 cm up. Accepted.
 Not seen: the real speed, as a film. Picture: /mnt/project-files/quality/run/run-50bee120.jpg
+
+## From standing to a run to a full stop, 50bee120: NOT passed
+Olex, 2 January, 08:42 UTC: "Not bad after first second, but first second is completely crazy pose", then "So now work from still to run to full stop". Measured with `startstop.py` against CMU: starts 104_53, 104_54, 104_55, 143_03, 104_06; stops 104_56, 104_57, 143_02, 127_05, 16_08, 16_57, 104_09. Ours at delays 3, 5, 6.
+
+| start | ours | real | pass (this thread's choice) |
+|---|---|---|---|
+| to 90 % of the speed | .43 s, 113 cm | .98 to 1.08 s, 183 to 197 cm (4 m/s); fastest man .65 s, 170 cm (5.8 m/s) | at least .6 s |
+| knee as the first step lands | 37 | 71 to 85 | at least 60 in the first full step |
+| length of the first full step | 112 cm | 92 to 99 | at most 100 |
+| thigh forward | 72 to 74 | 50 to 67 | at most 68 |
+
+| stop | ours | real | pass |
+|---|---|---|---|
+| from 90 % to still | .48 s, 131 cm | 1.25 to 1.68 s, 170 to 277 cm; fastest .63 s, 176 cm | at least .65 s |
+| foot at the braking steps | 3 to 21 cm BEHIND the hips | 10 to 30 cm ahead | at least 10 ahead, the last one free |
+| trunk in the braking steps | 2 to 14 forward | mostly 0 to 9 back | at most 3 forward |
+| hips, least | .81 to .87 leg | .83 to .86 | at least .83 |
+
+Cause of the start: GuardLegs::At in Core/Motion.h gives up to 1500 cm/s2, more than legs can. With 900 falling to 250 and brakes of 620 (tried only here) the start takes .65 s and 170 cm, the first full step is 91 cm with the knee at 65, thigh 68. The stop takes .70 s and 173 cm then, but the feet still land under or behind him, so the places of the braking steps are wrong as well.
+Picture: /mnt/project-files/quality/run/start-stop-50bee120.jpg
