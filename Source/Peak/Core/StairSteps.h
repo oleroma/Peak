@@ -41,6 +41,7 @@ public:
 		double ToesDeg = 0.0; // and his toes point down by this
 		Vec3 From, Spot;      // where it left and where it goes
 		bool Fixed = false;   // it knows its step
+		bool Torn = false;    // it left before its time, because the leg could reach no further
 	};
 
 	bool On() const { return Goes; }
@@ -75,14 +76,16 @@ public:
 			return look(p, Line[std::clamp(at, 0, Along - 1)]);
 		};
 		// Is there a stair about him?
-		double low = 1e9, top = -1e9;
+		double low = 1e9, top = -1e9, first = 0.0; // and where it begins, he looks at the step behind it too
 		const int ahead = std::clamp(static_cast<int>(he.Speed * Sees / 11.0), 7, 17);
-		for (int i = -4; i <= ahead; ++i)
+		for (int i = -4; i <= ahead + 4; ++i)
 		{
 			const double here = high(he.Position + he.Way * (i * 11.0));
+			first = i == ahead + 1 ? top - low : first;
 			low = std::min(low, here);
 			top = std::max(top, here);
 		}
+		top = first > 8.0 ? top : low + first;
 		const Vec3 face = Aside(he.FaceDeg, 0.0, 1.0);
 		const bool was = Goes;
 		Goes = !he.Stays && he.Speed > (was ? 25.0 : 45.0) && std::fabs(Dot(face, he.Way)) > .6;
@@ -167,7 +170,7 @@ public:
 			{
 				const double part = PartOf(side);
 				const Foot& foot = Feet[side];
-				const bool flies = part >= stays;
+				const bool flies = part >= stays || foot.Torn;
 				if (flies && foot.Stands)
 				{
 					continue; // it leaves just now and does not know yet where it goes
@@ -207,7 +210,14 @@ public:
 			Hangs[side] = was ? Hangs[side] + (hangs - Hangs[side]) * (1.0 - std::exp(-dt / .05)) : hangs;
 			const Flat hip{Hangs[side].X, Hangs[side].Z + Height};
 			const double yaw = he.FaceDeg + (side == 0 ? -6.0 : 6.0);
-			if (part < stays)
+			if (run > .3 && up > 0.0 && foot.Stands && part > .5 * stays && part < stays)
+			{
+				// Who comes running may have put it down too early. He takes it along before his leg is stretched.
+				const Flat ankle = Ankle(Dot(foot.Ball - he.Position, he.Way), foot.Ball.z, foot.TipDeg), later{hip.X + pace.Gone(.05), hip.Z + climbs * .05};
+				foot.Torn = foot.Torn || std::hypot(ankle.X - later.X, ankle.Z - later.Z) > Straight - 1.0;
+			}
+			foot.Torn = foot.Torn && part >= .5 * stays && part < stays;
+			if (part < stays && !foot.Torn)
 			{
 				if (!foot.Stands)
 				{
@@ -286,7 +296,8 @@ public:
 				swing.Tip.X = lands;
 			}
 			const double now = Clamp(t + dt / whole, 0.0, 1.0), bump = Bump(now, swing.Skew);
-			const Flat ankle = Foots(hip, {swing.Knee.X + swing.Fold * bump, swing.Hip.X + swing.Throw * bump});
+			const double folds = swing.Knee.X + swing.Fold * bump;
+			const Flat ankle = Foots(hip, {folds > 130.0 ? 130.0 + 18.0 * (1.0 - std::exp((130.0 - folds) / 18.0)) : folds, swing.Hip.X + swing.Throw * bump}); // no knee bends further than that
 			foot.TipDeg = swing.Tip.X;
 			foot.ToesDeg += (foot.TipDeg * Limp - foot.ToesDeg) * (1.0 - std::exp(-dt / .06));
 			const Flat ball = Ball(ankle, foot.TipDeg);
@@ -605,6 +616,9 @@ private:
 					sunk += lacks > 0.0 ? lacks * lacks : 0.0;
 				}
 			}
+			// He must not start into it with a jolt either.
+			const double bent = bends[1] - bends[0] - knee[1] * time / Parts, thrown = turns[1] - turns[0] - hip[1] * time / Parts;
+			cost += hard * (bent * bent + thrown * thrown);
 			for (int i = 1; i < Parts; ++i)
 			{
 				const double jolt = bends[i + 1] - 2.0 * bends[i] + bends[i - 1], swings = turns[i + 1] - 2.0 * turns[i] + turns[i - 1];
@@ -689,7 +703,8 @@ private:
 				else
 				{
 					// It has to get there in time, and no leg is thrown ahead faster than this.
-					const double remains = (1.0 - part) * lasts, far = (1.0 - part) * 2.0 * length + lead - is, needs = std::max(far / Throws, Least);
+					const double remains = (1.0 - part) * lasts, far = (1.0 - part) * 2.0 * length + lead - is, rises = high(he.Position + he.Way * ((1.0 - part) * 2.0 * length + lead)) - he.Balls[side].z + Sole,
+						needs = std::max(far / Throws, Least + .007 * std::max(rises, 0.0)); // onto a step it takes longer
 					const double t = (part - stays) / (1.0 - stays), off = is - Lerp(lead - stays * 2.0 * length, lead, Soft(t));
 					slows[side][i] = std::max(1.0 - remains / needs, 0.0);
 					cost = .3 * off * off + (he.Stands[side] ? 4000.0 * t : 0.0) + 9000.0 * slows[side][i] * slows[side][i];

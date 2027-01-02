@@ -295,6 +295,13 @@ public:
 		}
 	}
 
+	/** The ball of a foot in that frame, as seen from the root. 0 is the left one. */
+	Vec3 Ball(int frame, int side) const
+	{
+		const float* row = &Table[static_cast<size_t>(frame) * Features + Future + 3 * static_cast<size_t>(side)];
+		return Vec3{row[0], row[1], row[2]} * (1.0 / PerBall);
+	}
+
 	/** What somebody is about to do: where he will be 1/3, 2/3 and 1 second from now, and where he will face then, as seen from him now. */
 	struct Wish
 	{
@@ -387,7 +394,7 @@ private:
 		}
 		out[12] = static_cast<float>(wish.At[1].z * .03);
 	}
-	static constexpr double PerCm[3] = {.05, .035, .025}, Facing = 1.6;
+	static constexpr double PerCm[3] = {.05, .035, .025}, Facing = 1.6, PerBall = .035;
 
 	/** Every frame as a row of numbers: the way ahead, the feet, and how feet and hips move. */
 	void Compare()
@@ -428,8 +435,8 @@ private:
 					*next++ = static_cast<float>(v.z * weight);
 				};
 				const double rate = Rate / std::max(after - before, 1);
-				put(now[LeftToes], .035);
-				put(now[RightToes], .035);
+				put(now[LeftToes], PerBall);
+				put(now[RightToes], PerBall);
 				put((to[LeftToes] - from[LeftToes]) * rate, .005);
 				put((to[RightToes] - from[RightToes]) * rate, .005);
 				put({0, 0, now[Hip].z}, .06);
