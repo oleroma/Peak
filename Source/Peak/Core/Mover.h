@@ -1212,6 +1212,11 @@ private:
 				he.Ankles[i] = Feet[i].Ankle;
 				he.Tips[i] = Feet[i].Tip;
 			}
+			// On the run a boot that is nearly down comes down first, or it would stop in the air.
+			for (const Sole& foot : Feet)
+			{
+				he.Stays = he.Stays || (Sprints && !Steps.On() && !foot.Holds && foot.Next < .1);
+			}
 			const double side = Left ? -1.0 : 1.0;
 			Steps.Update(he, dt, [&ground, side](double x, double y, double z) { return ground(x, y * side, z).Z; });
 		}
@@ -1586,7 +1591,9 @@ private:
 			if ((std::fabs(Slope) > .1 || std::max(std::fabs(Feet[0].Rise), std::fabs(Feet[1].Rise)) > 8.0) && (!stands || !foot.Holds))
 			{
 				// Over the edges of the steps that are in front of the toes and behind the heel.
-				for (const double reach : {-15.0, 17.0})
+				// A fast boot has to look further, or it is at the edge before it is up.
+				const double soon = 17.0 + Clamp(.1 * Dot(foot.Goes, Heading), 0.0, 45.0);
+				for (const double reach : {-15.0, 17.0, soon})
 				{
 					const GroundPoint edge = ground(real.x + Heading.x * reach, real.y + Heading.y * reach, in.Position.z);
 					lies = std::max(lies, Clamp(edge.Z - in.Position.z, -45.0, 45.0));
@@ -1692,6 +1699,11 @@ private:
 				// A foot goes through the air so that it jerks as little as it can: softly off, and softly down just where and when it shall stand.
 				// On the run it hangs on his leg and goes as the movement has it, with what is missing added on the way.
 				const Vec3 shown{foot.Shown.x, foot.Shown.y, 0}, base = foot.Runs ? Vec3{at.x, at.y, 0} : shown, left = Vec3{next.At.x, next.At.y, 0} - (foot.Runs ? next.Simply + Vec3{foot.Off.x, foot.Off.y, 0} : shown), ends = Sprints ? next.Goes : foot.Runs ? next.Goes * -1.0 : Vec3{};
+				if (!Sprints && !foot.Runs)
+				{
+					// A boot that is fast and nearly there has no time left, whatever he had in mind: it would swing far over the place and back.
+					next.In = std::min(next.In, std::max(3.2 * Length(left) / std::max(Length(foot.Flies), 1.0), .1));
+				}
 				// On the run the beat does not wait.
 				const double flat = Sprints ? std::max(next.In, dt) : Lasts(left, foot.Flies, foot.Pulls, ends, std::max(next.In - (foot.Runs ? 0.0 : .02), dt)), u = std::min(dt / flat, 1.0);
 				const Swing swing(left, foot.Flies, foot.Pulls, ends, flat);

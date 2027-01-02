@@ -41,6 +41,7 @@ public:
 		double ToesDeg = 0.0; // and his toes point down by this
 		Vec3 From, Spot;      // where it left and where it goes
 		bool Fixed = false;   // it knows its step
+		bool Torn = false;    // it left before its time, because the leg could reach no further
 	};
 
 	bool On() const { return Goes; }
@@ -75,14 +76,16 @@ public:
 			return look(p, Line[std::clamp(at, 0, Along - 1)]);
 		};
 		// Is there a stair about him?
-		double low = 1e9, top = -1e9;
+		double low = 1e9, top = -1e9, first = 0.0; // and where it begins, he looks at the step behind it too
 		const int ahead = std::clamp(static_cast<int>(he.Speed * Sees / 11.0), 7, 17);
-		for (int i = -4; i <= ahead; ++i)
+		for (int i = -4; i <= ahead + 4; ++i)
 		{
 			const double here = high(he.Position + he.Way * (i * 11.0));
+			first = i == ahead + 1 ? top - low : first;
 			low = std::min(low, here);
 			top = std::max(top, here);
 		}
+		top = first > 8.0 ? top : low + first;
 		const Vec3 face = Aside(he.FaceDeg, 0.0, 1.0);
 		const bool was = Goes;
 		Goes = !he.Stays && he.Speed > (was ? 25.0 : 45.0) && std::fabs(Dot(face, he.Way)) > .6;
@@ -167,7 +170,7 @@ public:
 			{
 				const double part = PartOf(side);
 				const Foot& foot = Feet[side];
-				const bool flies = part >= stays;
+				const bool flies = part >= stays || foot.Torn;
 				if (flies && foot.Stands)
 				{
 					continue; // it leaves just now and does not know yet where it goes
@@ -207,7 +210,14 @@ public:
 			Hangs[side] = was ? Hangs[side] + (hangs - Hangs[side]) * (1.0 - std::exp(-dt / .05)) : hangs;
 			const Flat hip{Hangs[side].X, Hangs[side].Z + Height};
 			const double yaw = he.FaceDeg + (side == 0 ? -6.0 : 6.0);
-			if (part < stays)
+			if (run > .3 && up > 0.0 && foot.Stands && part > .5 * stays && part < stays)
+			{
+				// Who comes running may have put it down too early. He takes it along before his leg is stretched.
+				const Flat ankle = Ankle(Dot(foot.Ball - he.Position, he.Way), foot.Ball.z, foot.TipDeg), later{hip.X + pace.Gone(.05), hip.Z + climbs * .05};
+				foot.Torn = foot.Torn || std::hypot(ankle.X - later.X, ankle.Z - later.Z) > Straight - 1.0;
+			}
+			foot.Torn = foot.Torn && part >= .5 * stays && part < stays;
+			if (part < stays && !foot.Torn)
 			{
 				if (!foot.Stands)
 				{
