@@ -1412,6 +1412,7 @@ void APeakPlayerController::Act(APeakCharacter& Body, const FPeakFrameInput& Inp
 	Legs.Right = Move.Y;
 	Legs.Busy = Input.bAim || Input.bFireDown || Input.bFirePressed || Input.bRound || Input.bPull || Body.Weapon().Reloading() || Body.Body().Treating();
 	Legs.Low = Input.bCrouch || bCrouchToggled;
+	Legs.LeanDeg = Body.Intent.LeanTargetDeg;
 	const bool bRunsAlone = AutoRun.Update(Legs, DeltaSeconds);
 	Body.Intent.bSprint = !bDazed && (Input.bSprint || bSprintLatched || bRunsAlone);
 	Body.Intent.bCrouch = Input.bCrouch || bCrouchToggled;
@@ -1465,7 +1466,7 @@ void APeakPlayerController::Act(APeakCharacter& Body, const FPeakFrameInput& Inp
 	}
 	if (bJump && Body.Body().GetFunction().CanStand)
 	{
-		Body.Jump();
+		Body.Leap();
 	}
 }
 

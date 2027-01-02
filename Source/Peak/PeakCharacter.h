@@ -3,8 +3,11 @@
 #include "CoreMinimal.h"
 #include "Core/BodyModels.h"
 #include "Core/Exposure.h"
+#include "Core/Clamber.h"
 #include "Core/CornerShot.h"
+#include "Core/DoorEase.h"
 #include "Core/Gait.h"
+#include "Core/GroundRide.h"
 #include "Core/HandLine.h"
 #include "Core/HandSwap.h"
 #include "Core/WeaponMotion.h"
@@ -56,11 +59,15 @@ class PEAK_API UPeakMovement : public UCharacterMovementComponent
 public:
 	virtual void TickComponent(float DeltaTime, enum ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 	virtual void CalcVelocity(float DeltaTime, float Friction, bool bFluid, float BrakingDeceleration) override;
+	virtual bool CanCrouchInCurrentState() const override;
 
 	/** Written by the character every tick. */
 	bool bLegs = false;  // somebody conscious stands on them
 	bool bGuard = false; // and he is one of the crew
 	double GunKg = 0.0;
+	bool bReady = false; // aims or crouches, so a run ends sooner
+	bool bOver = false;  // the player gets over a low wall, with this velocity
+	FVector OverVelocity = FVector::ZeroVector;
 
 private:
 	PeakCore::LegDrive Legs;
@@ -78,6 +85,7 @@ public:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void Landed(const FHitResult& Hit) override;
+	virtual void OnJumped_Implementation() override;
 
 	/** Written by the controller every tick. View direction comes from the control rotation. */
 	FPeakIntent Intent;
@@ -113,6 +121,8 @@ public:
 	/** Sets off over a wall that is straight ahead, if his body can just now. */
 	bool Climb(const PeakCore::LowWall& Wall);
 	bool IsClimbing() const { return Over.Is(); }
+	/** The jump button of the player: over a low wall if there is one ahead, or a plain jump. */
+	void Leap() { LeapAsked = PeakCore::Clamber::Patience + 0.05; bLeapNew = true; }
 	/** Whether MotionBricks made what this invader does right now. */
 	bool MovesByModel() const { return bMoves && Moves.Made(); }
 	PeakCore::Mover::Lack LacksModel() const { return bMoves ? Moves.Lacking() : PeakCore::Mover::Lack::Nothing; }
@@ -152,7 +162,7 @@ public:
 	/** How the body moves: velocity, acceleration, distance walked, phase of the steps, feet that landed this frame, landing. */
 	const PeakCore::BodyMotion& BodyInMotion() const { return Motion; }
 	/** Hands this frame's wish to walk to the movement component, just before it moves. */
-	void PushWalk();
+	void PushWalk(double DeltaSeconds);
 
 	/** The frame of the body: origin between the feet, x forward, y right, z up. */
 	FTransform BodyFrame() const;
@@ -175,6 +185,11 @@ public:
 
 private:
 	void UpdateClimb(double DeltaSeconds, bool bConscious);
+	/** Starts, goes on with and ends the way over a low wall, before the movement component moves. */
+	void WorkLeap(const FVector& Way, double DeltaSeconds);
+	/** What the player's capsule would stand on, and what it would run into. */
+	bool GroundUnder(double X, double Y, double From, double To, double& Z) const;
+	double WayFree(const FVector& From, const FVector& Direction, double Length) const;
 	void UpdateMovement(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateLean(double DeltaSeconds, const PeakCore::Function& Condition);
 	/** Feels for the corner or cover in front and lets the gun, the hips and a crouch answer to it. */
@@ -263,6 +278,12 @@ private:
 	FVector2D HandTurned = FVector2D::ZeroVector;  // by the player, since the last frame
 	double KickToHand = 0.0;                       // 1 while a shot throws the hand and not the head
 	PeakCore::BodyMotion Motion;
+	PeakCore::GroundRide Ride;  // of the player: the eye over stairs and kerbs
+	PeakCore::Clamber Hop;      // over low walls
+	PeakCore::DoorEase Door;    // past the frames of doors
+	double LeapAsked = 0.0;     // seconds that the jump button still counts
+	double LeapFloor = 0.0;     // where the feet stood last
+	bool bLeapNew = false;      // and it was pressed just now
 	PeakCore::Gait Stride;
 	PeakCore::Mover Moves; // the invaders' own movement, laid over Stride while nothing hurts
 	PeakCore::Vaulting Over; // a low wall, and until he is behind it nothing else moves him
