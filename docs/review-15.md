@@ -172,3 +172,8 @@ Three starts each at delays 3, 5 and 6, and `turns.sh` (new): a run turned back 
 | running up stairs, hips over the slope | 69 | 70 to 72 | no (80) |
 
 Picture of the jump: /mnt/project-files/quality/r15/turn-back-c01eadba.jpg
+
+## Invaders on flat ground in d2c03392: passed
+`turns.sh`: none of 42 turns at a run has both boots in the air for over .2 s, the longest .18 s (c01eadba 5 of 42, .35 s). In three strips he brakes, sets a boot and runs off. Everything else is as in c01eadba, give or take: run back jolts 10.4 to 14.0, walk to run 9.7. A crouched walk slips 12.9 cm once as it begins (delay 5, 1.3 to 1.5 s), 6.7 before.
+Picture: /mnt/project-files/quality/r15/turn-back-d2c03392.jpg
+Still open on stairs and low walls, see 25a89db7: the squat going up, and the knee in the low wall.
