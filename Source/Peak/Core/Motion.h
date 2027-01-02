@@ -73,9 +73,10 @@ struct GuardLegs
 	static constexpr double Grip = 850.0, Slows = 520.0;
 	static constexpr double TurnsOff = 60.0; // how far before a corner he begins to turn
 
+	/** As people with a rifle do it: more than half a second and nearly two metres into a run, and as much out of it. */
 	static LegLimits At(double speed)
 	{
-		return {Lerp(1500.0, 560.0, Ramp(speed, 60.0, 480.0)), Lerp(1300.0, Slows, Ramp(speed, 110.0, 480.0)), Slows, Grip};
+		return {Lerp(1000.0, 290.0, Ramp(speed, 60.0, 560.0)), Lerp(1100.0, 540.0, Ramp(speed, 110.0, 330.0)), Slows, Grip};
 	}
 	/** The fastest that he gets round a corner without being carried past the new way. Degrees is by how much the way turns. */
 	static double RoundCorner(double degrees) { return std::sqrt(Grip * TurnsOff / std::max(std::sin(Clamp(degrees, 0.0, 180.0) * 0.5 * DegToRad), 0.05)); }
@@ -83,7 +84,7 @@ struct GuardLegs
 	static double StopsIn(double speed)
 	{
 		const double v = speed * speed;
-		return speed < 86.0 ? 0.066 * speed : speed < 200.0 ? 5.7 + (v - 7400.0) / 2600.0 : speed < 330.0 ? 18.2 + (v - 40000.0) / 1800.0 : 56.5 + (v - 108900.0) / 1240.0;
+		return speed < 86.0 ? 0.063 * speed : speed < 110.0 ? 5.4 + (v - 7400.0) / 1900.0 : speed < 220.0 ? 7.9 + (v - 12100.0) / 1680.0 : speed < 330.0 ? 29.5 + (v - 48400.0) / 1220.0 : 79.1 + (v - 108900.0) / 1062.0;
 	}
 	/** The most speed so far from a place where it has to be down to another one. */
 	static double Before(double distance, double after) { return std::sqrt(after * after + 2.0 * Slows * std::max(distance, 0.0)); }
