@@ -260,6 +260,7 @@ private:
 		double Rests = 0.0; // so long it stands at least
 		bool Aimed = false; // it is nearly down and goes to this place
 		Vec3 Spot;
+		double Stills = 60.0; // per second, how fast it comes to rest where it lands
 		bool Waits = false; // it would go, but the other one is in the air
 		Vec3 From, Flies, Pulls; // where it stood, and how fast it goes and is pulled now
 		double Rise = 0.0;   // of the ground there against the floor he is on
@@ -519,13 +520,12 @@ private:
 		// Who just runs on goes on in the same even steps.
 		const double later = std::hypot(wish.At[2].x - wish.At[1].x, wish.At[2].y - wish.At[1].y) * 3.0;
 		const bool even = !walks && speed > 250.0 && std::fabs(later / slower - speed) < 50.0 && std::fabs(wish.At[2].y) < .12 * std::fabs(wish.At[2].x) && std::fabs(wish.YawDeg[2]) < 15.0;
-		const int needs = wish.Needs;
 		wish.Needs = walks ? Takes::Aimed : even && Caught->Has(Takes::Steady) ? Takes::Steady : Takes::Carried;
 		double cost = 0.0, stays = 0.0;
 		const int best = Caught->Best(wish, Reel(Plays), At, cost, stays);
 		Wanted = in.Wants;
 		Faced = in.FaceDeg;
-		Needs = needs;
+		Needs = Takes::Carried | Takes::Wary; // so that whoever has him next looks at once
 		Changed = false;
 		if (best < 0)
 		{
@@ -1331,7 +1331,7 @@ private:
 		const double floor = in.Position.z + Stood + foot.Rise; // where the ball of a flat boot is
 		// A boot that still goes along is not quite down, and one that is pulled away is already up. One that he has to put elsewhere he lifts.
 		const double fast = Started ? Length(Flat(foot.Goes)) : 0.0, far = WasReal && !foot.Holds ? Length(Flat(foot.Gap)) : 0.0;
-		const double lifts = 2.4 * Ramp(fast, 12, 90) + Clamp(.35 * (far - 2.0), 0.0, 7.0);
+		const double lifts = Lerp(3.6, 2.4, Ramp(std::hypot(in.Velocity.x, in.Velocity.y), 180, 320)) * Ramp(fast, 6, 50) + Clamp(.35 * (far - 2.0), 0.0, 7.0);
 		foot.Clear = WasReal ? foot.Clear + (lifts - foot.Clear) * (1.0 - std::exp(-dt / (lifts > foot.Clear ? .02 : .015))) : 0.0;
 		there.z += foot.Rise + foot.Clear * (1.0 - .8 * Ramp(over, 3, 12));
 		const bool stands = Now.Stands[side] > .5;
@@ -1363,7 +1363,9 @@ private:
 		{
 			foot.Holds = foot.Fresh = true;
 			// It comes to rest within the next few hundredths of a second, and not at once.
-			foot.At = Started ? foot.Shown + Flat(foot.Goes) * .027 : there;
+			const double soon = Lerp(.019, .027, Ramp(std::hypot(in.Velocity.x, in.Velocity.y), 180, 320));
+			foot.Stills = .73 / soon * 2.2;
+			foot.At = Started ? foot.Shown + Flat(foot.Goes) * soon : there;
 			foot.At.z = floor;
 			foot.Lands = Started ? Rest{foot.Shown - foot.At, foot.Goes} : Rest{};
 			foot.YawDeg = yaw + foot.OffYaw;
@@ -1380,7 +1382,7 @@ private:
 			}
 			else
 			{
-				foot.Lands.Step(60.0, dt);
+				foot.Lands.Step(foot.Stills, dt);
 				shown = Flat(foot.At + foot.Lands.X) + Vec3{0, 0, floor + foot.Lands.X.z};
 			}
 		}
