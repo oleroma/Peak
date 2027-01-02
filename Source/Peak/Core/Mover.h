@@ -221,6 +221,12 @@ private:
 		bool Steps = false;  // he stands and puts it where it is more comfortable
 		double Rises = 0.0, Clear = 0.0, Down = 0.0;
 		Vec3 Knee; // where it pointed last
+		Vec3 Goes;           // how fast it went there on a stair
+		double Falls = 0.0;  // how fast that gap closes, up and down
+		double Fresher = 0.0; // 1 when it just came off a stair
+		Vec3 Likes, Liked;   // where the movement has its ball, in the world, and how fast that goes
+		Vec3 Thigh, Ankle;   // the ends of the leg in the world, as shown
+		double Tip = 0.0;    // how far the heel is up over the toes, in degrees
 		Vec3 Shown, Gap; // its ball in the world, and how far that is still off where it belongs since the way it moves has changed
 		Turning Lies, Twist;  // how it lies in the world, and the same for that
 		double Twists = 0.0;
@@ -989,6 +995,11 @@ private:
 			{
 				he.Balls[i] = Feet[i].Shown;
 				he.Stands[i] = Feet[i].Holds;
+				he.Likes[i] = Feet[i].Likes;
+				he.LikesToStand[i] = Now.Stands[i] > .5;
+				he.Thighs[i] = Feet[i].Thigh;
+				he.Ankles[i] = Feet[i].Ankle;
+				he.Tips[i] = Feet[i].Tip;
 			}
 			const double side = Left ? -1.0 : 1.0;
 			Steps.Update(he, dt, [&ground, side](double x, double y, double z) { return ground(x, y * side, z).Z; });
@@ -1204,13 +1215,15 @@ private:
 			const double lifts = low + uphill.x * (ball[i].x - under.x) + uphill.y * (Left ? -1.0 : 1.0) * (ball[i].y - under.y);
 			const bool stands = Now.Stands[i] > .5;
 			Vec3 at = in.Position + Yawed(ball[i], in.YawDeg);
+			foot.Liked = Started ? (at - foot.Likes) * (1.0 / dt) : Vec3{};
+			foot.Likes = at;
 			if (plans)
 			{
 				// He knows already where it goes.
 				const StairSteps::Foot& step = Steps.Of(i);
 				const Vec3 there = step.Ball;
-				foot.Gap = Started && !foot.Plans ? foot.Shown - there : foot.Gap;
-				foot.Gap = Started ? foot.Gap * std::exp(-dt / .05) : Vec3{};
+				foot.Goes = Started ? (there + foot.Gap - foot.Shown) * (1.0 / dt) : Vec3{};
+				foot.Gap = Started ? foot.Gap * std::exp(-dt / .05) : Vec3{}; // it goes on from where the foot is
 				foot.Fades = Started && !foot.Plans;
 				foot.Plans = true;
 				foot.Shown = there + foot.Gap;
@@ -1255,7 +1268,9 @@ private:
 			if (foot.Plans)
 			{
 				foot.Plans = foot.Holds = false;
-				foot.Off = {foot.Shown.x - at.x, foot.Shown.y - at.y, 0};
+				const Vec3 drifts = foot.Goes - foot.Liked;
+				foot.Off = Vec3{foot.Shown.x - at.x, foot.Shown.y - at.y, 0} + Vec3{foot.Liked.x, foot.Liked.y, 0} * dt; // so that it goes on as fast as it went
+				foot.Drifts = in.Polish.Feet && !Vaulted ? Vec3{drifts.x, drifts.y, 0} : Vec3{};
 				foot.Gap = {0, 0, 1e9};
 			}
 			const double yaw = in.YawDeg + out.Turns[bone].YawDeg();
@@ -1339,8 +1354,18 @@ private:
 			if (foot.Gap.z > 1e8)
 			{
 				foot.Gap = {0, 0, foot.Shown.z - in.Position.z - goal[i].z};
+				foot.Falls = Vaulted ? 0.0 : foot.Goes.z;
+				foot.Gap.z += foot.Falls * dt;
 			}
-			foot.Gap = foot.Gap * std::exp(-dt / .06);
+			else
+			{
+				Rest rest{{foot.Gap.z, 0, 0}, {foot.Falls, 0, 0}};
+				rest.Step(21.0, dt);
+				foot.Gap.z = rest.X.x;
+				foot.Falls = rest.V.x;
+			}
+			foot.Gap.x = foot.Gap.y = 0.0;
+			foot.Fresher = foot.Fades ? 1.0 : foot.Fresher * std::exp(-dt / .12);
 			goal[i].z += foot.Gap.z;
 			foot.Shown = in.Position + Yawed(goal[i], in.YawDeg);
 			Untwist(foot, sole[i], in.YawDeg, dt);
@@ -1365,9 +1390,9 @@ private:
 				return -gap.z - std::sqrt(std::max(full * full - gap.x * gap.x - gap.y * gap.y, 100.0));
 			};
 			// First the heel comes up over the ball of the foot, and only then the hips come down.
-			const double lift = Clamp((lacks(goal[i]) + 2.0) * 3.6, 0.0, 38.0);
+			const double lift = plans ? 0.0 : Clamp((lacks(goal[i]) + 2.0) * 3.6, 0.0, 38.0); // on a stair it does as much as it has to already
 			Rest heel{{foot.Heel - lift, 0, 0}, {foot.Heels, 0, 0}};
-			heel.Step(45.0, dt);
+			heel.Step(plans ? 45.0 : Lerp(45.0, 16.0, foot.Fresher), dt);
 			foot.Heel = heel.X.x + lift;
 			foot.Heels = heel.V.x;
 			if (foot.Heel > .1)
@@ -1408,8 +1433,11 @@ private:
 			out.Turns[ankle] = sole[i];
 			joints[ankle + 1] = end + sole[i] * (All->Place(ankle + 1) - All->Place(ankle));
 			// The toes lie flat on the ground as long as they stand.
-			out.Turns[ankle + 1] = !plans ? Turning::About({0, 0, 1}, Feet[i].OffYaw) * out.Turns[ankle + 1] : Steps.Of(i).Stands ? Turning::About({0, 0, 1}, Wrap(Steps.Of(i).YawDeg - in.YawDeg)) : sole[i];
+			out.Turns[ankle + 1] = !plans ? Turning::About({0, 0, 1}, Feet[i].OffYaw) * out.Turns[ankle + 1] : Turning::About({0, 0, 1}, Wrap(Steps.Of(i).YawDeg - in.YawDeg)) * Turning::About({0, 1, 0}, Steps.Of(i).ToesDeg);
 			hinge[i] = Normalized(Cross(out2, end - joints[hip])); // to his right
+			Feet[i].Thigh = in.Position + Yawed(joints[hip], in.YawDeg);
+			Feet[i].Ankle = in.Position + Yawed(end, in.YawDeg);
+			Feet[i].Tip = std::asin(Clamp(-(sole[i] * Vec3{1, 0, 0}).z, -1.0, 1.0)) * RadToDeg;
 		}
 		for (int i = 1; i < Count; ++i)
 		{
