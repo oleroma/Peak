@@ -414,7 +414,7 @@ private:
 		TriggerWas = trigger;
 
 		const ShapeFrame body = Frame();
-		const Vec3 eye = body.Point(Pose.EyePoint() + Motion.HeadShift);
+		const Vec3 eye = body.Point(Pose.EyePoint() + (Moved ? Vec3{} : Motion.HeadShift));
 		const Vec3 look{Clamp(LookPitch + Recoil.PitchDeg(), -89.0, 89.0), LookYaw + Recoil.YawDeg() + Pose.TurnedDeg, Leaning.AngleDeg + Motion.ViewRollDeg};
 		const ShapeFrame view = TurnedFrame({}, look);
 		const ShapeFrame seen = Pose.Bones.Limp > 0.0 ? Turning(view, OnlyTurn(body.Inside({{}, Pose.Bones.Head.X, Pose.Bones.Head.Y, Pose.Bones.Head.Z})), Pose.Bones.Limp) : view;

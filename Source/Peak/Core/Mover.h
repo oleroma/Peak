@@ -202,6 +202,8 @@ public:
 	bool Holds(int foot) const { return Feet[Left ? 1 - foot : foot].Holds; }
 	int Changes() const { return Switches; }
 	/** The most in cm/s that his legs can do where he is. */
+	const StairSteps& OnStairs() const { return Steps; }
+	int Thrown = 0; // for tests: so often a boot on a stair had to be held back
 	double Fastest(double flat) const { return Model ? Steps.Fastest(flat) : 1e9; }
 	/** Whether what he does now was made by the model. */
 	bool Made() const { return Plays > 0; }
@@ -477,7 +479,7 @@ private:
 		const double speed = std::hypot(in.Velocity.x, in.Velocity.y), wants = std::hypot(in.Wants.x, in.Wants.y);
 		// Nobody turned right round in the middle of a run: there the model has him.
 		const bool back = speed > 60.0 && wants > 1.0 && Dot(in.Velocity, in.Wants) < -.1 * speed * wants;
-		const bool can = !in.Low && in.Limps == 0 && !OnStair && (!Steps.On() || Steps.Behind()) && std::fabs(Slope) < .1 && in.Polish.Feet;
+		const bool can = !in.Low && in.Limps == 0 && !OnStair && (!Steps.On() || Steps.Behind()) && (Real() || speed > 80.0 || !Steps.Near()) && std::fabs(Slope) < .1 && in.Polish.Feet;
 		const bool walked = Real() && (Caught->Of(At).Is & Takes::Aimed) != 0, ran = Real() && !walked;
 		const double run = ran ? 150.0 : 230.0;
 		const bool runs = !back && in.Aim < .3 && (wants > run || (speed > run && (ran || wants < 1.0)));
@@ -548,14 +550,16 @@ private:
 		{
 			return Real() && !ends;
 		}
-		if (Steps.Behind(.0) && !Steps.Behind(.7))
+		if (Steps.Behind(.0) && !Steps.Behind(1.5))
 		{
 			// Behind a stair he goes on by his own steps until the boot that stands also stands in what was captured.
 			for (int i = 0; i < 2; ++i)
 			{
 				const int next = std::min(best + 2, Caught->Size() - 1);
-				const double high = Caught->Ball(next, i).z - feet[i].z;
-				if ((Feet[i].Holds && Caught->Raw(next).Pose.Stands[i] < .5) || high > 6.0 || high < -9.0)
+				const Vec3 off = Caught->Ball(next, i) - feet[i];
+				const double along = Dot(Flat(off), Normalized(Yawed(Flat(in.Velocity), -Turned)));
+				// The one that stands is about where theirs stood, and the other one need not come back.
+				if (Feet[i].Holds ? Caught->Raw(next).Pose.Stands[i] < .5 || std::fabs(along) > 24.0 : off.z > 6.0 || off.z < -9.0 || along < -12.0)
 				{
 					return false;
 				}
@@ -1458,9 +1462,12 @@ private:
 			he.Position = in.Position;
 			he.Speed = std::hypot(in.Velocity.x, in.Velocity.y);
 			he.Way = Normalized(Vec3{in.Velocity.x, in.Velocity.y, 0}, {1, 0, 0});
-			he.Speed = Started && in.Limps == 0 && !in.Over && in.Polish.Steps && in.Polish.Feet ? he.Speed : 0.0;
+			const bool may = Started && in.Limps == 0 && !in.Over && in.Polish.Steps && in.Polish.Feet;
+			he.Speed = may ? he.Speed : 0.0;
+			he.Stays = !may || (in.Low && he.Speed <= 25.0);
 			he.Wants = std::hypot(in.Wants.x, in.Wants.y);
 			he.FaceDeg = Turned;
+			he.Heads = he.Wants > 20.0 ? Flat(in.Wants) * (1.0 / he.Wants) : Vec3{};
 			for (int i = 0; i < 2; ++i)
 			{
 				he.Balls[i] = Feet[i].Shown;
@@ -1471,6 +1478,7 @@ private:
 				he.Ankles[i] = Feet[i].Ankle;
 				he.Tips[i] = Feet[i].Tip;
 			}
+			he.Waits = Caught && in.Aim < .3 && he.Wants > 230.0; // for a moment of a captured run that fits, see SearchCaptures
 			// On the run a boot that is nearly down comes down first, or it would stop in the air.
 			for (const Sole& foot : Feet)
 			{
@@ -1719,6 +1727,26 @@ private:
 			}
 		}
 
+		// Whoever was recorded looked at the floor in front of him and nodded with each step. Real heads stay level within three degrees: the eyes
+		// are on what may come, and behind the gun he looks along the barrel, only bowed a little to the sights.
+		{
+			const Vec3 faces = out.Turns[Head] * Vec3{1, 0, 0};
+			const double level = std::hypot(faces.x, faces.y), is = std::atan2(faces.z, level) * RadToDeg;
+			const double goes = Clamp(in.PitchDeg, -40.0, 45.0);
+			Gazes = Started ? Gazes + (goes - Gazes) * (1.0 - std::exp(-dt / .08)) : goes;
+			const double holds = std::max(Aims * in.Stock, .85 * posture), sees = Lerp(Gazes - 4.0, in.PitchDeg - HeadBows, Aims * in.Stock);
+			const double bowed = Clamp(sees - is, -25.0, 55.0) * holds;
+			if (level > .2)
+			{
+				const Vec3 across{-faces.y / level, faces.x / level, 0};
+				for (const auto& [joint, share] : {std::pair{static_cast<int>(Neck1), .2}, {static_cast<int>(Neck2), .55}, {static_cast<int>(Head), 1.0}})
+				{
+					out.Turns[joint] = Turning::About(across, -bowed * share) * out.Turns[joint];
+				}
+				All->Joints(out, joints);
+			}
+		}
+
 		// The takes know nothing of a stock and stand square behind the gun, which would end in his throat. He turns side on, his
 		// shoulder goes behind the butt, and the neck brings the head over to the cheek piece. The eye stays where it is.
 		const double stock = Aims * in.Stock;
@@ -1822,6 +1850,16 @@ private:
 				foot.Gap = !Started ? Vec3{} : WasReal ? foot.Shown + foot.Goes * dt - there : foot.Gap * std::exp(-dt / .05);
 				foot.Fades = Started && (!foot.Plans || WasReal);
 				foot.Plans = true;
+				if (Started)
+				{
+					// Whatever happens under him, a stair that is broken or a turn in the middle of it: no boot is ever thrown about. What is too
+					// much for one moment it makes up for in the next ones.
+					const double most = 11.0 * std::max(dt * 60.0, 1.0) * dt * 60.0;
+					const Vec3 jumps = there + foot.Gap - foot.Shown - foot.Goes * dt;
+					const double far = Length(jumps);
+					Thrown += far > most;
+					foot.Gap = far > most ? foot.Gap - jumps * (1.0 - most / far) : foot.Gap;
+				}
 				foot.Goes = Started ? (there + foot.Gap - foot.Shown) * (1.0 / dt) : Vec3{};
 				foot.Shown = there + foot.Gap;
 				foot.At = foot.Shown;
@@ -2050,6 +2088,18 @@ private:
 					next.At = next.At + way * (Clamp(ahead, Lerp(.08 * fast, 40.0 * Ramp(fast, 30, 180), Brakes), Lerp(52.0, 36.0, Pushes)) - ahead) * std::max(Ramp(fast, 130, 190), Brakes); // to brake, each foot is set down well in front
 					// Nor further than his leg reaches, on any side.
 					next.At = body + Short(Flat(next.At - body), 58.0) + Vec3{0, 0, next.At.z - body.z};
+				}
+				if (!Sprints && !foot.Steps && !foot.Aimed && speed > 20.0 && foot.Goes.z < -15.0 && foot.Shown.z - in.Position.z - foot.Rise < Stood + 6.0)
+				{
+					// He stops sooner than this step thought. A boot that is nearly down and past its place comes down where it is, and never goes back for it.
+					const Vec3 way = Normalized(Flat(in.Velocity)), where = Flat(foot.Shown + foot.Flies * .03);
+					if (Dot(Flat(next.At) - Flat(foot.Shown), way) < -3.0 && Dot(where - Flat(in.Position), way) > 0.0 && Length(where - Flat(in.Position)) < 58.0)
+					{
+						foot.Aimed = true;
+						foot.Spot = {where.x, where.y, next.At.z};
+						next.In = std::min(next.In, .1);
+						foot.Next = next.In + dt;
+					}
 				}
 				if (!foot.Steps)
 				{
@@ -2361,9 +2411,11 @@ private:
 	static constexpr double SideOnDeg = 32.0;
 	static constexpr Vec3 Pocket{12.5, 13.5, 140};
 	enum { HipPlace = TakeJoints::Count, GunPlace, GunTurns, RestCount };
+	static constexpr double HeadBows = 9.0; // degrees, a shooter's head below his barrel
 	static constexpr double Sprinted = 385.0, Strolled = 130.0; // cm/s, as fast as they ran and walked in the captures
 	const Takes *All = nullptr, *Caught = nullptr;
 	bool Halts = false, Halted = false;
+	double Gazes = 0.0; // how far up he looks
 	double StoodFor = 0.0, Sets = 0.0; // so long he has stood still, in seconds
 	bool WasReal = false;
 	bool Started = false, Left = false, Changed = true;
