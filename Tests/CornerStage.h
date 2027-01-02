@@ -126,6 +126,7 @@ struct Carrier
 			hands.Blind = Peek.Blind();
 			hands.Round = Shot.Steers();
 			hands.Aiming = Aiming;
+			hands.Trigger = Trigger;
 			const CornerEdge& front = Peek.Closest();
 			hands.Peek = Looks.Update(front.Side, front.Y, LeanPose{Lean, Posture()}.Eye().y, Lean, Length(Velocity), dt);
 			Hands.Update(hands, dt);

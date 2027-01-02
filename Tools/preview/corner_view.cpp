@@ -28,6 +28,7 @@ struct Picture
 	ShapeFrame Eye;
 	std::vector<Vec3> Pixels;
 	std::vector<double> Depth;
+	double Nearer = 1.0; // NearDrawing::Share for what is drawn next: about the eye that changes nothing but the depth
 
 	Picture(int w, int h, double fov, const ShapeFrame& eye) : W(w), H(h), Fov(fov), Eye(eye), Pixels(static_cast<size_t>(w * h)), Depth(static_cast<size_t>(w * h), 1e9) {}
 	double Scale() const { return W / 2.0 / std::tan(Fov * DegToRad / 2); }
@@ -97,7 +98,7 @@ void Draw(Picture& out, const ShapeMesh& mesh, const ShapeFrame& at, const Vec3&
 			for (int c = 0; c < 3; ++c)
 			{
 				const Vec3& p = points[k[c]];
-				behind = behind || p.x < 3.0;
+				behind = behind || p.x * out.Nearer < 1.0;
 				x[c] = out.W / 2.0 + f * p.y / p.x;
 				y[c] = out.H / 2.0 - f * p.z / p.x;
 			}
@@ -109,7 +110,7 @@ void Draw(Picture& out, const ShapeMesh& mesh, const ShapeFrame& at, const Vec3&
 			{
 				const double w1 = ((px - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (py - y[0])) / area, w2 = ((x[1] - x[0]) * (py - y[0]) - (px - x[0]) * (y[1] - y[0])) / area, w0 = 1 - w1 - w2;
 				if (w0 < 0 || w1 < 0 || w2 < 0) { continue; }
-				const double depth = 1.0 / (w0 / points[k[0]].x + w1 / points[k[1]].x + w2 / points[k[2]].x);
+				const double depth = out.Nearer / (w0 / points[k[0]].x + w1 / points[k[1]].x + w2 / points[k[2]].x);
 				if (depth >= out.Depth[out.At(px, py)]) { continue; }
 				out.Depth[out.At(px, py)] = depth;
 				const Vec3 n = Normalized(normals[k[0]] * w0 + normals[k[1]] * w1 + normals[k[2]] * w2);
@@ -148,7 +149,7 @@ struct Moment
 	ShapeFrame Gun;
 	GunPose Pose;
 	HandHold Front;
-	double Change = 0.0;
+	double Change = 0.0, Nearer = 1.0;
 	bool Flash = false;
 	std::vector<HandLinePiece> Line, Outline;
 };
@@ -177,7 +178,7 @@ void DrawGun(Picture& out, const Drawn& shapes, const Moment& now)
 		for (int py = 0; py < out.H && x > 5.0; ++py) for (int px = 0; px < out.W; ++px)
 		{
 			const double r = std::hypot(px - cx, py - cy) / size;
-			if (r < 3.0 && out.Depth[out.At(px, py)] > x - 8.0) { out.Pixels[out.At(px, py)] += Vec3{2.2, 1.3, .5} * std::exp(-r * r * 2.0); }
+			if (r < 3.0 && out.Depth[out.At(px, py)] > (x - 8.0) * out.Nearer) { out.Pixels[out.At(px, py)] += Vec3{2.2, 1.3, .5} * std::exp(-r * r * 2.0); }
 		}
 	}
 }
@@ -290,6 +291,7 @@ int main(int count, char** given)
 			now.Pose = c.Handling.Pose();
 			now.Front = now.Pose.Left;
 			now.Change = c.Change;
+			now.Nearer = c.Near.Share();
 			now.Flash = sinceShot < 1.0 / Fps;
 			GunHold hold;
 			hold.Id = id;
@@ -331,6 +333,7 @@ int main(int count, char** given)
 				{
 					Room(*p, c.Around);
 					for (int i = 0; i < static_cast<int>(BodyPiece::Count); ++i) { Draw(*p, shapes.Theirs[static_cast<size_t>(i)], guard.Body.Pieces[i].At, i ? Guard : Vec3{.09, .09, .08}, false, false, guard.Body.Pieces[i].Length); }
+					eye.Nearer = now.Nearer;
 					DrawBody(*p, shapes, now, p == &eye);
 					DrawGun(*p, shapes, now);
 				}

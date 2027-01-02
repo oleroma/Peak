@@ -45,7 +45,7 @@ inline double ClimbHeldOut(bool stock) { return stock ? BlindClimb.Now() : Lerp(
 constexpr double BlindSpreadDeg = .8;
 constexpr double FollowCmPerSecond = 250.0;
 inline Tuned ReadyDeg{"Corners", "Gun waits at", 45.0, 0.0, 60.0, 1.0, "\xC2\xB0", "Below level, when you look past an edge without aiming."};
-inline Tuned RaiseFast{"Corners", "Gun comes up", 1.6, 1.0, 3.0, .1, "x", "How fast a lowered gun comes up when you aim or fire past an edge. Above 1 it also starts a little before you see past it."};
+inline Tuned RaiseFast{"Corners", "Gun comes up", 1.5, 1.0, 3.0, .1, "x", "How fast a lowered gun comes up when you aim or fire past an edge. Above 1 it also starts a little before you see past it."};
 inline TunedSwitch ShowsClear{"Corners", "Crosshair at walls", true, "While the gun is lowered: hollow as long as it has to stay down, bright from the point where aiming brings it up."};
 }
 
@@ -628,7 +628,7 @@ public:
 		Clear = side == 0 || (open && (past < -3.0 || in.Edge.Depth >= in.ReachCm)) ? open : keep(Clear, past, UpAt - Lead, DownAt - Lead) && (in.EyeFreeCm >= in.ReachCm || (in.EyeFreeCm > in.Edge.Depth - 6.0 && past < (Clear ? 55.0 : 50.0)));
 		Quick = wants && Clear && (side != 0 || Behind);
 		// Who whips back behind an edge gets the gun down as fast.
-		const double flees = wants && !Clear && (side != 0 || Behind) ? Clamp(1.0 + (-Pace - 80.0) / 90.0, 1.0, 2.4) : 1.0;
+		const double flees = wants && !Clear && (side != 0 || Behind) ? Clamp(1.0 + (-Pace - 80.0) / 90.0, 1.0, 1.5) : 1.0;
 		Drops = std::max(flees, MoveTowards(Drops, 1.0, 8.0 * dt));
 		// Behind something low the muzzle has to come over the top, so there it goes up.
 		Low = !in.OverTop && (in.EyeFreeCm >= in.ReachCm ? Low : in.OverFreeCm < in.ReachCm);

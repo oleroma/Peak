@@ -190,7 +190,7 @@ void PlaysRoundACorner()
 		EXPECT(moved < .001);
 		EXPECT(gunFast < 850.0 && headFast < 420.0); // the gun comes up in haste for who aims
 		EXPECT(deepest < 6.5); // for a moment, when somebody who aims past the edge lets go of that with the button held
-		EXPECT(ready < 1.0);
+		EXPECT(ready < .6);
 	}
 	// Without a turn of the wrist the gun is tilted, its top towards the shooter.
 	for (const int side : {1, -1})
@@ -791,6 +791,63 @@ void LoweredGunIsSeen()
 		EXPECT(least > .015);
 		EXPECT(most < (id == WeaponId::Glock17 ? .3 : .02)); // the pistol has no stock, and only its slide stands there
 	}
+}
+
+/** On its way up and down nothing of the gun fills the picture: its stock used to, over two fifths of it for a moment. */
+void TheStockStaysOutOfTheView()
+{
+	constexpr int Across = 64, Down = 36; // of it
+	double most = 0.0;
+	for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::M870}) for (const int side : {1, -1})
+	{
+		const WeaponModels::GunModel model = MakeGunModel(id);
+		Carrier c;
+		c.Plays = true;
+		c.Id = id;
+		c.Around = Wall(12.0 * side, side);
+		// Out, aim, back with the aim held, and out and back quickly.
+		struct Act { double Until, Roll, Speed; bool Aims; };
+		double t = 0.0, worst = 0.0;
+		for (const Act& act : {Act{1.0, 0, 80, false}, Act{1.8, 24, 80, false}, Act{2.6, 24, 80, true}, Act{3.4, 0, 80, true}, Act{4.0, 24, 250, true}, Act{4.6, 0, 250, true}}) for (; t < act.Until; t += 1.0 / 120)
+		{
+			c.Aiming = act.Aims;
+			c.Roll = MoveTowards(c.Roll, act.Roll * side, act.Speed / 120);
+			c.Step(1.0 / 120);
+			const ShapeFrame look = TurnedFrame({}, {0, 0, c.Lean});
+			const Vec3 eye = LeanPose{c.Lean, c.Posture()}.Eye();
+			bool covered[Down][Across] = {};
+			for (int p = 0; p < GunPartCount; ++p)
+			{
+				const ShapeFrame part = c.Gun.Inside(c.Handling.Pose().Parts[p]);
+				for (const ShapeSection& section : model.Parts[p].Sections) for (size_t i = 0; i + 2 < section.Indices.size(); i += 3)
+				{
+					double x[3], y[3], ahead = 0.0;
+					for (size_t k = 0; k < 3; ++k)
+					{
+						const Vec3 to = part.Point(model.Parts[p].Vertices[static_cast<size_t>(section.Indices[i + k])].At) - eye;
+						const double depth = Dot(to, look.X);
+						ahead = depth < 1.5 ? 1e9 : ahead + depth / 3.0;
+						x[k] = Across / 2 * (1.0 + Dot(to, look.Y) / depth);
+						y[k] = Down / 2 - Across / 2 * Dot(to, look.Z) / depth;
+					}
+					const double area = (x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0]);
+					if (ahead > 16.0 || std::fabs(area) < 1e-9) { continue; } // only what is that close
+					for (int v = static_cast<int>(Clamp(std::min({y[0], y[1], y[2]}), 0.0, Down)); v < Down * 2 / 3 && v <= std::max({y[0], y[1], y[2]}); ++v)
+						for (int u = static_cast<int>(Clamp(std::min({x[0], x[1], x[2]}), 0.0, Across)); u < Across && u <= std::max({x[0], x[1], x[2]}); ++u)
+						{
+							const double a = ((u + .5 - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (v + .5 - y[0])) / area, b = ((x[1] - x[0]) * (v + .5 - y[0]) - (u + .5 - x[0]) * (y[1] - y[0])) / area;
+							covered[v][u] = covered[v][u] || (a >= 0.0 && b >= 0.0 && a + b <= 1.0);
+						}
+				}
+			}
+			int count = 0;
+			for (const auto& row : covered) for (const bool one : row) { count += one; }
+			worst = std::max(worst, 100.0 * count / (Across * Down));
+		}
+		most = std::max(most, worst);
+	}
+	std::printf("  on its way up and down the gun covers at most %.1f %% of the picture close to the eye, above its lower third\n", most);
+	EXPECT(most < 5.0);
 }
 
 /** Leaning from an open edge towards the wall beside it: the gun is raised and levelled as a carried weight, and never in the wall. */
@@ -1414,6 +1471,7 @@ int main()
 	ReadyFromTheOpenSide();
 	WhipsRoundAPost();
 	LoweredGunIsSeen();
+	TheStockStaysOutOfTheView();
 	LeansTowardsTheWall();
 	MuzzleStaysOut();
 	SeesTheWallComing();
