@@ -291,7 +291,7 @@ public:
 		Goes = !stays && (holding > 0.0 || (Goes && changing));
 		Share = MoveTowards(Share, Goes ? 1.0 : 0.0, dt / (Goes ? .03 : .15));
 		const double lower = stays ? 0.0 : std::min(StockInView(id, seen, true) * Ramp(-seen.X.z, .1, .3), 40.0) * Share;
-		Low = MoveTowards(Low, lower, (lower > Low ? 700.0 : 350.0) * dt);
+		Low = MoveTowards(Low, lower, (lower > Low ? 700.0 : 250.0) * dt);
 		return Low;
 	}
 
