@@ -38,5 +38,15 @@
     "source": "https://github.com/NVlabs/motionbricks",
     "changes": "Unchanged. Licensed by NVIDIA Corporation under the NVIDIA Open Model Agreement. It makes the movement of the invaders while the game runs. The file lies beside the game and is not in this repository (Content/Motion/README.md).",
     "files": []
+  },
+  {
+    "id": "Motion/Captured",
+    "kind": "motion",
+    "title": "CMU Graphics Lab Motion Capture Database",
+    "author": "Carnegie Mellon University; on the SOMA skeleton by kakakim (CMU-Mocap-SOMA)",
+    "licence": "CMU mocap terms",
+    "source": "https://mocap.cs.cmu.edu/",
+    "changes": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. Starts, runs, stops and turns fitted to the soldier, with a rifle instead of the swing of the arms. Free to use in products, but the data itself may not be sold, so the file lies beside the game and is not in this repository (Content/Motion/README.md).",
+    "files": []
   }
 ]

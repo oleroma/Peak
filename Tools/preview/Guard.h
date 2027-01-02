@@ -211,6 +211,8 @@ public:
 		Moves.Use(takes);
 		Moves.Use(model);
 	}
+	/** Captured movement of real people, see Tools/assets/motion/captures.py. */
+	void Learn(const Takes* captures) { Moves.Learn(captures); }
 	const Mover& Whole() const { return Moves; }
 	const StockRest& Rest() const { return Rested; }
 	std::function<GroundPoint(double, double)> Floor;

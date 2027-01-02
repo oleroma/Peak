@@ -76,15 +76,14 @@ struct GuardLegs
 	/** As people with a rifle do it: more than half a second and nearly two metres into a run, and as much out of it. */
 	static LegLimits At(double speed)
 	{
-		return {Lerp(1000.0, 290.0, Ramp(speed, 60.0, 560.0)), Lerp(1100.0, 540.0, Ramp(speed, 110.0, 330.0)), Slows, Grip};
+		return {Lerp(1000.0, 290.0, Ramp(speed, 60.0, 560.0)), 550.0, Slows, Grip};
 	}
 	/** The fastest that he gets round a corner without being carried past the new way. Degrees is by how much the way turns. */
 	static double RoundCorner(double degrees) { return std::sqrt(Grip * TurnsOff / std::max(std::sin(Clamp(degrees, 0.0, 180.0) * 0.5 * DegToRad), 0.05)); }
 	/** The way that he still needs to stand. */
 	static double StopsIn(double speed)
 	{
-		const double v = speed * speed;
-		return speed < 86.0 ? 0.063 * speed : speed < 110.0 ? 5.4 + (v - 7400.0) / 1900.0 : speed < 220.0 ? 7.9 + (v - 12100.0) / 1680.0 : speed < 330.0 ? 29.5 + (v - 48400.0) / 1220.0 : 79.1 + (v - 108900.0) / 1062.0;
+		return speed * speed / 1066.0 + .4 * Ramp(speed, 0.0, 20.0);
 	}
 	/** The most speed so far from a place where it has to be down to another one. */
 	static double Before(double distance, double after) { return std::sqrt(after * after + 2.0 * Slows * std::max(distance, 0.0)); }
