@@ -1849,10 +1849,10 @@ private:
 			const Vec3 barrel = out.GunTurn * Vec3{1, 0, 0}, top{.5, -.6, .62};
 			out.GunTurn = Turning::Between(out.GunTurn * Vec3{0, 0, 1}, top - barrel * Dot(top, barrel)).Share(hung) * out.GunTurn;
 			// On the run he keeps it below his chin and the muzzle off the horizon.
-			const double carried = rifle * in.Carry * (1.0 - hung) * (1.0 - Aims);
+			const double carried = std::max(rifle * in.Carry, Bounds) * (1.0 - hung) * (1.0 - Aims);
 			const double rises = std::asin(Clamp((out.GunTurn * Vec3{1, 0, 0}).z, -1.0, 1.0)) * RadToDeg, high = out.Gun.z - joints[Spine2].z;
 			const Vec3 across = Normalized(Vec3{(out.GunTurn * Vec3{0, 1, 0}).x, (out.GunTurn * Vec3{0, 1, 0}).y, 0}, {0, 1, 0});
-			out.GunTurn = Turning::About(across, std::max(rises + 16.0, 0.0) * .8 * carried) * out.GunTurn;
+			out.GunTurn = Turning::About(across, std::max(rises + Lerp(16.0, 32.0, Bounds), 0.0) * Lerp(.8, .9, Bounds) * carried) * out.GunTurn;
 			out.Gun.z -= std::max(high - 8.0, 0.0) * .7 * carried;
 			if (in.Over)
 			{
