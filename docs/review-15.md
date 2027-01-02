@@ -88,3 +88,14 @@ The 17 or 18 standing places with the barrel in the post put the eye itself in i
 | door frames, too far | 4 to 11 cm | 3 to 5 cm | yes, near enough |
 
 The link at (465, -69, 594) is only there when the tool is built with -march=native, which lays the city out a little differently. What it shows is real but rare: two drops of 27 and 37 cm within 7 cm of way put the eye past the 65 cm limit, and it falls 5 cm in one frame. A point for the capsule's round foot in Unreal to soften, or for the limit to give way slowly.
+
+## Third look: the gun at corners in 12fff9b5
+`corner.cpp` gives the same as in 5840debb. `round.cpp` is new: the button for round the corner, held 1.2 s, five guns, 96 cases each.
+
+| after the button | over 1 cm in the wall | worst | pass, 1 cm |
+|---|---|---|---|
+| he stays, or aims | 0 to 5 of 96, one frame, as the gun starts out | 2.2 cm (AKM, edge 19), 2.0 (870, edge 1) | nearly |
+| he walks back behind the wall at 120 cm/s | 16 to 27 of 96, up to 183 ms | 10 cm, edge 22 to 25 cm out | no |
+
+The last one: the gun is out as far as the arm goes, the edge overtakes it, and while it counts as held at the edge it is drawn in its true size.
+Low cover gave 0 cm in 30 cases a gun, but the tool does not check that the gun really went over it.
