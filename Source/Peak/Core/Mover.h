@@ -1112,7 +1112,9 @@ private:
 		out.Known = true;
 		out.In = std::max(due - SinceDown, 0.0);
 		const Root root = After(out.In), then = After(out.In + StepTime * StandsFor());
-		out.At = in.Position + Yawed(root.At + Yawed({0, side == 0 ? -7.5 : 7.5, 0}, root.YawDeg) + (then.At - root.At) * .5, Turned);
+		// Something may hold him back, and then he does not get as far as he means to.
+		const Vec3 comes = Short(root.At, std::hypot(in.Velocity.x, in.Velocity.y) * out.In * 1.25 + 8.0), over = Short((then.At - root.At) * .5, 48.0);
+		out.At = in.Position + Yawed(comes + Yawed({0, side == 0 ? -7.5 : 7.5, 0}, root.YawDeg) + over, Turned);
 		out.Simply = out.At;
 		// It still goes ahead when it meets the ground. Would it stop in the air, his leg would stick out in front of him.
 		out.Goes = Flat(in.Velocity) * .45;
