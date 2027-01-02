@@ -158,7 +158,7 @@ public:
 			// Nor does it know a sprint: asked for one, it makes somebody who floats.
 			// He sets off harder than it knows too, so it is told at once where that will end.
 			const double hurry = std::max(stairs, Clamp(std::max(speed, std::hypot(in.Wants.x, in.Wants.y)) / Brisk, 1.0, 1.6));
-			Stairs = stairs > 1.15;
+			Steepens = stairs > 1.15;
 			Hurry = hurry > Hurry && !(stairs > 1.0) ? hurry : Hurry + (hurry - Hurry) * (1.0 - std::exp(-dt / .1));
 			const double soon = Leads() / Takes::Rate / Hurry;
 			Rises = 0.0;
@@ -292,7 +292,7 @@ private:
 	/** The fastest in cm/s that the model is asked to run. */
 	static constexpr double Brisk = 400.0;
 	/** As many as the model makes, see Bricks::Between, or he would have to go faster than he does. How many frames lie between how he is and what he is to reach. Hurrying up a stair he has to know sooner, standing one answer lasts long, and walking it has to last for a whole step. */
-	int Leads() const { return Stairs || Ducks ? 17 : Waiting ? 53 : Strolls ? 37 : 29; }
+	int Leads() const { return Steepens || Ducks ? 17 : Waiting ? 53 : Strolls ? 37 : 29; }
 	const Takes& Reel(int number) const { return number > 0 ? Reels[number - 1] : *All; }
 	void Drop()
 	{
@@ -605,7 +605,7 @@ private:
 			Drop();
 		}
 		// As NVIDIA uses the model: what it made is played nearly to its end, and only then it is asked how he goes on.
-		else if (!news && !Changed && Plays > 0 && (Stairs ? Since < .1 && left > 0.0 : left > (Strolls ? 7.0 : 10.0) + Waited * Takes::Rate * Paced))
+		else if (!news && !Changed && Plays > 0 && (Steepens ? Since < .1 && left > 0.0 : left > (Strolls ? 7.0 : 10.0) + Waited * Takes::Rate * Paced))
 		{
 			return;
 		}
@@ -1244,7 +1244,7 @@ private:
 			StepTime = 1.0 / Lerp(2.9, 4.3, Ramp(speed, 300, 620));
 			SinceDown += dt;
 			Strides = Clamp(SinceDown / std::max(StepTime, .1), 0.0, 1.3);
-			const double runs = Ramp(speed, 260, 400) * (1.0 - Evens) * (in.Low || in.Over || !in.Polish.Feet || !Model ? 0.0 : 1.0);
+			const double runs = Ramp(speed, 260, 400) * (1.0 - Evens) * (in.Low || in.Over || plans || !in.Polish.Feet || !Model ? 0.0 : 1.0) * (1.0 - Ramp(std::fabs(Slope), .04, .14));
 			Bounds += (runs - Bounds) * (1.0 - std::exp(-dt / .12));
 			const bool sprints = Sprints ? Bounds > .3 : Bounds > .5;
 			// The beat begins with the step that he is in, and a boot that is late for it gets the time to come down.
@@ -1438,9 +1438,9 @@ private:
 		Settles = stays && Aims < .1 && std::fabs(pose.Lean.AngleDeg) < 1.0 ? Settles + dt : 0.0;
 		if (Settles > .5 && Feet[0].Holds && Feet[1].Holds)
 		{
-			const auto off = [this](int i) { return std::hypot(Feet[i].Off.x, Feet[i].Off.y); };
-			const int worse = off(0) > off(1) ? 0 : 1;
-			if (off(worse) > 9.0)
+			const auto away = [this](int i) { return std::hypot(Feet[i].Off.x, Feet[i].Off.y); };
+			const int worse = away(0) > away(1) ? 0 : 1;
+			if (away(worse) > 9.0)
 			{
 				Feet[worse].Steps = true;
 				Feet[worse].Drifts = {};
@@ -1529,7 +1529,14 @@ private:
 			foot.Fades = foot.Plans;
 			if (foot.Plans)
 			{
-				foot.Plans = foot.Holds = false;
+				foot.Plans = false;
+				foot.Holds = foot.Holds && !Vaulted;
+				foot.Flies = Flat(foot.Goes);
+				foot.Pulls = {};
+				foot.From = foot.Shown;
+				foot.Air = foot.Phase = foot.Lifts = 0.0;
+				foot.Runs = false;
+				foot.Next = .15;
 				const Vec3 drifts = foot.Goes - foot.Liked;
 				foot.Off = Vec3{foot.Shown.x - at.x, foot.Shown.y - at.y, 0} + Vec3{foot.Liked.x, foot.Liked.y, 0} * dt; // so that it goes on as fast as it went
 				foot.Drifts = in.Polish.Feet && !Vaulted ? Vec3{drifts.x, drifts.y, 0} : Vec3{};
@@ -1571,7 +1578,7 @@ private:
 				foot.OffYaw = 0.0;
 			}
 			foot.Steps = foot.Steps && stays && std::hypot(foot.Off.x, foot.Off.y) > 1.5;
-			if ((Sprints ? i != LastDown && SinceDown > .5 * StepTime : stands && !foot.Late) && !foot.Holds && foot.Next <= .5 * dt)
+			if ((Sprints ? i != LastDown && SinceDown > .5 * StepTime : (stands || (speed < 230.0 && !stays && !Feet[1 - i].Holds && Feet[1 - i].Air > .08)) && !foot.Late) && !foot.Holds && foot.Next <= .5 * dt)
 			{
 				foot.Holds = foot.Fresh = true;
 				foot.Steps = false;
@@ -1596,9 +1603,9 @@ private:
 				foot.Fresh = false;
 				foot.OffYaw = turned;
 				const double far = std::hypot(foot.Off.x, foot.Off.y);
-				// Too far off where his movement has it, he takes a step. Who hardly moves keeps one boot on the ground meanwhile.
+				// Too far off where his movement has it, he takes a step. Who doesn't run keeps one boot on the ground meanwhile.
 				const bool slow = speed < 60.0, goes = !stands || foot.Late || foot.Steps || far > much + (slow ? 0.0 : 15.0) || std::fabs(foot.OffYaw) > (stays ? 75.0 : 50.0);
-				foot.Holds = Sprints ? i == LastDown && SinceDown < StandsFor() * StepTime : !goes || (slow && !Feet[1 - i].Holds && far < 70.0);
+				foot.Holds = Sprints ? i == LastDown && SinceDown < StandsFor() * StepTime : !goes || (speed < 230.0 && !Feet[1 - i].Holds && far < Lerp(70.0, 30.0, Ramp(speed, 60, 130)));
 			}
 			if (foot.Holds)
 			{
@@ -1627,6 +1634,14 @@ private:
 					next.Goes = {};
 					next.Down = Stood - tall;
 					next.Falls = 0.0;
+				}
+				else if (speed < 230.0 && !foot.Runs)
+				{
+					// Who walks is never in the air. So the boot that has been up longer comes down now, and none stays up for longer than a step lasts.
+					const double lasts = Lerp(.75, .55, Ramp(speed, 60, 200)), most = !Feet[1 - i].Holds && foot.Air > Feet[1 - i].Air && Feet[1 - i].Air > .08 ? foot.Next - dt : lasts - foot.Air;
+					const double soon2 = std::min(next.In, std::max(most, 0.0));
+					next.At = next.At + Flat(in.Velocity) * (soon2 - next.In);
+					next.In = soon2;
 				}
 				else if (foot.Runs && !next.Known)
 				{
@@ -1905,7 +1920,7 @@ private:
 	double OnSteps = 0.0, Evens = 0.0;
 	double Slopes[2] = {};       // of the ground that they were made for
 	int Fails = 0;       // answers in a row that were of no use
-	bool Waiting = false, Ducks = false, Stairs = false, Strolls = false; // he stays where he is, or goes down or up
+	bool Waiting = false, Ducks = false, Steepens = false, Strolls = false; // he stays where he is, or goes down or up
 	double Bends = 0.0;  // how upright his back is at the most bent, in what the model is given
 	double Stuck = 0.0;  // so long nothing is left of what was made, in seconds
 	enum { ByTake, Comes, Props, Lands } Over = ByTake; // over a wall: nothing made yet, on his way to put the hand on it, or down from it
