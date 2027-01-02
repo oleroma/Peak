@@ -225,3 +225,8 @@ The Kimodo takes of a run with a rifle that ours starts from have thighs at 40 t
 Delays 3, 5 and 6 at 4.96 m/s. Passed now: swing knee 106 to 110, ankle lift 38 to 40 cm (.47 of the leg, accepted), landing 17 to 19 cm ahead, knee at landing 39 to 49, trunk sway 3. Thigh forward 64 to 68 accepted at this speed.
 New fault: the back leg. Thigh back 52 to 55 degrees (fa9ce967 35, real 20 to 35, pass 40); the boot leaves 57 to 58 cm behind the hips, .70 of the leg (fa9ce967 44 cm, real .37 to .50, pass 46 cm); stands .20 to .22 s (fastest real run, 4.6 m/s: .15); hips up and down 4.7 to 5.7 cm (pass 6).
 Turning back at a run: 1 of 42 over .2 s (.23), one jolt of 15.8 (delay 6, 4.53 s). Stops, corner, stairs, low wall pass.
+
+### 50bee120: the run passes
+Delays 3, 5 and 6 at 4.96 m/s: thigh forward 61 to 63, back 36 to 41, swing knee 108 to 114, ankle lift 41 to 42 cm (.5 of the leg, accepted at this speed), landing 10 to 21 cm ahead, leaves 43 to 47 cm behind, stands .17 to .18 s, air 41 to 44 %, 3.2 steps a second, hips up and down 8 to 9 cm. Knee in the stance 47 to 51 (pass 52) is a little stiff, accepted. Steps are 1.9 legs long because he runs faster than the captures.
+Jolts at most 11.4 on the flat and 11.3 on stairs at a run, low wall 9.3 and 0.3 cm. Turning back: 2 of 42 over .2 s (.22 and .23), about a second after the order, when he runs again. The 18.3 cm "slide" at 4.28 s (delays 3 and 5) is a boot that leaves the ground low, while the other one stands: about 10 cm before it is 9 cm up. Accepted.
+Not seen: the real speed, as a film. Picture: /mnt/project-files/quality/run/run-50bee120.jpg
