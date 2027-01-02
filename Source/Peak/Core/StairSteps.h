@@ -230,7 +230,7 @@ public:
 					foot.Stands = true;
 					foot.Spot = foot.Fixed ? foot.Spot : Place(foot.Ball, he.Way, face, up, high);
 					swing.Off = foot.Ball - foot.Spot;
-					swing.Slides = swing.Moves;
+					swing.Slides = swing.Moves * std::min(1.0, 350.0 / std::max(Length(swing.Moves), 1.0)); // or its toes would be in the next step
 					swing.Lands = foot.TipDeg;
 				}
 				// It goes on as fast as it came and is soft at its place.
@@ -270,7 +270,9 @@ public:
 			if (!foot.Fixed || std::hypot(comes.x - foot.Spot.x, comes.y - foot.Spot.y) > .62 * Tread + 12.0)
 			{
 				const Vec3 spot = Place(comes, he.Way, face, up, high);
-				if (leaves || Length(spot - foot.Spot) > 5.0)
+				// Once it is on its way another step is only for him who would miss this one by far.
+				const bool other = std::fabs(spot.z - foot.Spot.z) > 5.0 && t > .12 && std::hypot(comes.x - foot.Spot.x, comes.y - foot.Spot.y) < .62 * Tread + 12.0;
+				if (leaves || (Length(spot - foot.Spot) > 5.0 && !other))
 				{
 					foot.Spot = spot;
 					news = true;
@@ -327,7 +329,8 @@ public:
 			if (time <= 1.5 * dt)
 			{
 				// It just goes on. What is missing now goes while the foot stands already.
-				foot.Ball = swing.Was + swing.Moves * dt;
+				const Vec3 on = swing.Was + swing.Moves * dt, lacks = foot.Spot - on;
+				foot.Ball = on + lacks * std::min(1.0, 7.0 / std::max(Length(lacks), .1));
 				foot.Ball.z = std::max(foot.Ball.z, foot.Spot.z);
 			}
 			foot.YawDeg += std::remainder(yaw - foot.YawDeg, 360.0) * (1.0 - std::exp(-dt / .06));
