@@ -189,7 +189,7 @@ void PlaysRoundACorner()
 			ready, moved, headFast, gunFast, turnFast, deepest, back);
 		EXPECT(moved < .001);
 		EXPECT(gunFast < 850.0 && headFast < 420.0); // the gun comes up in haste for who aims
-		EXPECT(deepest < 2.0); // for one frame, when a gun that hung in the wall comes out past the edge
+		EXPECT(deepest < 1.0);
 		EXPECT(ready < .6);
 	}
 	// Without a turn of the wrist the gun is tilted, its top towards the shooter.
@@ -297,7 +297,7 @@ void PlaysOverLowCover()
 		ready, moved, headFast, gunFast, turnFast, deepest, lowest, highest, back);
 	EXPECT(ready < .9 && back < .9 && moved < .03);
 	EXPECT(headFast < 200.0 && gunFast < 1000.0 && turnFast < 1400.0); // the muzzle has to come up from below first, across the chest
-	EXPECT(deepest < 2.0); // the muzzle brushes the top when a long gun is levelled again
+	EXPECT(deepest < 1.0);
 	EXPECT(highest < 32.0); // from there on the forearms would have to grow
 
 	// What hides nobody is no cover, and neither is a wall without an end. Nothing happens there.
@@ -713,6 +713,37 @@ void ReadyFromTheOpenSide()
 	}
 	std::printf("  to a block from either side: %d frames, in %.1f %% the gun is not as on the way from the other\n", cases, 100.0 * wrong / cases);
 	EXPECT(cases > 1000 && wrong / cases < .01);
+}
+
+/** The button let go, and then back behind the wall at a walk: the edge overtakes the gun, which is not drawn in it. */
+void WalksBackFromTheCorner()
+{
+	double deepest = 0.0;
+	for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::Glock17, WeaponId::M870}) for (const double hz : {30.0, 144.0}) for (const int side : {1, -1})
+	{
+		for (double edge = -20.0; edge <= 31.0; edge += 3.0) for (const double speed : {60.0, 120.0, 200.0}) for (const bool held : {false, true})
+		{
+			Carrier c;
+			c.Id = id;
+			c.Plays = true;
+			c.Around = Wall(edge * side, side);
+			for (double t = 0.0; t < 2.8; t += 1.0 / hz)
+			{
+				const bool walks = t > 1.8 && t < 2.4;
+				c.Button = t > .6 && (held || t < 1.8);
+				c.Velocity = {0.0, walks ? -side * speed : 0.0, 0.0};
+				for (Block& b : c.Around.Blocks)
+				{
+					b.Low.y -= c.Velocity.y / hz;
+					b.High.y -= c.Velocity.y / hz;
+				}
+				c.Step(1.0 / hz);
+				deepest = std::max(deepest, c.Inside());
+			}
+		}
+	}
+	std::printf("  walking back from a corner: %.1f cm into the wall\n", deepest);
+	EXPECT(deepest < 1.0);
 }
 
 /** With a wall close beside the body, before it or at an edge: no sleeve that the player sees is in it. */
@@ -1527,6 +1558,7 @@ int main()
 	TheAimHoldsBesideABlock();
 	TurnsAtTheEdgeItself();
 	ReadyFromTheOpenSide();
+	WalksBackFromTheCorner();
 	ArmsStayOutOfTheWall();
 	WhipsRoundAPost();
 	LoweredGunIsSeen();

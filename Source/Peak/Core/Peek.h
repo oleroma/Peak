@@ -379,6 +379,8 @@ public:
 	double AimLimit() const { return Edge.Side != 0 && Rest > 0.0 ? PeekTuning::AimBehindEdge : 1.0; }
 	/** 1 with the gun held at an edge, whether the head is behind it or not. */
 	double Holding() const { return Smooth(Rest); }
+	/** The gun is still at the edge or near it, and nothing keeps it there any more. */
+	bool ComesBack() const { return LettingGo; }
 	/** Lies at the edge and stays: whatever is still in front of it there, it is only drawn back from. */
 	bool Settled() const { return Edge.Side != 0 && Rest >= 1.0 && !LettingGo; }
 	/** The room to hold the gun short for, given what is free ahead of it where it is now. */
@@ -556,15 +558,15 @@ private:
 class NearDrawing
 {
 public:
-	static constexpr double Least = .12, MarginCm = 1.5, TurnSeconds = .03, SleeveCm = 5.0;
+	static constexpr double Least = .12, MarginCm = 1.5, SleeveCm = 5.0;
 
-	/** The gun as it is held, x along the barrel and z up, in the measure that trace takes. Out is 1 with the gun out at an edge or over low cover, where it is drawn as it really is. Arms are points at their sides, as they were a frame ago. */
+	/** The gun as it is held, x along the barrel and z up, in the measure that trace takes. Out is 1 with the gun out at an edge or over low cover, where it is drawn as it really is, until it comes back. Arms are points at their sides, as they were a frame ago. */
 	template <typename TraceFunction>
-	void Update(const Vec3& eye, const ShapeFrame& gun, double muzzleCm, double out, double dt, TraceFunction&& trace, const std::vector<Vec3>& arms = {})
+	void Update(const Vec3& eye, const ShapeFrame& gun, double muzzleCm, double out, bool comesBack, double dt, TraceFunction&& trace, const std::vector<Vec3>& arms = {})
 	{
 		// Round the muzzle, round the hand on the handguard, the sights, and the grip with the other hand.
 		const Vec3 points[] = {{muzzleCm + 1.0, 2, 0}, {muzzleCm + 1.0, -2, 0}, {muzzleCm + 1.0, 0, 3}, {muzzleCm + 1.0, 0, -3},
-			{muzzleCm * .6, 5, -2}, {muzzleCm * .6, -5, -2}, {muzzleCm * .6, 0, -7}, {muzzleCm * .6, 0, 6}, {muzzleCm * .8, 0, -2}, {muzzleCm * .3, 0, -5}, {0, 5, -3}, {0, -5, -3}};
+			{muzzleCm * .6, 5, -2}, {muzzleCm * .6, -5, -2}, {muzzleCm * .6, 0, -7}, {muzzleCm * .6, 0, 6}, {muzzleCm * .9, 0, -2}, {muzzleCm * .75, 0, -2}, {muzzleCm * .45, 0, -3}, {muzzleCm * .3, 0, -5}, {muzzleCm * .15, 0, -4}, {0, 5, -3}, {0, -5, -3}};
 		double fits = 1.0;
 		const auto fit = [&](const Vec3& point, double margin)
 		{
@@ -579,20 +581,21 @@ public:
 		for (const Vec3& point : arms) { fit(point, SleeveCm); }
 		// Nobody can see it change, so it is right in the very frame. It grows back in its own time, for its shadow.
 		Fits = std::min(fits, MoveTowards(Fits, 1.0, 4.0 * dt));
-		// On the way out it changes as soon as the whole barrel is past the wall, on the way back at once.
-		Returns = out < Was || (Returns && out == Was);
+		// Between the two places is the wall. So it is drawn at one or at the other: on the way out at its own as soon as the
+		// whole barrel is past the wall, and on the way back until the barrel would meet it.
+		const auto clear = [&](const Vec3& from) { return trace(gun.Point(from), gun.X, muzzleCm + 3.0) >= muzzleCm + 3.0; };
+		const bool stays = out >= 1.0 && !comesBack, back = comesBack || out < Was;
 		Was = out;
-		const auto clear = [&](double up) { return trace(gun.Point({0, 0, up}), gun.X, muzzleCm + 3.0) >= muzzleCm + 3.0; };
-		Real = MoveTowards(Real, out > 0.0 && !Returns && (out >= 1.0 || (clear(0.0) && clear(-2.0))) ? 1.0 : 0.0, dt / TurnSeconds);
-		Now = Lerp(Clamp(Fits, Least, 1.0), 1.0, Real);
+		Real = out > 0.0 && (stays || ((Real || !back) && clear({}) && clear({0, 0, -2}) && clear({0, 1.5, 0}) && clear({0, -1.5, 0})));
+		Now = Real ? 1.0 : Clamp(Fits, Least, 1.0);
 	}
 
 	double Share() const { return Now; }
 	Vec3 Place(const Vec3& eye, const Vec3& p) const { return eye + (p - eye) * Now; }
 
 private:
-	double Fits = 1.0, Now = 1.0, Was = 0.0, Real = 0.0;
-	bool Returns = false;
+	double Fits = 1.0, Now = 1.0, Was = 0.0;
+	bool Real = false;
 };
 
 /** What LowReady goes by. Places are cm to the right in the body frame. */

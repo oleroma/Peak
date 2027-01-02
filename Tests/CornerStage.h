@@ -220,7 +220,7 @@ struct Carrier
 		Gun.Origin = Grip;
 		Aside = aside.y;
 		Muzzle = Grip + canted.Turn(turned.Turn(dip.Turn(held.X * spec.MuzzleForwardCm)));
-		Near.Update(eye, Gun, spec.MuzzleForwardCm, elsewhere, dt, Around, Arms);
+		Near.Update(eye, Gun, spec.MuzzleForwardCm, elsewhere, Peek.ComesBack(), dt, Around, Arms);
 		Eye = eye;
 	}
 

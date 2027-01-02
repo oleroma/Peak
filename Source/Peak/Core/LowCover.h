@@ -138,7 +138,7 @@ public:
 		Was = in.Wanted;
 		LettingGo = !in.Wanted && Rest > 0.0;
 		// On its way to the eye or to the hip a gun sinks a little, and it is still over the top.
-		Spare = Rest <= 0.0 ? 0.0 : MoveTowards(Spare, LettingGo ? SpareCm : 0.0, 70.0 * dt);
+		Spare = Rest <= 0.0 ? 0.0 : MoveTowards(Spare, LettingGo ? SpareCm : 0.0, 110.0 * dt);
 		if (LettingGo)
 		{
 			const double pitch = in.ViewPitchDeg * DegToRad, reach = in.GunForwardCm + GetWeapon(in.Gun).MuzzleForwardCm + 4.0;
