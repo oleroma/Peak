@@ -1110,7 +1110,9 @@ private:
 		{
 			// A new answer of the model may have it at another time. A boot that is nearly down can't wait or hurry any more.
 			const double due2 = model.Known ? Clamp(model.In + SinceDown, .88 * StepTime, 1.12 * StepTime) : StepTime;
-			Due += Clamp(due2 - Due, -.3 * dt, .3 * dt);
+			// Whoever brakes puts it down as soon as the other one leaves, instead of flying on.
+			const double early = std::max(StandsFor() * StepTime, SinceDown + .05), rate = .3 + 1.2 * Brakes;
+			Due += Clamp(Lerp(due2, std::min(early, due2), Brakes) - Due, -rate * dt, .3 * dt);
 		}
 		const double due = side == LastDown ? Due + StepTime : Due;
 		Landing out;
@@ -1274,13 +1276,17 @@ private:
 		// Whoever runs falls onto each leg, sinks into it, and is thrown up again into the next step. The model only bobs, and often the wrong way.
 		{
 			StepTime = 1.0 / Lerp(2.75, 3.75, Ramp(speed, 300, 620));
+			Brakes += (Ramp((SpeedWas - speed) / dt, 250, 600) - Brakes) * (Started ? 1.0 - std::exp(-dt / .04) : 1.0);
+			SpeedWas = speed;
 			SinceDown += dt;
 			Strides = Clamp(SinceDown / std::max(StepTime, .1), 0.0, 1.3);
 			const double runs = Ramp(speed, 220, 330) * (1.0 - Evens) * (in.Low || in.Over || plans || !in.Polish.Feet || !Model ? 0.0 : 1.0) * (1.0 - Ramp(std::fabs(Slope), .04, .14));
 			Bounds += (runs - Bounds) * (1.0 - std::exp(-dt / .12));
 			// He begins to run with a boot that just came down. Only if none does for too long he begins in the middle of a step.
 			const bool fits = Feet[LastDown].Holds && SinceDown < .35 * StepTime;
-			const bool sprints = Sprints ? Bounds > .3 : Bounds > (fits ? .4 : .8);
+			// One that is about to land may finish its step first.
+			const auto soon = [](const Sole& foot) { return !foot.Holds && foot.Phase > .7 && foot.Next < .12; };
+			const bool sprints = Sprints ? Bounds > .3 : Bounds > (fits ? .4 : soon(Feet[0]) || soon(Feet[1]) ? .96 : .8);
 			Due = Sprints ? Due : StepTime;
 			if (sprints && !Sprints && !fits)
 			{
@@ -2104,7 +2110,7 @@ private:
 	bool Sprints = false; // one boot after the other comes down in the beat of his run
 	int LastDown = 0;     // which did last
 	double Beside = 0.0; // how far his hips go aside behind the stock when he doesn't lean
-	double Strides = 0.0, Bounds = 0.0, StepTime = .3, SinceDown = 0.0, Due = .3;
+	double Strides = 0.0, Bounds = 0.0, StepTime = .3, SinceDown = 0.0, Due = .3, Brakes = 0.0, SpeedWas = 0.0;
 	double HipsWere = 0.0, HipsRise = 0.0;
 	std::shared_ptr<const BrickAnswer> Answer;
 	double Waits = 0.0, Waited = .08; // for answers, in seconds
