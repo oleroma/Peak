@@ -248,6 +248,7 @@ private:
 		double Air = 0.0, Next = 0.0, Lifts = 0.0, Phase = 0.0; // seconds since it left the ground and until it comes down, and how high it goes
 		double Tips = 0.0, Tipped = 0.0, Lifted = 0.0; // how far its heel is up on the run, and how fast that and its height grow
 		double Points = 0.0; // the way that its toes point on the run
+		double Bends = 0.0;  // how far its toes are bent up on the run
 		double Rests = 0.0; // so long it stands at least
 		bool Aimed = false; // it is nearly down and goes to this place
 		Vec3 Spot;
@@ -1117,7 +1118,7 @@ private:
 		out.In = std::max(due - SinceDown, 0.0);
 		const Root root = After(out.In), then = After(out.In + StepTime * StandsFor());
 		// Something may hold him back, and then he does not get as far as he means to.
-		const Vec3 comes = Short(root.At, std::hypot(in.Velocity.x, in.Velocity.y) * out.In * 1.25 + 8.0), over = Short((then.At - root.At) * .5, 48.0);
+		const Vec3 comes = Short(root.At, std::hypot(in.Velocity.x, in.Velocity.y) * out.In * 1.25 + 8.0), over = Short((then.At - root.At) * .4, 42.0);
 		out.At = in.Position + Yawed(comes + Yawed({0, side == 0 ? -7.5 : 7.5, 0}, root.YawDeg) + over, Turned);
 		out.Simply = out.At;
 		// It still goes ahead when it meets the ground. Would it stop in the air, his leg would stick out in front of him.
@@ -1127,7 +1128,17 @@ private:
 		return out;
 	}
 	/** The share of a step that his boot stands. */
-	double StandsFor() const { return Lerp(.66, .52, Ramp(StepTime, .345, .233)); }
+	double StandsFor() const { return Lerp(.66, .48, Ramp(StepTime, .36, .28)); }
+
+	// How a boot goes through the air while running, at every tenth of its way: how high (1 is the highest) and how far the heel is up. Measured on natural runs with a rifle.
+	static constexpr double RunLifts[11] = {.0, .34, .74, 1.0, .84, .52, .3, .3, .36, .26, .0}, RunTips[11] = {40, 56, 64, 64, 60, 48, 28, 8, -8, -13, -8};
+	static double Profile(const double (&points)[11], double at)
+	{
+		const double x = Clamp(at, 0.0, 1.0) * 10.0;
+		const int i = std::min(static_cast<int>(x), 9);
+		const double u = x - i, a = points[std::max(i - 1, 0)], b = points[i], c = points[i + 1], d = points[std::min(i + 2, 10)];
+		return b + .5 * u * (c - a + u * (2.0 * a - 5.0 * b + 4.0 * c - d + u * (3.0 * (b - c) + d - a)));
+	}
 
 	static Vec3 Flat(const Vec3& v) { return {v.x, v.y, 0}; }
 	static Vec3 Short(const Vec3& v, double most) { return v * std::min(1.0, most / std::max(Length(v), 1e-9)); }
@@ -1262,7 +1273,7 @@ private:
 		out.Hips = round * (Now.Hips + (even - Now.Hips) * Evens) + Vec3{0, 0, low};
 		// Whoever runs falls onto each leg, sinks into it, and is thrown up again into the next step. The model only bobs, and often the wrong way.
 		{
-			StepTime = 1.0 / Lerp(2.9, 4.3, Ramp(speed, 300, 620));
+			StepTime = 1.0 / Lerp(2.75, 3.75, Ramp(speed, 300, 620));
 			SinceDown += dt;
 			Strides = Clamp(SinceDown / std::max(StepTime, .1), 0.0, 1.3);
 			const double runs = Ramp(speed, 220, 330) * (1.0 - Evens) * (in.Low || in.Over || plans || !in.Polish.Feet || !Model ? 0.0 : 1.0) * (1.0 - Ramp(std::fabs(Slope), .04, .14));
@@ -1288,7 +1299,9 @@ private:
 				{
 					// One that hangs still takes longer to get there than one that is on its way.
 					const double slow = 1.0 - Clamp(Dot(other.Flies, in.Velocity) / speed / 1100.0, 0.0, 1.0);
-					SinceDown = StepTime - Clamp((37.0 - ahead(1 - LastDown)) / (1100.0 - speed) * (1.0 + .8 * slow), .3 * StepTime, StepTime);
+					const double left = 37.0 - ahead(1 - LastDown);
+					// And one that is too far ahead waits until he has come after it.
+					SinceDown = StepTime - Clamp(left > 0.0 ? left / (1100.0 - speed) * (1.0 + .8 * slow) : -left / speed, .3 * StepTime, StepTime);
 					if (!other.Holds && other.Phase > SinceDown / StepTime)
 					{
 						// It was nearly down and has to go on after all, so it comes up again instead of dragging.
@@ -1360,8 +1373,10 @@ private:
 			Vec3 plain[Count];
 			All->Joints(Now, plain);
 			const double ahead = plain[Neck1].x - plain[Hip].x;
-			Ahead += (ahead - Ahead) * (1.0 - std::exp(-dt / .3));
-			Lacks += ((Plays > 0 && !in.Low ? posture * Clamp(std::max(Leant, 5.0 * Ramp(speed, 40, 110) + 6.0 * Ramp(speed, 180, 320)) - Ahead, -4.0, 16.0) * (1.0 - Aims) : 0.0) - Lacks) * (1.0 - std::exp(-dt / .22));
+			// At a run he keeps his lean: only what comes with each step stays in it, and he does not rock slowly over several of them.
+			Ahead += (ahead - Ahead) * (1.0 - std::exp(-dt / Lerp(.3, .05, Bounds)));
+			const double leaning = Lerp(std::max(Leant, 5.0 * Ramp(speed, 40, 110) + 6.0 * Ramp(speed, 180, 320)), 12.0 + 2.0 * Ramp(speed, 330, 500), Bounds);
+			Lacks += ((Plays > 0 && !in.Low ? posture * Clamp(leaning - Ahead, Lerp(-4.0, -10.0, Bounds), 16.0) * (1.0 - Aims) : 0.0) - Lacks) * (1.0 - std::exp(-dt / Lerp(.22, .07, Bounds)));
 			const double leans = Climbs + std::asin(Lacks / 52.0) * RadToDeg;
 			// Hip, waist, two of the spine and what is above it. With the gun up it comes from the hip.
 			const double shares[5] = {.3 + .4 * Aims, .7 + .2 * Aims, .9, 1.0, .6};
@@ -1710,7 +1725,7 @@ private:
 				// Too far off where his movement has it, he takes a step. Who doesn't run keeps one boot on the ground meanwhile.
 				// Who leans round a corner leaves both where they are: his hips go out between them.
 				const bool slow = speed < 60.0, leans = speed < 15.0 && std::fabs(pose.Lean.AngleDeg) > 1.0 && std::fabs(foot.OffYaw) < 75.0, goes = !lands && (!leans || foot.Late) && ((!stands && (!slow || far > 12.0 || std::fabs(foot.OffYaw) > 25.0)) || foot.Late || foot.Steps || far > much + (slow ? 0.0 : 15.0) || std::fabs(foot.OffYaw) > (stays ? 75.0 : 50.0));
-				foot.Holds = Sprints ? i == LastDown && SinceDown < StandsFor() * StepTime && !foot.Late : !goes || (!Feet[1 - i].Holds && !foot.Late && (speed < 60.0 ? far < 90.0 : apart < 62.0)); // as long as his leg reaches it
+				foot.Holds = Sprints ? i == LastDown && (SinceDown < StandsFor() * StepTime || (speed < 250.0 && !Feet[1 - i].Holds && apart < 62.0)) && !foot.Late : !goes || (!Feet[1 - i].Holds && !foot.Late && (speed < 60.0 ? far < 90.0 : apart < 62.0)); // as long as his leg reaches it
 				foot.Waits = goes && foot.Holds && !Sprints;
 			}
 			if (foot.Holds)
@@ -1808,7 +1823,7 @@ private:
 				foot.Next = next.In;
 				// The further it goes, the higher.
 				const double far = std::hypot(next.At.x - foot.From.x, next.At.y - foot.From.y);
-				foot.Lifts += (Clamp(1.5 + .13 * far, 1.5, 8.0) * (1.0 - Bounds) + Lerp(20.0, 40.0, Ramp(speed, 280, 600)) * Bounds - foot.Lifts) * (1.0 - std::exp(-dt / .03));
+				foot.Lifts += (Clamp(1.5 + .13 * far, 1.5, 8.0) * (1.0 - Bounds) + Lerp(14.0, 24.0, Ramp(speed, 280, 600)) * Bounds - foot.Lifts) * (1.0 - std::exp(-dt / .03));
 			}
 			sole[i] = Turning::About({0, 0, 1}, foot.OffYaw) * out.Turns[bone];
 			const Vec3 slopes = Yawed(foot.Normal, -in.YawDeg);
@@ -1817,8 +1832,8 @@ private:
 			// The take lies on whatever is under the foot.
 			foot.Phase = foot.Holds ? 0.0 : foot.Phase + (1.0 - foot.Phase) * std::min(dt / std::max(foot.Next + dt, dt), 1.0);
 			const double swings = foot.Phase, brief = Clamp(22.0 * (foot.Air + foot.Next) * (foot.Air + foot.Next), 0.0, 1.0); // a short step has no time to go high
-			// A boot in the air does not drag. On the run its heel swings up behind him first, and then it goes ahead low.
-			const double arc = std::pow(4.0 * swings * (1.0 - swings), 1.3), kicks = std::pow(swings / .36, 1.35) * std::pow((1.0 - swings) / .64, 2.4);
+			// A boot in the air does not drag. On the run its heel swings up behind him first, and then it passes the other leg low and goes ahead low.
+			const double arc = std::pow(4.0 * swings * (1.0 - swings), 1.3), kicks = Profile(RunLifts, swings);
 			// A step that begins anew close over the ground doesn't throw it up in one frame.
 			const double wants = (foot.Lifts * Lerp(arc, kicks * brief, Bounds) - foot.Clear) / dt;
 			foot.Lifted = std::min(wants, std::max(foot.Lifted, 0.0) + 9000.0 * dt);
@@ -1829,7 +1844,7 @@ private:
 			{
 				// The sole goes with that: toes down behind him, up a little before they come down.
 				// Before it leaves the ground its heel is up already.
-				const double tips = foot.Holds ? 30.0 * Smooth(Ramp(SinceDown / (StandsFor() * StepTime), .4, 1.0)) * (Sprints ? 1.0 : 0.0) : Lerp(30.0 * (1.0 - swings) + 62.0 * kicks * brief, -10.0, Smooth(Ramp(swings, .36, .72)));
+				const double tips = foot.Holds ? RunTips[0] * Smooth(Ramp(SinceDown / (StandsFor() * StepTime), .4, 1.0)) * (Sprints ? 1.0 : 0.0) : Profile(RunTips, swings) * Lerp(.5, 1.0, brief);
 				const double tip = (tips - foot.Tips) * (1.0 - std::exp(-dt / .02)) / dt, most = std::max(foot.Tipped, 0.0) + 40000.0 * dt;
 				foot.Tipped = std::min(tip, most); // the heel doesn't fly up at once either
 				foot.Tips += foot.Tipped * dt;
@@ -1925,6 +1940,9 @@ private:
 			joints[ankle + 1] = end + sole[i] * (All->Place(ankle + 1) - All->Place(ankle));
 			// The toes lie flat on the ground as long as they stand.
 			out.Turns[ankle + 1] = !plans ? Turning::About({0, 0, 1}, Feet[i].OffYaw) * out.Turns[ankle + 1] : Turning::About({0, 0, 1}, Wrap(Steps.Of(i).YawDeg - in.YawDeg)) * Turning::About({0, 1, 0}, Steps.Of(i).ToesDeg);
+			// On the run they bend only as far as the heel is up over them, and in the air they hang straight on the boot.
+			Feet[i].Bends += ((Feet[i].Holds ? std::max(Feet[i].Tips, 0.0) + Feet[i].Heel : 0.0) - Feet[i].Bends) * (Feet[i].Holds ? 1.0 : 1.0 - std::exp(-dt / .04));
+			out.Turns[ankle + 1] = (sole[i] * Turning::About({0, 1, 0}, -Feet[i].Bends) * out.Turns[ankle + 1].Back()).Share(Bounds) * out.Turns[ankle + 1];
 			hinge[i] = Normalized(Cross(out2, end - joints[hip])); // to his right
 			Feet[i].Thigh = in.Position + Yawed(joints[hip], in.YawDeg);
 			Feet[i].Ankle = in.Position + Yawed(end, in.YawDeg);
