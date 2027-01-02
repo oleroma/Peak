@@ -133,7 +133,10 @@ Flat ground from cb67b4c6, stairs from claude/project-thread-hhboxk. `inv` at de
 | calm walk, stop | 57 cm glide at the end; 4.0 jolt | 11 to 20 cm; knee 8 to 10 at 5.45 s | nearly |
 | stairs, aimed, first step | up to 26 | 5 or less in the runs looked at | yes |
 | stairs, aimed, stop near the top | | 6 to 15 by start, at 7.12 s | nearly (8) |
-| stairs, running | 36, 22 | 11 to 15, knee 11.6 to 14.9 m/s | yes, by eye |
+| stairs, running | 36, 22 | 11 to 15, knee 11.6 to 14.9 m/s | the snap is gone |
+| running up, hips over the slope, middle | 85 cm | 69 cm, and only 34 over the lower boot at the least (59 before) | no, he squats, visible; 80 and 50 |
 | low wall | 60, 11 inside | 14.6, 4.3 inside | no (10, 2), was passed in 56b55b4 |
 
 Picture: /mnt/project-files/quality/r15/invaders-25a89db7.jpg
+
+The squat was already in 56b55b4 (hips 70 cm over the slope, 74 at a walk against 85). The look at that commit passed it by mistake: the numbers only asked for jolts.
