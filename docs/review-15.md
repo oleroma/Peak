@@ -200,3 +200,23 @@ New: `hips.py` measures the hips from inv's csv, and `START=n` chooses the start
 ## The two small jolts, fa9ce967: passed
 Same runs as for aa208470. Walking up at most 7.4 (was 12.8, pass 8); running up at most 10.6 (was 15.5, pass 12), the ankle above the stairs is gone. Running down 11.9, walking down 10.6, low wall 10.1 and 0.2 cm, turning back .18 s: as before. Up aimed 8.2 in one run (was 6.8, pass 8), accepted. Run back 14.0 in one run (was 12.4; 14.0 in d2c03392), accepted. In the strip he still dips for a moment as a run reaches the first step (1.8 s, delay 3); not measured further.
 The owner's 28 runs also have a left knee of 14.4 at 3.55 s running up (delay 6, start 3), not mended, not in my starts.
+
+## The run: NOT passed (fa9ce967, same code for the run as the live version)
+Olex, 2 January, 07:26 UTC: "This is bad!", "Running". The pass above was wrong: slip and jolts say nothing about the form of a run. New: `runs.cpp` makes a straight run, `runform.py` measures its form.
+Real: CMU captures, 12 jogs at 2.5 to 3.6 m/s and 8 runs at 3.6 to 4.7 m/s (medians; range = 10 to 90 %). Without rifle and kit. Reference: Olex's clip, by a pose model from the side, so about; its speed from the foot on the floor.
+
+| what | ours, 4.96 m/s | real run, 4.1 m/s | real jog, 3.3 | reference, about 2 | pass (this thread's choice) |
+|---|---|---|---|---|---|
+| thigh forward, most | 73 to 74 deg | 55 (49 to 63) | 51 | 34 | 45 to 62 |
+| knee bend in the swing, most | 137 to 138 | 113 (109 to 121) | 117 | 75 | 90 to 120 |
+| ankle lifted, share of the leg | .61 | .36 (.24 to .51) | .35 | .22 | at most .45 |
+| ankle ahead of the hips at landing | 27 cm | 17 (13 to 24) | 15 | 26 | at most 20 |
+| knee bend at landing | 29 to 31 | 55 (42 to 63) | 40 | 17 | at least 35 |
+| knee bend in the stance, most | 47 to 49 | 65 (57 to 72) | 58 | 46 | 52 to 70 |
+| steps a second | 3.6 to 4.0 | 3.0 (2.9 to 3.2) | 2.6 | 2.6 | 2.8 to 3.3 |
+| time in the air | 27 to 30 % | 40 (36 to 47) | 41 | not measured | 32 to 47 |
+| hips up and down | 6 cm | 9 (6 to 10) | 12 | 6 | 6 to 11 |
+| trunk lean | 13 to 14 deg | 19 (6 to 23) | 8 | 8 | 8 to 20 |
+| step length, legs | 1.5 to 1.6 | 1.5 (1.4 to 1.6) | 1.3 | | 1.3 to 1.65 |
+
+The Kimodo takes of a run with a rifle that ours starts from have thighs at 40 to 50 and knees at 91 to 98 degrees at 3.7 to 4.5 m/s. So the knees are probably lifted by what is laid on top, not by the model (not traced in the code).
