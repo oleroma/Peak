@@ -1675,13 +1675,14 @@ private:
 				foot.YawDrifts = foot.Fresh ? 0.0 : Wrap(turned - foot.OffYaw) / dt;
 				foot.Fresh = false;
 				foot.OffYaw = Sprints ? Clamp(turned, -30.0, 30.0) : turned; // a foot that hangs straight down has no direction
+				const double apart = Length(Flat(foot.Shown - in.Position));
 				foot.Rests = held ? foot.Rests - dt : .1;
-				const bool lands = foot.Rests > 0.0 && (speed < 60.0 ? !held : !foot.Late && std::hypot(foot.Off.x, foot.Off.y) < 90.0); // it stands for a moment at least, and the next step is a whole one
+				const bool lands = foot.Rests > 0.0 && (speed < 60.0 ? !held : !foot.Late && apart < 75.0); // it stands for a moment at least, and the next step is a whole one
 				const double far = std::hypot(foot.Off.x, foot.Off.y);
 				// Too far off where his movement has it, he takes a step. Who doesn't run keeps one boot on the ground meanwhile.
 				// Who leans round a corner leaves both where they are: his hips go out between them.
 				const bool slow = speed < 60.0, leans = speed < 15.0 && std::fabs(pose.Lean.AngleDeg) > 1.0 && std::fabs(foot.OffYaw) < 75.0, goes = !lands && (!leans || foot.Late) && ((!stands && (!slow || far > 12.0 || std::fabs(foot.OffYaw) > 25.0)) || foot.Late || foot.Steps || far > much + (slow ? 0.0 : 15.0) || std::fabs(foot.OffYaw) > (stays ? 75.0 : 50.0));
-				foot.Holds = Sprints ? i == LastDown && SinceDown < StandsFor() * StepTime && !foot.Late : !goes || (!Feet[1 - i].Holds && !foot.Late && far < Lerp(90.0, 45.0, Ramp(speed, 60, 250)));
+				foot.Holds = Sprints ? i == LastDown && SinceDown < StandsFor() * StepTime && !foot.Late : !goes || (!Feet[1 - i].Holds && !foot.Late && (speed < 60.0 ? far < 90.0 : apart < 62.0)); // as long as his leg reaches it
 				foot.Waits = goes && foot.Holds && !Sprints;
 			}
 			if (foot.Holds)
@@ -1713,7 +1714,7 @@ private:
 				else if (!Sprints)
 				{
 					// Who walks is never in the air. So the boot that has been up longer comes down now, and none stays up for longer than a step lasts.
-					const double lasts = Lerp(.75, .55, Ramp(speed, 60, 200)), most = !Feet[1 - i].Holds && foot.Air > Feet[1 - i].Air && Feet[1 - i].Air > .08 ? foot.Next - dt : lasts - foot.Air;
+					const double lasts = Lerp(.75, .55, Ramp(speed, 60, 200)), most = !Feet[1 - i].Holds && foot.Air > Feet[1 - i].Air && (Feet[1 - i].Air > .08 || (Model && Feet[1 - i].Air > 0.0)) ? foot.Next - dt : lasts - foot.Air;
 					// Nor does he come further over the other leg than it reaches: before that he catches himself with this one.
 					const Vec3 gone = Flat(in.Position - Feet[1 - i].Shown);
 					const double reaches = Feet[1 - i].Holds && speed > 60.0 ? std::max((48.0 - Dot(gone, in.Velocity) / speed) / speed, .06) : 1e9;
@@ -1730,7 +1731,9 @@ private:
 					const Vec3 goes = Yawed(After(next.In + .06).At - lands.At, Turned) * (1.0 / .06), way = Normalized(Flat(goes)), body = in.Position + Yawed(lands.At, Turned);
 					const double fast = Length(Flat(goes));
 					const double ahead = Dot(Flat(next.At - body), way);
-					next.At = next.At + way * (Clamp(ahead, .08 * fast, 52.0) - ahead) * Ramp(fast, 130, 190); // nor further than his leg reaches
+					next.At = next.At + way * (Clamp(ahead, .08 * fast, 52.0) - ahead) * Ramp(fast, 130, 190);
+					// Nor further than his leg reaches, on any side.
+					next.At = body + Short(Flat(next.At - body), 58.0) + Vec3{0, 0, next.At.z - body.z};
 				}
 				if (!foot.Steps)
 				{
@@ -1799,7 +1802,7 @@ private:
 				foot.Tips += (tips - foot.Tips) * (1.0 - std::exp(-dt / .02));
 				foot.Points += Clamp(Wrap((foot.Holds ? foot.YawDeg : Turned + (i == 0 ? -5.0 : 5.0)) - foot.Points) * (1.0 - std::exp(-dt / .05)), -600.0 * dt, 600.0 * dt);
 				const Turning runs = Turning::About({0, 0, 1}, Wrap(foot.Points - in.YawDeg)) * Turning::About({0, 1, 0}, foot.Tips);
-				sole[i] = (runs * sole[i].Back()).Share(Bounds) * sole[i];
+				sole[i] = (runs * sole[i].Back()).Share(Ramp(Bounds, 0.0, .5)) * sole[i]; // soon all of it: between two ways that point apart there is no steady middle
 			}
 			goal[i].z = Stood + foot.Clear + .5 * (over + std::sqrt(over * over + soft * soft)) + foot.Rise;
 			if (foot.Gap.z > 1e8)
