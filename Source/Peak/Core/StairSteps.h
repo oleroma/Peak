@@ -216,9 +216,9 @@ public:
 			const double yaw = he.FaceDeg + (side == 0 ? -6.0 : 6.0);
 			swing.Moves = (foot.Ball - swing.Was) * (1.0 / dt); // it begins where it is
 			swing.Was = foot.Ball;
-			if (run > .3 && up > 0.0 && foot.Stands && part > .5 * stays && part < stays)
+			if (up > 0.0 && foot.Stands && part > (run > .3 ? .5 * stays : .45) && part < stays)
 			{
-				// Who comes running may have put it down too early. He takes it along before his leg is stretched.
+				// He may have put it down too early. He takes it along before his leg is stretched.
 				const Flat ankle = Ankle(Dot(foot.Ball - he.Position, he.Way), foot.Ball.z, foot.TipDeg), later{hip.X + pace.Gone(.05), hip.Z + climbs * .05};
 				foot.Torn = foot.Torn || std::hypot(ankle.X - later.X, ankle.Z - later.Z) > Straight - 1.0;
 			}
@@ -332,6 +332,22 @@ public:
 				const Vec3 on = swing.Was + swing.Moves * dt, lacks = foot.Spot - on;
 				foot.Ball = on + lacks * Clamp(2.0 / std::max(Length(lacks), .1), .4, 1.0);
 				foot.Ball.z = std::max(foot.Ball.z, foot.Spot.z);
+			}
+			else if (leaves)
+			{
+				// A leg that was stretched too far doesn't reach where the foot is. The foot still goes on from there. On the run it is off too soon for that.
+				swing.Off = swing.Was + swing.Moves * dt - foot.Ball;
+				swing.Slides = {};
+				swing.Off = swing.Off * Ramp(Length(swing.Off), 6.0, 10.0) * (1.0 - run);
+				foot.Ball = foot.Ball + swing.Off;
+			}
+			else
+			{
+				const double firm = 18.0, fades = std::exp(-firm * dt);
+				const Vec3 pulls = swing.Slides + swing.Off * firm;
+				swing.Off = (swing.Off + pulls * dt) * fades;
+				swing.Slides = (swing.Slides - pulls * (firm * dt)) * fades;
+				foot.Ball = foot.Ball + swing.Off;
 			}
 			foot.YawDeg += std::remainder(yaw - foot.YawDeg, 360.0) * (1.0 - std::exp(-dt / .06));
 		}
