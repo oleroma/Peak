@@ -7,7 +7,8 @@ what it should come to. The model is too big for the repository. Put it here bef
 
 ```
 Content/Motion/MotionBricks/mmm_v6_soma_fp16.onnx   380 MB, for a graphics card, only with -PeakBricks=gpu
-Content/Motion/MotionBricks/mmm_v6_soma_fp32.onnx   758 MB, for the processor, the one that is needed
+Content/Motion/MotionBricks/mmm_v6_soma_int8.onnx   362 MB, for the processor, the one the game takes first; made from the next one by Tools/motionbricks/make_small.py
+Content/Motion/MotionBricks/mmm_v6_soma_fp32.onnx   758 MB, for the processor, taken if the first is missing
 ```
 
 Both come from https://github.com/NVlabs/motionbricks (NVIDIA Open Model Agreement, see `Assets/CREDITS.md`). They are stored with
