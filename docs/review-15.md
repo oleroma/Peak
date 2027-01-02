@@ -140,3 +140,20 @@ Flat ground from cb67b4c6, stairs from claude/project-thread-hhboxk. `inv` at de
 Picture: /mnt/project-files/quality/r15/invaders-25a89db7.jpg
 
 The squat was already in 56b55b4 (hips 70 cm over the slope, 74 at a walk against 85). The look at that commit passed it by mistake: the numbers only asked for jolts.
+
+## Invaders on flat ground in 927df3af (claude/project-thread-xk40vw)
+`inv` at delays 3, 5 and 6, three starts each, and strips.
+
+| | cb67b4c6 | 927df3af | pass |
+|---|---|---|---|
+| run back 180: jolt | 20 to 26 | 15.8 to 19.0 (start 0: about 10) | no (10) |
+| the same, both boots in the air | .15 s twice, one of them while slow | delay 5: .15 s, as in any running step; delay 3: .22 s, the lower boot 25 cm up | delay 5 yes, delay 3 no |
+| walk to run | 15.5 | 8.9 to 10.3 | nearly (8) |
+| first steps of a run: slip, knee | 14.4 cm, 14 m/s | 10.9 cm, 12.6 m/s | nearly (7) |
+| calm walk, stop: jolt, slip | 8 to 10, 11 to 20 | 5.8 to 6.8, 7 to 19 (19 is at the start, 1.32 to 1.43 s) | nearly |
+| turn 180 standing | jolt 5 to 8 | 4.5 to 6.8; a step still slips 22 cm in the worst tenth | looks right in the strip |
+| run, slip in the middle; slide while down | 1.5 to 2.2; 7 to 8 cm/m | 1.5 to 2.4; 6 to 7 | yes |
+| aimed and crouched walking, slide while down | 14 to 37 cm/m | 8 to 23 | yes |
+| run round a corner | 11.5 | 13.7 to 14.2 at 3.5 s, as he sets off the new way | no (10) |
+
+The squat on the way up the stairs is still in this version, and running down a stair the boot is 11 to 12 cm in a step in one start.
