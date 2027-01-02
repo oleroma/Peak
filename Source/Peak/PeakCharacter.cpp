@@ -530,7 +530,7 @@ FVector APeakCharacter::HeadLocation() const
 
 FTransform APeakCharacter::GunPlace() const
 {
-	return WeaponRoot->GetComponentTransform();
+	return GunHeld * BodyFrame(); // in its true size, which from the eye looks the same as what is drawn
 }
 
 FVector APeakCharacter::MuzzleDirection() const
