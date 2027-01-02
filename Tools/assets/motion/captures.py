@@ -79,12 +79,13 @@ def clip(entry, model, folder, hold):
     yaw = lambda turn: np.unwrap(np.arctan2(turn[:, 1, 0], turn[:, 0, 0]))
     hip_yaw, chest_yaw = yaw(theirs[:, at["Hips"]]), yaw(theirs[:, at["Chest"]])
     trunk = smooth((hip_yaw + chest_yaw) / 2, 8)
-    for bone, share in (("Spine1", .33), ("Spine2", .66), ("Chest", 1), ("Neck1", 1), ("Neck2", .6)):
+    armed = entry.get("armed", False)  # he holds his hands as if there was a rifle in them
+    for bone, share in () if armed else (("Spine1", .33), ("Spine2", .66), ("Chest", 1), ("Neck1", 1), ("Neck2", .6)):
         now = theirs[:, at[bone]]
         less = -(1 - SWINGS) * share * (chest_yaw - trunk)
         theirs[:, at[bone]] = Rotation.from_euler("z", less[:, None]).as_matrix() @ now
     chest = theirs[:, at["Chest"]]
-    for side in ("Left", "Right"):
+    for side in () if armed else ("Left", "Right"):
         theirs[:, at[side + "Shoulder"]] = chest @ hold[side]
     turns = {name: theirs[:, at[joint]] @ model.offsets.get(name, np.eye(3)) for name, joint in MODEL.items()}
     hips = middle - carried(turns["Hip"], (PLACE["L_Thigh"] + PLACE["R_Thigh"]) / 2 - PLACE["Hip"])
@@ -92,13 +93,19 @@ def clip(entry, model, folder, hold):
     for i, (side, _) in enumerate(SIDES):
         reach(turns, body, side, balls[:, i] - carried(turns[side + "_Foot"], PLACE[side + "_ToeBase"] - PLACE[side + "_Foot"]))
     body = follow(turns, hips)
-    gun = turns["Spine02"] @ hold["turn"]
-    origin = body["Spine02"] + carried(turns["Spine02"], hold["at"])
+    if armed:
+        gun, origin = takes.rifle(turns, body, places, model, takes.HOLDS["rifle"])
+    else:
+        gun = turns["Spine02"] @ hold["turn"]
+        origin = body["Spine02"] + carried(turns["Spine02"], hold["at"])
 
     velocity = np.gradient(smooth(hips[:, :2], 5), axis=0) * RATE
     way, moves = np.unwrap(np.arctan2(velocity[:, 1], velocity[:, 0])), np.linalg.norm(velocity, axis=1)
     face = trunk.copy()
-    if entry.get("face", "way") == "way" and (moves > 120).any():
+    if armed:
+        level = np.abs(np.degrees(np.arcsin(gun[:, 2, 0]))) < 25
+        face = trunk + np.angle(np.exp(1j * (yaw(gun)[level] - trunk[level])).mean())
+    elif (moves > 120).any():
         good = moves > 120
         off = np.angle(np.exp(1j * (way[good] - trunk[good])).mean())
         face = trunk + np.clip(off, -.4, .4)
@@ -185,7 +192,7 @@ def main():
     hold = holding(rifle, model)
     clips = []
     for entry in setup["used"]:
-        for mirrored in ((False, True) if setup.get("mirror") else (False,)):
+        for mirrored in ((False, True) if setup.get("mirror") and not entry.get("armed") else (False,)):
             clips.append(clip(entry | {"mirrored": mirrored}, model, folder, hold))
     with open(out, "wb") as f:
         f.write(b"PKT1" + struct.pack("<3i", len(clips), sum(len(c["turns"]) for c in clips), len(JOINTS)) + IN_GAME.astype("<f4").tobytes())

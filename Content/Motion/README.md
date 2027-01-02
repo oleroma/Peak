@@ -20,7 +20,8 @@ the game runs. `-PeakBricks=gpu` tries the graphics card, which DirectML could n
 
 ## Captured movement
 
-How they set off, run and stop comes from captures of real people (CMU Graphics Lab Motion Capture Database). `Captured.motion`, 1 MB,
+How they set off, run and stop comes from captures of real people (CMU Graphics Lab Motion Capture Database), and how
+they walk ready to shoot too (100STYLE, style "Swat"). `Captured.motion`, 2 MB,
 belongs here too before the game is packaged, and is not in the repository either: the data may be used in a game, but not be sold by
 itself. To make it again: get the files that `Tools/assets/motion/captures.json` names, then `soma.py` and `captures.py` beside it.
 Without it NVIDIA's model moves them alone, and the log says `no captured movement`.

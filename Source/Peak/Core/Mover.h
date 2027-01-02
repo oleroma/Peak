@@ -473,14 +473,29 @@ private:
 		const double speed = std::hypot(in.Velocity.x, in.Velocity.y), wants = std::hypot(in.Wants.x, in.Wants.y);
 		// Nobody turned right round in the middle of a run: there the model has him.
 		const bool back = speed > 60.0 && wants > 1.0 && Dot(in.Velocity, in.Wants) < -.1 * speed * wants;
-		const bool can = !back && !in.Low && in.Limps == 0 && !OnStair && !Steps.On() && std::fabs(Slope) < .1 && in.Aim < .3 && in.Polish.Feet;
-		const double run = Real() ? 150.0 : 230.0;
-		const bool runs = wants > run || (speed > run && (Real() || wants < 1.0));
-		const bool stops = Real() && wants < 1.0;
-		StoodFor = speed < 8.0 ? StoodFor + dt : 0.0;
-		if (!can || !(runs || stops) || (stops && StoodFor > .5))
+		const bool can = !in.Low && in.Limps == 0 && !OnStair && !Steps.On() && std::fabs(Slope) < .1 && in.Polish.Feet;
+		const bool walked = Real() && (Caught->Of(At).Is & Takes::Aimed) != 0, ran = Real() && !walked;
+		const double run = ran ? 150.0 : 230.0;
+		const bool runs = !back && in.Aim < .3 && (wants > run || (speed > run && (ran || wants < 1.0)));
+		Halts = ran && back && speed > 220.0 && can; // he brakes first and turns after that
+		const bool stops = ran && (wants < 1.0 || Halts);
+		Sets = wants > 20.0 ? Sets + dt : 0.0; // a run too begins with a slow moment
+		// Ready to shoot he walks as somebody who was captured with his hands on a rifle.
+		const bool walks = !runs && !stops && (wish.Needs & (Takes::Aimed | Takes::Wary)) != 0 && Caught->Has(Takes::Aimed) && std::max(speed, wants) < 260.0 && ((wants > 20.0 && Sets > .06) || walked);
+		StoodFor = speed < 8.0 && wants < 1.0 ? StoodFor + dt : 0.0;
+		const bool turns = speed < 30.0 && wants < 1.0 && std::fabs(Wrap(in.FaceDeg - Turned)) > 20.0; // on the spot
+		if (!can || !(runs || stops || walks) || turns || StoodFor > .5)
 		{
 			return false;
+		}
+		if (Halts)
+		{
+			const Vec3 way = Yawed({in.Velocity.x, in.Velocity.y, 0}, -Turned);
+			for (int i = 0; i < 3; ++i)
+			{
+				wish.At[i] = way * std::min((i + 1) / 3.0 * .7, .45);
+				wish.YawDeg[i] = 0.0;
+			}
 		}
 		Drop();
 		const double end = Reel(Plays).Of(At).End();
@@ -496,20 +511,21 @@ private:
 		}
 		Since = 0.0;
 		// They ran a little slower than he does.
-		const double slower = 1.0 / Clamp(std::max(speed, wants) / Sprinted, 1.0, 1.5);
+		const double slower = 1.0 / Clamp(std::max(speed, wants) / (walks ? Strolled : Sprinted), 1.0, 1.5);
 		for (Vec3& at : wish.At)
 		{
 			at = at * slower;
 		}
 		// Who just runs on goes on in the same even steps.
 		const double later = std::hypot(wish.At[2].x - wish.At[1].x, wish.At[2].y - wish.At[1].y) * 3.0;
-		const bool even = speed > 250.0 && std::fabs(later / slower - speed) < 50.0 && std::fabs(wish.At[2].y) < .12 * std::fabs(wish.At[2].x) && std::fabs(wish.YawDeg[2]) < 15.0;
-		wish.Needs = even && Caught->Has(Takes::Steady) ? Takes::Steady : Takes::Carried | Takes::Wary;
+		const bool even = !walks && speed > 250.0 && std::fabs(later / slower - speed) < 50.0 && std::fabs(wish.At[2].y) < .12 * std::fabs(wish.At[2].x) && std::fabs(wish.YawDeg[2]) < 15.0;
+		const int needs = wish.Needs;
+		wish.Needs = walks ? Takes::Aimed : even && Caught->Has(Takes::Steady) ? Takes::Steady : Takes::Carried;
 		double cost = 0.0, stays = 0.0;
 		const int best = Caught->Best(wish, Reel(Plays), At, cost, stays);
 		Wanted = in.Wants;
 		Faced = in.FaceDeg;
-		Needs = Takes::Carried | Takes::Wary;
+		Needs = needs;
 		Changed = false;
 		if (best < 0)
 		{
@@ -1131,7 +1147,7 @@ private:
 
 		// He turns as the take does. What is missing to where he should face comes with the steps, or slowly while he stands.
 		Turned = yaw + turns * pace * dt;
-		Turned += Clamp(Round(in, Turned) * (1.0 - std::exp(-dt / (in.Over ? .06 : Lerp(3.0, .16, Ramp(real, 30, 140))))), -480.0 * dt, 480.0 * dt);
+		Turned += Clamp((Halts && Real() ? 0.0 : Round(in, Turned)) * (1.0 - std::exp(-dt / (in.Over ? .06 : Lerp(3.0, .16, Ramp(real, 30, 140))))), -480.0 * dt, 480.0 * dt);
 		const double look = Wrap(in.YawDeg - Turned);
 		Turned += look - Clamp(look, -75.0, 75.0); // nobody twists further
 	}
@@ -1312,10 +1328,12 @@ private:
 		const GroundPoint below = ground(there.x, Left ? -there.y : there.y, in.Position.z);
 		const double lies = Clamp(below.Z - in.Position.z, -25.0, 25.0);
 		foot.Rise = WasReal ? foot.Rise - Hops + (lies - foot.Rise + Hops) * (1.0 - std::exp(-dt / .04)) : lies;
-		// A boot that still goes along is not quite down, and one that is pulled away is already up.
-		const double fast = Started ? Length(Flat(foot.Goes)) : 0.0;
-		foot.Clear = WasReal ? foot.Clear + (2.2 * Ramp(fast, 30, 200) - foot.Clear) * (1.0 - std::exp(-dt / .015)) : 0.0;
-		there.z += foot.Rise + foot.Clear * (1.0 - Ramp(over, 2, 8));
+		const double floor = in.Position.z + Stood + foot.Rise; // where the ball of a flat boot is
+		// A boot that still goes along is not quite down, and one that is pulled away is already up. One that he has to put elsewhere he lifts.
+		const double fast = Started ? Length(Flat(foot.Goes)) : 0.0, far = WasReal && !foot.Holds ? Length(Flat(foot.Gap)) : 0.0;
+		const double lifts = 2.4 * Ramp(fast, 12, 90) + Clamp(.35 * (far - 2.0), 0.0, 7.0);
+		foot.Clear = WasReal ? foot.Clear + (lifts - foot.Clear) * (1.0 - std::exp(-dt / (lifts > foot.Clear ? .02 : .015))) : 0.0;
+		there.z += foot.Rise + foot.Clear * (1.0 - .8 * Ramp(over, 3, 12));
 		const bool stands = Now.Stands[side] > .5;
 		const bool joins = Started && (!WasReal || PlayedIn != Switches);
 		if (!Started)
@@ -1346,7 +1364,8 @@ private:
 			foot.Holds = foot.Fresh = true;
 			// It comes to rest within the next few hundredths of a second, and not at once.
 			foot.At = Started ? foot.Shown + Flat(foot.Goes) * .027 : there;
-			foot.Lands = Started ? Rest{Flat(foot.Shown - foot.At), Flat(foot.Goes)} : Rest{};
+			foot.At.z = floor;
+			foot.Lands = Started ? Rest{foot.Shown - foot.At, foot.Goes} : Rest{};
 			foot.YawDeg = yaw + foot.OffYaw;
 		}
 		Vec3 shown = there + foot.Gap;
@@ -1362,10 +1381,10 @@ private:
 			else
 			{
 				foot.Lands.Step(60.0, dt);
-				shown.x = foot.At.x + foot.Lands.X.x;
-				shown.y = foot.At.y + foot.Lands.X.y;
+				shown = Flat(foot.At + foot.Lands.X) + Vec3{0, 0, floor + foot.Lands.X.z};
 			}
 		}
+		shown.z = std::max(shown.z, floor - .2);
 		foot.OffYaw = foot.Holds ? Wrap(foot.YawDeg - yaw) : foot.OffYaw * std::exp(-dt / .06);
 		foot.Fades = Started && !WasReal;
 		foot.Goes = Started ? (shown - foot.Shown) * (1.0 / dt) : Vec3{};
@@ -2279,9 +2298,10 @@ private:
 	static constexpr double SideOnDeg = 32.0;
 	static constexpr Vec3 Pocket{12.5, 13.5, 140};
 	enum { HipPlace = TakeJoints::Count, GunPlace, GunTurns, RestCount };
-	static constexpr double Sprinted = 385.0; // cm/s, the fastest in the captures
+	static constexpr double Sprinted = 385.0, Strolled = 130.0; // cm/s, as fast as they ran and walked in the captures
 	const Takes *All = nullptr, *Caught = nullptr;
-	double StoodFor = 0.0; // so long he has stood still, in seconds
+	bool Halts = false;
+	double StoodFor = 0.0, Sets = 0.0; // so long he has stood still, in seconds
 	bool WasReal = false;
 	bool Started = false, Left = false, Changed = true;
 	double At = -1.0, Yaw = 0.0, Turned = 0.0, Since = 0.0, LastDt = 1.0 / 60.0, Slope = 0.0, Ratio = 1.0, Long = 1.0, Paced = 1.0;

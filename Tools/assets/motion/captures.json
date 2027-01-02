@@ -1,5 +1,5 @@
 {
- "from": "CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, on NVIDIA's SOMA skeleton: https://huggingface.co/datasets/kakakim/CMU-Mocap-SOMA (motions/SUBJECT/NAME.npz)",
+ "from": "CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, on NVIDIA's SOMA skeleton: https://huggingface.co/datasets/kakakim/CMU-Mocap-SOMA (motions/SUBJECT/NAME.npz). Swat_*: 100STYLE Dataset, Ian Mason, Sebastian Starke, Taku Komura, CC BY 4.0, on the same skeleton: https://huggingface.co/datasets/seu-zuxing/100STYLE-SOMA",
  "mirror": true,
  "used": [
   {"take": "104_53", "for": "run"},
@@ -42,6 +42,11 @@
   {"take": "16_53", "for": "run"},
   {"take": "16_54", "for": "run"},
   {"take": "78_09", "for": "run"},
-  {"take": "78_10", "for": "run"}
+  {"take": "78_10", "for": "run"},
+  {"take": "Swat_FW", "for": "alert", "armed": true, "from": 0, "to": 62},
+  {"take": "Swat_BW", "for": "alert", "armed": true, "from": 0, "to": 45},
+  {"take": "Swat_SW", "for": "alert", "armed": true, "from": 0, "to": 62},
+  {"take": "Swat_TR1", "for": "alert", "armed": true, "from": 0, "to": 103},
+  {"take": "Swat_ID", "for": "alert", "armed": true, "from": 2, "to": 12, "rests": true}
  ]
 }

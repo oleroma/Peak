@@ -48,5 +48,15 @@
     "source": "https://mocap.cs.cmu.edu/",
     "changes": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. Starts, runs, stops and turns fitted to the soldier, with a rifle instead of the swing of the arms. Free to use in products, but the data itself may not be sold, so the file lies beside the game and is not in this repository (Content/Motion/README.md).",
     "files": []
+  },
+  {
+    "id": "Motion/CapturedWalk",
+    "kind": "motion",
+    "title": "100STYLE Dataset, style \"Swat\"",
+    "author": "Ian Mason, Sebastian Starke, Taku Komura; on the SOMA skeleton by seu-zuxing (100STYLE-SOMA)",
+    "licence": "CC-BY-4.0",
+    "source": "https://zenodo.org/records/8127870",
+    "changes": "Walks forwards, backwards, sideways and round, fitted to the soldier and his rifle. In the same file as Motion/Captured, which is not in this repository.",
+    "files": []
   }
 ]
