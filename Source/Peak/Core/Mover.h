@@ -246,7 +246,7 @@ private:
 		bool Fades = false;   // since this frame
 		bool Plans = false;
 		double Air = 0.0, Next = 0.0, Lifts = 0.0, Phase = 0.0; // seconds since it left the ground and until it comes down, and how high it goes
-		double Tips = 0.0;
+		double Tips = 0.0, Tipped = 0.0, Lifted = 0.0; // how far its heel is up on the run, and how fast that and its height grow
 		double Points = 0.0; // the way that its toes point on the run
 		double Rests = 0.0; // so long it stands at least
 		bool Aimed = false; // it is nearly down and goes to this place
@@ -1259,7 +1259,7 @@ private:
 			Bounds += (runs - Bounds) * (1.0 - std::exp(-dt / .12));
 			// He begins to run with a boot that just came down. Only if none does for too long he begins in the middle of a step.
 			const bool fits = Feet[LastDown].Holds && SinceDown < .35 * StepTime;
-			const bool sprints = Sprints ? Bounds > .3 : Bounds > (fits ? .4 : .9);
+			const bool sprints = Sprints ? Bounds > .3 : Bounds > (fits ? .4 : .8);
 			Due = Sprints ? Due : StepTime;
 			if (sprints && !Sprints && !fits)
 			{
@@ -1276,7 +1276,16 @@ private:
 				}
 				else
 				{
-					SinceDown = StepTime - Clamp((37.0 - ahead(1 - LastDown)) / (1100.0 - speed), .3 * StepTime, StepTime);
+					// One that hangs still takes longer to get there than one that is on its way.
+					const double slow = 1.0 - Clamp(Dot(other.Flies, in.Velocity) / speed / 1100.0, 0.0, 1.0);
+					SinceDown = StepTime - Clamp((37.0 - ahead(1 - LastDown)) / (1100.0 - speed) * (1.0 + .8 * slow), .3 * StepTime, StepTime);
+					if (!other.Holds && other.Phase > SinceDown / StepTime)
+					{
+						// It was nearly down and has to go on after all, so it comes up again instead of dragging.
+						other.Phase = SinceDown / StepTime;
+						other.Air = 0.0;
+						other.From = other.Shown;
+					}
 				}
 			}
 			for (Sole& foot : Feet)
@@ -1325,7 +1334,7 @@ private:
 				if (i <= Head || i == LeftClavicle || i == RightClavicle)
 				{
 					const double share = i == Waist ? .35 : i == Spine1 ? .7 : i > Spine2 && i <= Head ? .4 : 1.0;
-					out.Turns[i] = Turning::About({1, 0, 0}, 26.0 * leans * share) * Turning::About({0, 1, 0}, 16.0 * leans * share) * out.Turns[i];
+					out.Turns[i] = Turning::About({1, 0, 0}, 33.0 * leans * share) * Turning::About({0, 1, 0}, 20.0 * leans * share) * out.Turns[i];
 				}
 			}
 		}
@@ -1535,6 +1544,13 @@ private:
 				foot.Goes = Started ? (there + foot.Gap - foot.Shown) * (1.0 / dt) : Vec3{};
 				foot.Shown = there + foot.Gap;
 				foot.At = foot.Shown;
+				if (step.Stands && !foot.Holds)
+				{
+					// So his run goes on with the right leg behind the stair.
+					LastDown = i;
+					SinceDown = 0.0;
+					Due = StepTime;
+				}
 				foot.Holds = step.Stands;
 				foot.YawDeg = step.YawDeg;
 				foot.Off = {foot.Shown.x - at.x, foot.Shown.y - at.y, 0};
@@ -1563,8 +1579,9 @@ private:
 				{
 					foot.Gap = foot.Goes = {};
 				}
-				else if (!Vaulted)
+				else if (!Vaulted || Plays != Played)
 				{
+					// Also when a new answer of the model takes over, which may have his feet elsewhere.
 					foot.Gap = foot.Shown + foot.Goes * dt - there;
 					foot.Joins = true;
 				}
@@ -1604,7 +1621,8 @@ private:
 				foot.Next = .15;
 				const Vec3 drifts = foot.Goes - foot.Liked;
 				foot.Off = Vec3{foot.Shown.x - at.x, foot.Shown.y - at.y, 0} + Vec3{foot.Liked.x, foot.Liked.y, 0} * dt; // so that it goes on as fast as it went
-				foot.Drifts = in.Polish.Feet && !Vaulted ? Vec3{drifts.x, drifts.y, 0} : Vec3{};
+				foot.Drifts = in.Polish.Feet && !Vaulted ? drifts : Vec3{};
+				foot.Off.z = Vaulted ? 0.0 : foot.Shown.z - in.Position.z - foot.Rise - (ball[i].z - lifts);
 				foot.Gap = {0, 0, 1e9};
 			}
 			const double yaw = in.YawDeg + out.Turns[bone].YawDeg();
@@ -1671,10 +1689,10 @@ private:
 				foot.Lands.Step(35.0, dt);
 				foot.Off = {foot.At.x - at.x, foot.At.y - at.y, wants + foot.Lands.X.x};
 				foot.Drifts = foot.Fresh ? Vec3{} : (foot.Off - before) * (1.0 / dt);
-				const double turned = Wrap(foot.YawDeg - yaw);
+				const double wound = Wrap(foot.YawDeg - yaw), turned = Sprints ? Clamp(wound, -30.0, 30.0) : wound; // a foot that hangs straight down has no direction
 				foot.YawDrifts = foot.Fresh ? 0.0 : Wrap(turned - foot.OffYaw) / dt;
 				foot.Fresh = false;
-				foot.OffYaw = Sprints ? Clamp(turned, -30.0, 30.0) : turned; // a foot that hangs straight down has no direction
+				foot.OffYaw = turned;
 				const double apart = Length(Flat(foot.Shown - in.Position));
 				foot.Rests = held ? foot.Rests - dt : .1;
 				const bool lands = foot.Rests > 0.0 && (speed < 60.0 ? !held : !foot.Late && apart < 75.0); // it stands for a moment at least, and the next step is a whole one
@@ -1788,21 +1806,27 @@ private:
 			goal[i] = ball[i] + Yawed(foot.Off, -in.YawDeg);
 			// The take lies on whatever is under the foot.
 			foot.Phase = foot.Holds ? 0.0 : foot.Phase + (1.0 - foot.Phase) * std::min(dt / std::max(foot.Next + dt, dt), 1.0);
-			const double swings = foot.Phase;
+			const double swings = foot.Phase, brief = Clamp(22.0 * (foot.Air + foot.Next) * (foot.Air + foot.Next), 0.0, 1.0); // a short step has no time to go high
 			// A boot in the air does not drag. On the run its heel swings up behind him first, and then it goes ahead low.
 			const double arc = std::pow(4.0 * swings * (1.0 - swings), 1.3), kicks = std::pow(swings / .36, 1.35) * std::pow((1.0 - swings) / .64, 2.4);
-			foot.Clear = foot.Lifts * Lerp(arc, kicks, Bounds);
+			// A step that begins anew close over the ground doesn't throw it up in one frame.
+			const double wants = (foot.Lifts * Lerp(arc, kicks * brief, Bounds) - foot.Clear) / dt;
+			foot.Lifted = std::min(wants, std::max(foot.Lifted, 0.0) + 9000.0 * dt);
+			foot.Clear += foot.Lifted * dt;
 			const double over = goal[i].z - lifts - Stood - foot.Clear, soft = .6 * foot.Clear;
 			foot.Points = Bounds > .001 ? foot.Points : foot.Holds ? foot.YawDeg : yaw + foot.OffYaw;
 			if (Bounds > .001)
 			{
 				// The sole goes with that: toes down behind him, up a little before they come down.
 				// Before it leaves the ground its heel is up already.
-				const double tips = foot.Holds ? 30.0 * Smooth(Ramp(SinceDown / (StandsFor() * StepTime), .4, 1.0)) * (Sprints ? 1.0 : 0.0) : Lerp(30.0 * (1.0 - swings) + 62.0 * kicks, -10.0, Smooth(Ramp(swings, .36, .72)));
-				foot.Tips += (tips - foot.Tips) * (1.0 - std::exp(-dt / .02));
+				const double tips = foot.Holds ? 30.0 * Smooth(Ramp(SinceDown / (StandsFor() * StepTime), .4, 1.0)) * (Sprints ? 1.0 : 0.0) : Lerp(30.0 * (1.0 - swings) + 62.0 * kicks * brief, -10.0, Smooth(Ramp(swings, .36, .72)));
+				const double tip = (tips - foot.Tips) * (1.0 - std::exp(-dt / .02)) / dt, most = std::max(foot.Tipped, 0.0) + 40000.0 * dt;
+				foot.Tipped = std::min(tip, most); // the heel doesn't fly up at once either
+				foot.Tips += foot.Tipped * dt;
+				// As it leaves the ground it turns to where he runs, and not in one frame.
 				foot.Points += Clamp(Wrap((foot.Holds ? foot.YawDeg : Turned + (i == 0 ? -5.0 : 5.0)) - foot.Points) * (1.0 - std::exp(-dt / .05)), -600.0 * dt, 600.0 * dt);
 				const Turning runs = Turning::About({0, 0, 1}, Wrap(foot.Points - in.YawDeg)) * Turning::About({0, 1, 0}, foot.Tips);
-				sole[i] = (runs * sole[i].Back()).Share(Ramp(Bounds, 0.0, .5)) * sole[i]; // soon all of it: between two ways that point apart there is no steady middle
+				sole[i] = (runs * sole[i].Back()).Share(Bounds) * sole[i];
 			}
 			goal[i].z = Stood + foot.Clear + .5 * (over + std::sqrt(over * over + soft * soft)) + foot.Rise;
 			if (foot.Gap.z > 1e8)
@@ -1829,6 +1853,7 @@ private:
 		}
 
 		Vaulted = in.Over || !in.Polish.Feet;
+		Played = Plays;
 
 		// The hips come down to where both legs reach.
 		const double thigh = Length(All->Place(LeftCalf) - All->Place(LeftThigh)), shin = Length(All->Place(LeftFoot) - All->Place(LeftCalf)), full = (thigh + shin) * .992;
@@ -2045,6 +2070,7 @@ private:
 	BrickEngine* Model = nullptr;
 	std::optional<Bricks> Question;
 	bool Smooths = true, HadPlan = false, Vaults = false, Vaulted = false;
+	int Played = 0; // what moved him in the last frame
 	Rest HipGap, Bounce;
 	bool Sprints = false; // one boot after the other comes down in the beat of his run
 	int LastDown = 0;     // which did last

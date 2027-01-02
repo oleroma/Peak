@@ -47,6 +47,7 @@ public:
 		On = true;
 		Missing = feet - Line();
 		Missing.z = 0.0;
+		Brakes = wall.Way * speed - Velocity();
 		Floor = feet.z;
 		Wall.High -= Floor - wall.Middle.z;
 		Wall.Rise -= Floor - wall.Middle.z;
@@ -62,7 +63,11 @@ public:
 			Pace += (1.08 - Pace) * (1.0 - std::exp(-dt / .16));
 			At += dt * Takes::Rate * Pace;
 			Lasts += dt;
-			Missing = Missing * std::exp(-dt / .13);
+			// He comes faster than the take, and nobody brakes at once.
+			const double firm = 12.0, fades = std::exp(-firm * dt);
+			const Vec3 pulls = Brakes + Missing * firm;
+			Missing = (Missing + pulls * dt) * fades;
+			Brakes = (Brakes - pulls * (firm * dt)) * fades;
 			On = At < Ends;
 		}
 	}
@@ -76,7 +81,7 @@ public:
 	}
 	/** Between the last step before the wall and the first one behind it. */
 	bool InAir() const { return On && At > 15.0 && At < 38.5; }
-	Vec3 Velocity() const { return Wall.Way * ((Along(At + .5) - Along(At - .5)) * Takes::Rate * Pace); }
+	Vec3 Velocity() const { return Wall.Way * ((Along(At + .5) - Along(At - .5)) * Takes::Rate * Pace) + Brakes; }
 	double YawDeg() const { return std::atan2(Wall.Way.y, Wall.Way.x) * RadToDeg; }
 	/** In all takes. */
 	double Frame() const { return First + At; }
@@ -110,7 +115,7 @@ public:
 
 private:
 	static double Smooth(double t) { return t * t * (3.0 - 2.0 * t); }
-	static constexpr double Made = 73.0, Middle = 266.0; // height of the wall in the take, a little less so that his knees clear it, and how far into it that stands
+	static constexpr double Made = 69.0, Middle = 266.0; // height of the wall in the take, a little less so that his knees clear it, and how far into it that stands
 	static constexpr double Latest = 12.4, Ends = 43.0;
 
 	double Risen() const { return Wall.Rise * Smooth(Ramp(At, 17.0, 37.0)); }
@@ -129,7 +134,7 @@ private:
 
 	const Takes* All = nullptr;
 	LowWall Wall;
-	Vec3 Missing;
+	Vec3 Missing, Brakes; // from where the take has him, and how much faster he is
 	double At = 0.0, Pace = 1.0, Floor = 0.0, Lasts = 0.0;
 	int First = 0;
 	bool On = false;

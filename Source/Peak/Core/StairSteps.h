@@ -119,6 +119,8 @@ public:
 		if (!Goes)
 		{
 			LastAt = he.Position;
+			Swings[0].Was = he.Balls[0];
+			Swings[1].Was = he.Balls[1];
 			return;
 		}
 		// Who comes running brakes before he goes up or down, and his steps get shorter in time with that.
@@ -139,7 +141,9 @@ public:
 		const double wanted = Count * Tread;
 		Long = was ? Long + (wanted - Long) * (1.0 - std::exp(-dt / .09)) : wanted;
 		// A leg reaches only so far. Who takes longer steps than that flies in between.
-		const double stays = std::min(Lerp(.6, .5, run), Stay / Long), lead = stays * Long + (up > 0.0 ? 12.0 : -13.0) * std::fabs(up); // down he puts it nearly under him, or he would fall onto it
+		// Going up it leaves sooner and lands further up. Or his hips would have to come down between them, as if he squatted.
+		const double ups = std::max(up, 0.0);
+		const double stays = std::min(Lerp(.6, .5, run), (Stay - ups * Lerp(10.0, 22.0, run)) / Long), lead = stays * Long + (up > 0.0 ? Lerp(20.0, 22.0, run) : -13.0) * std::fabs(up); // down he puts it nearly under him, or he would fall onto it
 		if (!was)
 		{
 			Begin(he, Long, stays, lead, high);
@@ -187,7 +191,7 @@ public:
 				lacks = std::max(lacks, needs(leaves, turns));
 				lacks = std::max(lacks, flies ? needs(lands, TipLands * std::max(-up, 0.0) * DegToRad) : needs(0.0, foot.TipDeg * DegToRad));
 			}
-			lacks = Lacks = std::min(lacks, 18.0);
+			lacks = Lacks = std::min(lacks, Lerp(18.0, Lerp(6.0, 3.0, run), ups));
 			const double off = Drop - lacks, moves = Drops + off * 12.0, fades = std::exp(-12.0 * dt);
 			Drop = lacks + (off + moves * dt) * fades;
 			Drops = (Drops - moves * 12.0 * dt) * fades;
@@ -210,6 +214,8 @@ public:
 			Hangs[side] = was ? Hangs[side] + (hangs - Hangs[side]) * (1.0 - std::exp(-dt / .05)) : hangs;
 			const Flat hip{Hangs[side].X, Hangs[side].Z + Height};
 			const double yaw = he.FaceDeg + (side == 0 ? -6.0 : 6.0);
+			swing.Moves = (foot.Ball - swing.Was) * (1.0 / dt); // it begins where it is
+			swing.Was = foot.Ball;
 			if (run > .3 && up > 0.0 && foot.Stands && part > .5 * stays && part < stays)
 			{
 				// Who comes running may have put it down too early. He takes it along before his leg is stretched.
@@ -224,14 +230,26 @@ public:
 					foot.Stands = true;
 					foot.Spot = foot.Fixed ? foot.Spot : Place(foot.Ball, he.Way, face, up, high);
 					swing.Off = foot.Ball - foot.Spot;
+					swing.Slides = swing.Moves * std::min(1.0, 350.0 / std::max(Length(swing.Moves), 1.0)); // or its toes would be in the next step
 					swing.Lands = foot.TipDeg;
 				}
-				swing.Off = swing.Off * std::exp(-dt / (swing.Joins ? .06 : .03));
+				// It goes on as fast as it came and is soft at its place.
+				const double firm = swing.Joins ? 24.0 : 32.0, fades = std::exp(-firm * dt);
+				const Vec3 pulls = swing.Slides + swing.Off * firm;
+				swing.Off = (swing.Off + pulls * dt) * fades;
+				swing.Slides = (swing.Slides - pulls * (firm * dt)) * fades;
+				swing.Off.z = std::max(swing.Off.z, 0.0);
 				foot.Ball = foot.Spot + swing.Off;
 				// The heel comes up ever faster, and is still on its way when the foot leaves.
 				const double done = part / stays, rolls = Ramp(done, .42, 1.0);
 				foot.ToesDeg *= std::exp(-dt / .03);
-				foot.TipDeg = Leaves(run, up) * rolls * rolls + swing.Lands * (1.0 - Soft(Ramp(done, 0.0, .35)));
+				const double heel = Leaves(run, up) * rolls * rolls;
+				if (swing.Joins)
+				{
+					// A heel that is up already when he begins with this doesn't come down for it.
+					swing.Lands = (was ? swing.Lands : foot.TipDeg - heel) * std::exp(-dt / .15);
+				}
+				foot.TipDeg = heel + swing.Lands * (swing.Joins ? 1.0 : 1.0 - Soft(Ramp(done, 0.0, .35)));
 				foot.YawDeg += std::remainder(yaw - foot.YawDeg, 360.0) * (1.0 - std::exp(-dt / .4));
 				swing.Follow(Bent(hip, Ankle(Dot(foot.Ball - he.Position, he.Way), foot.Ball.z, foot.TipDeg)), foot.TipDeg, dt);
 				continue;
@@ -252,7 +270,9 @@ public:
 			if (!foot.Fixed || std::hypot(comes.x - foot.Spot.x, comes.y - foot.Spot.y) > .62 * Tread + 12.0)
 			{
 				const Vec3 spot = Place(comes, he.Way, face, up, high);
-				if (leaves || Length(spot - foot.Spot) > 5.0)
+				// Once it is on its way another step is only for him who would miss this one by far.
+				const bool other = std::fabs(spot.z - foot.Spot.z) > 5.0 && t > .12 && std::hypot(comes.x - foot.Spot.x, comes.y - foot.Spot.y) < .62 * Tread + 12.0;
+				if (leaves || (Length(spot - foot.Spot) > 5.0 && !other))
 				{
 					foot.Spot = spot;
 					news = true;
@@ -306,6 +326,13 @@ public:
 			const double aside = Lerp(Dot(foot.From - he.Position, across), Dot(foot.Spot - he.Position, across), Soft(now));
 			foot.Ball = he.Position + he.Way * ball.X + across * aside;
 			foot.Ball.z = ball.Z;
+			if (time <= 1.5 * dt)
+			{
+				// It just goes on. What is missing now goes while the foot stands already.
+				const Vec3 on = swing.Was + swing.Moves * dt, lacks = foot.Spot - on;
+				foot.Ball = on + lacks * Clamp(2.0 / std::max(Length(lacks), .1), .4, 1.0);
+				foot.Ball.z = std::max(foot.Ball.z, foot.Spot.z);
+			}
 			foot.YawDeg += std::remainder(yaw - foot.YawDeg, 360.0) * (1.0 - std::exp(-dt / .06));
 		}
 		LastHeight = Height;
@@ -409,7 +436,8 @@ private:
 		double Fold = 0.0, Throw = 0.0, Skew = 1.0; // the knee is bent more and the leg thrown ahead on the way, to clear the edges
 		int Shape = 2;      // which skew
 		double Lands = 0.0; // the heel was up by this when it landed
-		Vec3 Off;           // from where it should have landed
+		Vec3 Off, Slides;   // from where it should have landed, and how fast it still goes there
+		Vec3 Moves, Was;    // how fast it goes in the air, and where it was a moment ago
 		/** Puts that fold and throw, as far as they are now, into how the leg moves, or takes them out again. */
 		void Carry(double much, double t, double whole)
 		{
