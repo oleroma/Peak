@@ -509,6 +509,37 @@ static void TestWhoIsNext()
 	EXPECT(t < 1.0);
 }
 
+/** With captures he sets off, runs and stops as somebody did. Here the takes stand in for them, as no capture is in the repository. */
+static void TestAsCaptured()
+{
+	for (const double side : {1.0, -1.0})
+	{
+		Walk walk;
+		walk.Moves.Learn(&All);
+		walk.In.Carry = 1.0;
+		walk.In.Alert = true;
+		walk.In.Side = side;
+		LegDrive legs;
+		walk.Go(1.0, {}, 0.0, Flat, legs);
+		EXPECT(!walk.Moves.Captured()); // who only stands is not in any of them
+		walk.Go(1.5, {496, 0, 0}, 0.0, Flat, legs);
+		EXPECT(walk.Moves.Captured());
+		walk.Go(1.0, {351, 351, 0}, 45.0, Flat, legs);
+		EXPECT(walk.Moves.Captured());
+		walk.Go(.5, {}, 45.0, Flat, legs);
+		EXPECT(walk.Moves.Captured()); // he comes to a stop as they did
+		walk.Go(2.5, {}, 45.0, Flat, legs);
+		EXPECT(!walk.Moves.Captured());
+		EXPECT(walk.Shook < 4.5);
+		EXPECT(walk.Lowest > 1.5);
+		EXPECT(walk.Broken < .5);
+		std::printf("  as captured, side %.0f: shook %.1f, slid %.1f, lowest %.1f, broken %.2f\n", side, walk.Shook, walk.Slid, walk.Lowest, walk.Broken);
+		walk.Moves.Learn(nullptr);
+		walk.Go(1.0, {496, 0, 0}, 0.0, Flat, legs);
+		EXPECT(!walk.Moves.Captured());
+	}
+}
+
 int main()
 {
 	TestWhoIsNext();
@@ -526,6 +557,7 @@ int main()
 	TestEveryStep();
 	TestVault();
 	TestMadeVault();
+	TestAsCaptured();
 	std::printf(Failures ? "%d FAILED\n" : "all good\n", Failures);
 	return Failures ? 1 : 0;
 }

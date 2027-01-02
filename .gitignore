@@ -19,3 +19,5 @@ Content/Peak/SM_Block.uasset
 
 # NVIDIA's motion model, see Content/Motion/README.md
 Content/Motion/MotionBricks/
+# Captures of real people, see there too
+Content/Motion/Captured.motion

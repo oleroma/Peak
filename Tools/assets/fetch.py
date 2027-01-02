@@ -23,6 +23,8 @@ LICENCES = {
     "MIT": "https://opensource.org/license/mit",
     "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/",
     "CC-BY-2.0": "https://creativecommons.org/licenses/by/2.0/",
+    # Only for a file beside the game, never for one in the repository.
+    "CMU mocap terms": "https://mocap.cs.cmu.edu/",
     # Only for the motion model beside the game, never for a file in the repository.
     "NVIDIA Open Model Agreement": "https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-agreement/",
 }

@@ -55,6 +55,23 @@ static const Takes& InvaderTakes()
 	return All;
 }
 
+/** Captured movement of real people. The file lies beside the game and not in the repository, see Content/Motion/README.md. Without it the model moves them alone. */
+static const Takes& InvaderCaptures()
+{
+	static const Takes All = []
+	{
+		Takes Read;
+		TArray<uint8> Bytes;
+		const FString Path = FPaths::ProjectContentDir() / TEXT("Motion/Captured.motion");
+		if (!FPaths::FileExists(Path) || !FFileHelper::LoadFileToArray(Bytes, *Path) || !Read.Read(Bytes.GetData(), static_cast<size_t>(Bytes.Num())))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Peak: no captured movement for the invaders in %s."), *Path);
+		}
+		return Read;
+	}();
+	return All;
+}
+
 /** Nobody dies in the playground, and the player of the speed test has to stand until it is over. */
 static bool IsUnhurt(const APeakCharacter& Body)
 {
@@ -344,6 +361,7 @@ void APeakCharacter::BuildBodyShapes()
 	if (Person && IsSoldier(Wears, PersonLook))
 	{
 		Moves.Use(&PeakBody::InvaderTakes());
+		Moves.Learn(&PeakBody::InvaderCaptures());
 		FPeakBricks::Get(); // begins to load it
 	}
 	Hands[0] = Hands[1] = static_cast<int32>(HandShape::Relaxed);
